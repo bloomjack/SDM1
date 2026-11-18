@@ -8,7 +8,12 @@
 
 module mbd_out #(
     parameter integer HALF     = 10,
-    parameter integer LRCK_BCK = 128
+    parameter integer LRCK_BCK = 128,
+    // PHASE = so такт в периоде BCK (0..2*HALF-1), на котором меняется код MBD;
+    // BCK поднимается на такте HALF. Допустимые значения: 0..8 и 12..19 (при HALF=10).
+    // 0 = по умолчанию (обновление на спаде BCK, setup/hold по 88.6 нс),
+    // 10 запрещено (обновление на фронте захвата), 9 — на грани.
+    parameter integer PHASE    = 0
 ) (
     input  wire              clk,
     input  wire              rst,
@@ -29,7 +34,7 @@ module mbd_out #(
 
     reg [15:0] ph;
     wire       slot_end = (ph == (2 * HALF - 1));
-    wire       pop      = (ph == 16'd0) && !empty;
+    wire       pop      = (ph == PHASE) && !empty;
     reg [6:0]  bitc;
 
     always @(posedge clk) begin

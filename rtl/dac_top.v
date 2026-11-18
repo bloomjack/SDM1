@@ -100,7 +100,7 @@ module dac_top (
     // ---- AK4499EX MBD serializer (parallel to the I2S path) ----
     wire              mbd_bck_w, mbd_lrck_w, mbd_ready;
     wire signed [6:0] mbd_w;
-    mbd_out #(.HALF(10), .LRCK_BCK(128)) mbd (       // rev B: BCK 5.6448 MHz
+    mbd_out #(.HALF(10), .LRCK_BCK(128), .PHASE(0)) mbd (       // rev B: BCK 5.6448 MHz
         .clk(clk25), .rst(rst), .k_valid(k_stb_l), .k_ch(k_ch), .k_code(k_out),
         .k_ready(mbd_ready), .bck(mbd_bck_w), .lrck(mbd_lrck_w), .mbd(mbd_w)
     );
