@@ -1,0 +1,1413 @@
+//Copyright (C)2014-2026 Gowin Semiconductor Corporation.
+//All rights reserved.
+
+INTRODUCTION:
+The document contains two main sections: Timing Report Directory and Core Timing Report.
+
+============================================================
+Note:Timing Report Directory
+
+1. Timing Message
+2. Timing Summaries
+	2.1 STA Tool Run Summary
+	2.2 Clock Summary
+	2.3 Max Frequency Summary
+	2.4 Total Negative Slack Summary
+3. Timing Details
+	3.1 Path Slacks Table
+		3.1.1 Setup Paths Table
+		3.1.2 Hold Paths Table
+		3.1.3 Recovery Paths Table
+		3.1.4 Removal Paths Table
+	3.2 Minimum Pulse Width Table
+	3.3 Timing Report By Analysis Type
+		3.3.1 Setup Analysis Report
+		3.3.2 Hold Analysis Report
+		3.3.3 Recovery Analysis Report
+		3.3.4 Removal Analysis Report
+	3.4 Minimum Pulse Width Report
+	3.5 High Fanout Nets Report
+	3.6 Route Congestions Report
+	3.7 Timing Exceptions Report
+		3.7.1 Setup Analysis Report
+		3.7.2 Hold Analysis Report
+		3.7.3 Recovery Analysis Report
+		3.7.4 Recovery Analysis Report
+	3.8 Timing Constraints Report
+
+============================================================
+
+Note:Core Timing Report
+
+1. Timing Messages
+<Report Title>: Timing Analysis Report
+<Design File>: D:\Gowin\Gowin_V1.9.12.04_x64\IDE\data\examples\primer25k_sdm\synth\impl\gwsynthesis\primer25k_testgen.vg
+<Physical Constraints File>: D:\Gowin\Gowin_V1.9.12.04_x64\IDE\data\examples\primer25k_sdm\synth\testgen.cst
+<Timing Constraints File>: D:\Gowin\Gowin_V1.9.12.04_x64\IDE\data\examples\primer25k_sdm\synth\testgen.sdc
+<Tool Version>: V1.9.12.04 (64-bit)
+<Part Number>: GW5A-LV25MG121NC1/I0
+<Device>: GW5A-25
+<Device Version>: B
+<Created Time>: Sun Nov 15 02:07:28 2026
+
+
+2. Timing Summaries
+2.1 STA Tool Run Summary
+<Setup Delay Model>:Slow 0.873V 0C C1/I0
+<Hold Delay Model>:Fast 0.927V 85C C1/I0
+<Numbers of Paths Analyzed>:19
+<Numbers of Endpoints Analyzed>:38
+<Numbers of Falling Endpoints>:0
+<Numbers of Setup Violated Endpoints>:0
+<Numbers of Hold Violated Endpoints>:0
+
+2.2 Clock Summary
+  NO.   Clock Name   Type   Period   Frequency   Rise     Fall    Source   Master   Objects  
+ ===== ============ ====== ======== =========== ======= ======== ======== ======== ========= 
+  1     sys_clk      Base   20.000   50.000MHz   0.000   10.000                     clk      
+
+2.3 Max Frequency Summary
+  NO.   Clock Name   Constraint    Actual Fmax    Level   Entity  
+ ===== ============ ============= ============== ======= ======== 
+  1     sys_clk      50.000(MHz)   413.918(MHz)   3       TOP     
+
+2.4 Total Negative Slack Summary
+  Clock Name   Analysis Type   EndPoints TNS   Number of EndPoints  
+ ============ =============== =============== ===================== 
+  sys_clk      setup           0.000           0                    
+  sys_clk      hold            0.000           0                    
+
+
+3. Timing Details
+3.1 Path Slacks Table
+3.1.1 Setup Paths Table
+<Report Command>:report_timing -setup -max_paths 25 -max_common_paths 1
+  Path Number   Path Slack     From Node        To Node      From Clock     To Clock     Relation   Clock Skew   Data Delay  
+ ============= ============ =============== =============== ============= ============= ========== ============ ============ 
+  1             17.584       phase_26_s0/Q   phase_30_s0/D   sys_clk:[R]   sys_clk:[R]   20.000     -0.008       2.367       
+  2             17.586       phase_26_s0/Q   phase_31_s0/D   sys_clk:[R]   sys_clk:[R]   20.000     -0.008       2.365       
+  3             17.666       phase_26_s0/Q   phase_28_s0/D   sys_clk:[R]   sys_clk:[R]   20.000     0.000        2.277       
+  4             17.676       phase_26_s0/Q   phase_29_s0/D   sys_clk:[R]   sys_clk:[R]   20.000     -0.008       2.275       
+  5             17.758       phase_26_s0/Q   phase_27_s0/D   sys_clk:[R]   sys_clk:[R]   20.000     0.000        2.185       
+  6             17.907       phase_26_s0/Q   phase_26_s0/D   sys_clk:[R]   sys_clk:[R]   20.000     0.000        2.035       
+  7             18.687       phase_23_s0/Q   phase_24_s0/D   sys_clk:[R]   sys_clk:[R]   20.000     0.000        1.255       
+  8             18.689       phase_23_s0/Q   phase_25_s0/D   sys_clk:[R]   sys_clk:[R]   20.000     0.000        1.253       
+  9             18.803       phase_23_s0/Q   phase_23_s0/D   sys_clk:[R]   sys_clk:[R]   20.000     0.000        1.140       
+  10            19.020       phase_22_s0/Q   phase_22_s0/D   sys_clk:[R]   sys_clk:[R]   20.000     0.000        0.923       
+
+3.1.2 Hold Paths Table
+<Report Command>:report_timing -hold -max_paths 25 -max_common_paths 1
+  Path Number   Path Slack     From Node        To Node      From Clock     To Clock     Relation   Clock Skew   Data Delay  
+ ============= ============ =============== =============== ============= ============= ========== ============ ============ 
+  1             0.355        phase_29_s0/Q   phase_29_s0/D   sys_clk:[R]   sys_clk:[R]   0.000      0.000        0.366       
+  2             0.357        phase_31_s0/Q   phase_31_s0/D   sys_clk:[R]   sys_clk:[R]   0.000      0.000        0.369       
+  3             0.365        phase_25_s0/Q   phase_25_s0/D   sys_clk:[R]   sys_clk:[R]   0.000      0.000        0.377       
+  4             0.402        phase_29_s0/Q   phase_30_s0/D   sys_clk:[R]   sys_clk:[R]   0.000      0.000        0.425       
+  5             0.407        phase_23_s0/Q   phase_23_s0/D   sys_clk:[R]   sys_clk:[R]   0.000      0.000        0.429       
+  6             0.409        phase_25_s0/Q   phase_27_s0/D   sys_clk:[R]   sys_clk:[R]   0.000      0.000        0.431       
+  7             0.413        phase_25_s0/Q   phase_26_s0/D   sys_clk:[R]   sys_clk:[R]   0.000      0.000        0.436       
+  8             0.414        phase_28_s0/Q   phase_28_s0/D   sys_clk:[R]   sys_clk:[R]   0.000      0.000        0.426       
+  9             0.417        phase_24_s0/Q   phase_24_s0/D   sys_clk:[R]   sys_clk:[R]   0.000      0.000        0.428       
+  10            0.426        phase_22_s0/Q   phase_22_s0/D   sys_clk:[R]   sys_clk:[R]   0.000      0.000        0.437       
+
+3.1.3 Recovery Paths Table
+<Report Command>:report_timing -recovery -max_paths 25 -max_common_paths 1
+Nothing to report!
+3.1.4 Removal Paths Table
+<Report Command>:report_timing -removal -max_paths 25 -max_common_paths 1
+Nothing to report!
+3.2 Minimum Pulse Width Table
+Report Command:report_min_pulse_width -nworst 10 -detail
+  Number   Slack   Actual Width   Required Width        Type          Clock      Objects    
+ ======== ======= ============== ================ ================= ========= ============= 
+  1        8.228   8.453          0.225            Low Pulse Width   sys_clk   phase_30_s0  
+  2        8.228   8.453          0.225            Low Pulse Width   sys_clk   phase_29_s0  
+  3        8.228   8.453          0.225            Low Pulse Width   sys_clk   phase_31_s0  
+  4        8.233   8.458          0.225            Low Pulse Width   sys_clk   phase_28_s0  
+  5        8.233   8.458          0.225            Low Pulse Width   sys_clk   phase_24_s0  
+  6        8.233   8.458          0.225            Low Pulse Width   sys_clk   phase_25_s0  
+  7        8.233   8.458          0.225            Low Pulse Width   sys_clk   phase_26_s0  
+  8        8.233   8.458          0.225            Low Pulse Width   sys_clk   phase_27_s0  
+  9        8.233   8.458          0.225            Low Pulse Width   sys_clk   phase_22_s0  
+  10       8.233   8.458          0.225            Low Pulse Width   sys_clk   phase_23_s0  
+
+3.3 Timing Report By Analysis Type
+3.3.1 Setup Analysis Report
+Report Command:report_timing -setup -max_paths 25 -max_common_paths 1
+						Path1						
+Path Summary:
+Slack             : 17.584
+Data Arrival Time : 5.149
+Data Required Time: 22.733
+From              : phase_26_s0
+To                : phase_30_s0
+Launch Clk        : sys_clk:[R]
+Latch Clk         : sys_clk:[R]
+
+Data Arrival Path:
+   AT     DELAY   TYPE   RF   FANOUT       LOC                 NODE           
+ ======= ======= ====== ==== ======== ============== ======================== 
+  0.000   0.000                                       active clock edge time  
+  0.000   0.000                                       sys_clk                 
+  0.000   0.000   tCL    RR   1        IOB12[A]       clk_ibuf/I              
+  1.046   1.046   tINS   RR   10       IOB12[A]       clk_ibuf/O              
+  2.782   1.736   tNET   RR   1        R27C51[1][B]   phase_26_s0/CLK         
+  3.127   0.344   tC2Q   RR   257      R27C51[1][B]   phase_26_s0/Q           
+  4.305   1.178   tNET   RR   2        R27C51[1][B]   n11_s/I1                
+  4.748   0.443   tINS   RR   1        R27C51[1][B]   n11_s/COUT              
+  4.748   0.000   tNET   RR   2        R27C51[2][A]   n10_s/CIN               
+  4.793   0.045   tINS   RR   1        R27C51[2][A]   n10_s/COUT              
+  4.793   0.000   tNET   RR   2        R27C51[2][B]   n9_s/CIN                
+  4.838   0.045   tINS   RR   1        R27C51[2][B]   n9_s/COUT               
+  4.838   0.000   tNET   RR   2        R27C52[0][A]   n8_s/CIN                
+  4.883   0.045   tINS   RR   1        R27C52[0][A]   n8_s/COUT               
+  4.883   0.000   tNET   RR   2        R27C52[0][B]   n7_s/CIN                
+  5.149   0.267   tINS   RR   1        R27C52[0][B]   n7_s/SUM                
+  5.149   0.000   tNET   RR   1        R27C52[0][B]   phase_30_s0/D           
+
+Data Required Path:
+    AT     DELAY    TYPE   RF   FANOUT       LOC                 NODE           
+ ======== ======== ====== ==== ======== ============== ======================== 
+  20.000   20.000                                       active clock edge time  
+  20.000   0.000                                        sys_clk                 
+  20.000   0.000    tCL    RR   1        IOB12[A]       clk_ibuf/I              
+  21.046   1.046    tINS   RR   10       IOB12[A]       clk_ibuf/O              
+  22.791   1.745    tNET   RR   1        R27C52[0][B]   phase_30_s0/CLK         
+  22.733   -0.057   tSu         1        R27C52[0][B]   phase_30_s0             
+
+Path Statistics:
+Clock Skew: 0.008
+Setup Relationship: 20.000
+Logic Level: 3
+Arrival Clock Path delay: (cell: 1.046 37.593%, 
+                     route: 1.736 62.407%)
+Arrival Data Path Delay: (cell: 0.845 35.694%, 
+                    route: 1.178 49.762%, 
+                    tC2Q: 0.344 14.544%)
+Required Clock Path Delay: (cell: 1.046 37.479%, 
+                     route: 1.745 62.521%)
+
+						Path2						
+Path Summary:
+Slack             : 17.586
+Data Arrival Time : 5.147
+Data Required Time: 22.733
+From              : phase_26_s0
+To                : phase_31_s0
+Launch Clk        : sys_clk:[R]
+Latch Clk         : sys_clk:[R]
+
+Data Arrival Path:
+   AT     DELAY   TYPE   RF   FANOUT       LOC                 NODE           
+ ======= ======= ====== ==== ======== ============== ======================== 
+  0.000   0.000                                       active clock edge time  
+  0.000   0.000                                       sys_clk                 
+  0.000   0.000   tCL    RR   1        IOB12[A]       clk_ibuf/I              
+  1.046   1.046   tINS   RR   10       IOB12[A]       clk_ibuf/O              
+  2.782   1.736   tNET   RR   1        R27C51[1][B]   phase_26_s0/CLK         
+  3.127   0.344   tC2Q   RR   257      R27C51[1][B]   phase_26_s0/Q           
+  4.305   1.178   tNET   RR   2        R27C51[1][B]   n11_s/I1                
+  4.748   0.443   tINS   RR   1        R27C51[1][B]   n11_s/COUT              
+  4.748   0.000   tNET   RR   2        R27C51[2][A]   n10_s/CIN               
+  4.793   0.045   tINS   RR   1        R27C51[2][A]   n10_s/COUT              
+  4.793   0.000   tNET   RR   2        R27C51[2][B]   n9_s/CIN                
+  4.838   0.045   tINS   RR   1        R27C51[2][B]   n9_s/COUT               
+  4.838   0.000   tNET   RR   2        R27C52[0][A]   n8_s/CIN                
+  4.883   0.045   tINS   RR   1        R27C52[0][A]   n8_s/COUT               
+  4.883   0.000   tNET   RR   2        R27C52[0][B]   n7_s/CIN                
+  4.928   0.045   tINS   RR   1        R27C52[0][B]   n7_s/COUT               
+  4.928   0.000   tNET   RR   2        R27C52[1][A]   n6_s/CIN                
+  5.147   0.219   tINS   RR   1        R27C52[1][A]   n6_s/SUM                
+  5.147   0.000   tNET   RR   1        R27C52[1][A]   phase_31_s0/D           
+
+Data Required Path:
+    AT     DELAY    TYPE   RF   FANOUT       LOC                 NODE           
+ ======== ======== ====== ==== ======== ============== ======================== 
+  20.000   20.000                                       active clock edge time  
+  20.000   0.000                                        sys_clk                 
+  20.000   0.000    tCL    RR   1        IOB12[A]       clk_ibuf/I              
+  21.046   1.046    tINS   RR   10       IOB12[A]       clk_ibuf/O              
+  22.791   1.745    tNET   RR   1        R27C52[1][A]   phase_31_s0/CLK         
+  22.733   -0.057   tSu         1        R27C52[1][A]   phase_31_s0             
+
+Path Statistics:
+Clock Skew: 0.008
+Setup Relationship: 20.000
+Logic Level: 3
+Arrival Clock Path delay: (cell: 1.046 37.593%, 
+                     route: 1.736 62.407%)
+Arrival Data Path Delay: (cell: 0.843 35.633%, 
+                    route: 1.178 49.810%, 
+                    tC2Q: 0.344 14.558%)
+Required Clock Path Delay: (cell: 1.046 37.479%, 
+                     route: 1.745 62.521%)
+
+						Path3						
+Path Summary:
+Slack             : 17.666
+Data Arrival Time : 5.059
+Data Required Time: 22.725
+From              : phase_26_s0
+To                : phase_28_s0
+Launch Clk        : sys_clk:[R]
+Latch Clk         : sys_clk:[R]
+
+Data Arrival Path:
+   AT     DELAY   TYPE   RF   FANOUT       LOC                 NODE           
+ ======= ======= ====== ==== ======== ============== ======================== 
+  0.000   0.000                                       active clock edge time  
+  0.000   0.000                                       sys_clk                 
+  0.000   0.000   tCL    RR   1        IOB12[A]       clk_ibuf/I              
+  1.046   1.046   tINS   RR   10       IOB12[A]       clk_ibuf/O              
+  2.782   1.736   tNET   RR   1        R27C51[1][B]   phase_26_s0/CLK         
+  3.127   0.344   tC2Q   RR   257      R27C51[1][B]   phase_26_s0/Q           
+  4.305   1.178   tNET   RR   2        R27C51[1][B]   n11_s/I1                
+  4.748   0.443   tINS   RR   1        R27C51[1][B]   n11_s/COUT              
+  4.748   0.000   tNET   RR   2        R27C51[2][A]   n10_s/CIN               
+  4.793   0.045   tINS   RR   1        R27C51[2][A]   n10_s/COUT              
+  4.793   0.000   tNET   RR   2        R27C51[2][B]   n9_s/CIN                
+  5.059   0.267   tINS   RR   1        R27C51[2][B]   n9_s/SUM                
+  5.059   0.000   tNET   RR   1        R27C51[2][B]   phase_28_s0/D           
+
+Data Required Path:
+    AT     DELAY    TYPE   RF   FANOUT       LOC                 NODE           
+ ======== ======== ====== ==== ======== ============== ======================== 
+  20.000   20.000                                       active clock edge time  
+  20.000   0.000                                        sys_clk                 
+  20.000   0.000    tCL    RR   1        IOB12[A]       clk_ibuf/I              
+  21.046   1.046    tINS   RR   10       IOB12[A]       clk_ibuf/O              
+  22.782   1.736    tNET   RR   1        R27C51[2][B]   phase_28_s0/CLK         
+  22.725   -0.057   tSu         1        R27C51[2][B]   phase_28_s0             
+
+Path Statistics:
+Clock Skew: 0.000
+Setup Relationship: 20.000
+Logic Level: 3
+Arrival Clock Path delay: (cell: 1.046 37.593%, 
+                     route: 1.736 62.407%)
+Arrival Data Path Delay: (cell: 0.755 33.152%, 
+                    route: 1.178 51.729%, 
+                    tC2Q: 0.344 15.119%)
+Required Clock Path Delay: (cell: 1.046 37.593%, 
+                     route: 1.736 62.407%)
+
+						Path4						
+Path Summary:
+Slack             : 17.676
+Data Arrival Time : 5.057
+Data Required Time: 22.733
+From              : phase_26_s0
+To                : phase_29_s0
+Launch Clk        : sys_clk:[R]
+Latch Clk         : sys_clk:[R]
+
+Data Arrival Path:
+   AT     DELAY   TYPE   RF   FANOUT       LOC                 NODE           
+ ======= ======= ====== ==== ======== ============== ======================== 
+  0.000   0.000                                       active clock edge time  
+  0.000   0.000                                       sys_clk                 
+  0.000   0.000   tCL    RR   1        IOB12[A]       clk_ibuf/I              
+  1.046   1.046   tINS   RR   10       IOB12[A]       clk_ibuf/O              
+  2.782   1.736   tNET   RR   1        R27C51[1][B]   phase_26_s0/CLK         
+  3.127   0.344   tC2Q   RR   257      R27C51[1][B]   phase_26_s0/Q           
+  4.305   1.178   tNET   RR   2        R27C51[1][B]   n11_s/I1                
+  4.748   0.443   tINS   RR   1        R27C51[1][B]   n11_s/COUT              
+  4.748   0.000   tNET   RR   2        R27C51[2][A]   n10_s/CIN               
+  4.793   0.045   tINS   RR   1        R27C51[2][A]   n10_s/COUT              
+  4.793   0.000   tNET   RR   2        R27C51[2][B]   n9_s/CIN                
+  4.838   0.045   tINS   RR   1        R27C51[2][B]   n9_s/COUT               
+  4.838   0.000   tNET   RR   2        R27C52[0][A]   n8_s/CIN                
+  5.057   0.219   tINS   RR   1        R27C52[0][A]   n8_s/SUM                
+  5.057   0.000   tNET   RR   1        R27C52[0][A]   phase_29_s0/D           
+
+Data Required Path:
+    AT     DELAY    TYPE   RF   FANOUT       LOC                 NODE           
+ ======== ======== ====== ==== ======== ============== ======================== 
+  20.000   20.000                                       active clock edge time  
+  20.000   0.000                                        sys_clk                 
+  20.000   0.000    tCL    RR   1        IOB12[A]       clk_ibuf/I              
+  21.046   1.046    tINS   RR   10       IOB12[A]       clk_ibuf/O              
+  22.791   1.745    tNET   RR   1        R27C52[0][A]   phase_29_s0/CLK         
+  22.733   -0.057   tSu         1        R27C52[0][A]   phase_29_s0             
+
+Path Statistics:
+Clock Skew: 0.008
+Setup Relationship: 20.000
+Logic Level: 3
+Arrival Clock Path delay: (cell: 1.046 37.593%, 
+                     route: 1.736 62.407%)
+Arrival Data Path Delay: (cell: 0.753 33.086%, 
+                    route: 1.178 51.780%, 
+                    tC2Q: 0.344 15.134%)
+Required Clock Path Delay: (cell: 1.046 37.479%, 
+                     route: 1.745 62.521%)
+
+						Path5						
+Path Summary:
+Slack             : 17.758
+Data Arrival Time : 4.967
+Data Required Time: 22.725
+From              : phase_26_s0
+To                : phase_27_s0
+Launch Clk        : sys_clk:[R]
+Latch Clk         : sys_clk:[R]
+
+Data Arrival Path:
+   AT     DELAY   TYPE   RF   FANOUT       LOC                 NODE           
+ ======= ======= ====== ==== ======== ============== ======================== 
+  0.000   0.000                                       active clock edge time  
+  0.000   0.000                                       sys_clk                 
+  0.000   0.000   tCL    RR   1        IOB12[A]       clk_ibuf/I              
+  1.046   1.046   tINS   RR   10       IOB12[A]       clk_ibuf/O              
+  2.782   1.736   tNET   RR   1        R27C51[1][B]   phase_26_s0/CLK         
+  3.127   0.344   tC2Q   RR   257      R27C51[1][B]   phase_26_s0/Q           
+  4.305   1.178   tNET   RR   2        R27C51[1][B]   n11_s/I1                
+  4.748   0.443   tINS   RR   1        R27C51[1][B]   n11_s/COUT              
+  4.748   0.000   tNET   RR   2        R27C51[2][A]   n10_s/CIN               
+  4.967   0.219   tINS   RR   1        R27C51[2][A]   n10_s/SUM               
+  4.967   0.000   tNET   RR   1        R27C51[2][A]   phase_27_s0/D           
+
+Data Required Path:
+    AT     DELAY    TYPE   RF   FANOUT       LOC                 NODE           
+ ======== ======== ====== ==== ======== ============== ======================== 
+  20.000   20.000                                       active clock edge time  
+  20.000   0.000                                        sys_clk                 
+  20.000   0.000    tCL    RR   1        IOB12[A]       clk_ibuf/I              
+  21.046   1.046    tINS   RR   10       IOB12[A]       clk_ibuf/O              
+  22.782   1.736    tNET   RR   1        R27C51[2][A]   phase_27_s0/CLK         
+  22.725   -0.057   tSu         1        R27C51[2][A]   phase_27_s0             
+
+Path Statistics:
+Clock Skew: 0.000
+Setup Relationship: 20.000
+Logic Level: 3
+Arrival Clock Path delay: (cell: 1.046 37.593%, 
+                     route: 1.736 62.407%)
+Arrival Data Path Delay: (cell: 0.663 30.330%, 
+                    route: 1.178 53.913%, 
+                    tC2Q: 0.344 15.757%)
+Required Clock Path Delay: (cell: 1.046 37.593%, 
+                     route: 1.736 62.407%)
+
+						Path6						
+Path Summary:
+Slack             : 17.907
+Data Arrival Time : 4.818
+Data Required Time: 22.725
+From              : phase_26_s0
+To                : phase_26_s0
+Launch Clk        : sys_clk:[R]
+Latch Clk         : sys_clk:[R]
+
+Data Arrival Path:
+   AT     DELAY   TYPE   RF   FANOUT       LOC                 NODE           
+ ======= ======= ====== ==== ======== ============== ======================== 
+  0.000   0.000                                       active clock edge time  
+  0.000   0.000                                       sys_clk                 
+  0.000   0.000   tCL    RR   1        IOB12[A]       clk_ibuf/I              
+  1.046   1.046   tINS   RR   10       IOB12[A]       clk_ibuf/O              
+  2.782   1.736   tNET   RR   1        R27C51[1][B]   phase_26_s0/CLK         
+  3.127   0.344   tC2Q   RR   257      R27C51[1][B]   phase_26_s0/Q           
+  4.305   1.178   tNET   RR   2        R27C51[1][B]   n11_s/I1                
+  4.818   0.513   tINS   RR   1        R27C51[1][B]   n11_s/SUM               
+  4.818   0.000   tNET   RR   1        R27C51[1][B]   phase_26_s0/D           
+
+Data Required Path:
+    AT     DELAY    TYPE   RF   FANOUT       LOC                 NODE           
+ ======== ======== ====== ==== ======== ============== ======================== 
+  20.000   20.000                                       active clock edge time  
+  20.000   0.000                                        sys_clk                 
+  20.000   0.000    tCL    RR   1        IOB12[A]       clk_ibuf/I              
+  21.046   1.046    tINS   RR   10       IOB12[A]       clk_ibuf/O              
+  22.782   1.736    tNET   RR   1        R27C51[1][B]   phase_26_s0/CLK         
+  22.725   -0.057   tSu         1        R27C51[1][B]   phase_26_s0             
+
+Path Statistics:
+Clock Skew: 0.000
+Setup Relationship: 20.000
+Logic Level: 2
+Arrival Clock Path delay: (cell: 1.046 37.593%, 
+                     route: 1.736 62.407%)
+Arrival Data Path Delay: (cell: 0.513 25.207%, 
+                    route: 1.178 57.877%, 
+                    tC2Q: 0.344 16.915%)
+Required Clock Path Delay: (cell: 1.046 37.593%, 
+                     route: 1.736 62.407%)
+
+						Path7						
+Path Summary:
+Slack             : 18.687
+Data Arrival Time : 4.038
+Data Required Time: 22.725
+From              : phase_23_s0
+To                : phase_24_s0
+Launch Clk        : sys_clk:[R]
+Latch Clk         : sys_clk:[R]
+
+Data Arrival Path:
+   AT     DELAY   TYPE   RF   FANOUT       LOC                 NODE           
+ ======= ======= ====== ==== ======== ============== ======================== 
+  0.000   0.000                                       active clock edge time  
+  0.000   0.000                                       sys_clk                 
+  0.000   0.000   tCL    RR   1        IOB12[A]       clk_ibuf/I              
+  1.046   1.046   tINS   RR   10       IOB12[A]       clk_ibuf/O              
+  2.782   1.736   tNET   RR   1        R27C51[0][A]   phase_23_s0/CLK         
+  3.127   0.344   tC2Q   RR   513      R27C51[0][A]   phase_23_s0/Q           
+  3.265   0.138   tNET   RR   2        R27C51[0][A]   n14_s/I0                
+  3.771   0.506   tINS   RF   1        R27C51[0][A]   n14_s/COUT              
+  3.771   0.000   tNET   FF   2        R27C51[0][B]   n13_s/CIN               
+  4.038   0.267   tINS   FR   1        R27C51[0][B]   n13_s/SUM               
+  4.038   0.000   tNET   RR   1        R27C51[0][B]   phase_24_s0/D           
+
+Data Required Path:
+    AT     DELAY    TYPE   RF   FANOUT       LOC                 NODE           
+ ======== ======== ====== ==== ======== ============== ======================== 
+  20.000   20.000                                       active clock edge time  
+  20.000   0.000                                        sys_clk                 
+  20.000   0.000    tCL    RR   1        IOB12[A]       clk_ibuf/I              
+  21.046   1.046    tINS   RR   10       IOB12[A]       clk_ibuf/O              
+  22.782   1.736    tNET   RR   1        R27C51[0][B]   phase_24_s0/CLK         
+  22.725   -0.057   tSu         1        R27C51[0][B]   phase_24_s0             
+
+Path Statistics:
+Clock Skew: 0.000
+Setup Relationship: 20.000
+Logic Level: 3
+Arrival Clock Path delay: (cell: 1.046 37.593%, 
+                     route: 1.736 62.407%)
+Arrival Data Path Delay: (cell: 0.773 61.559%, 
+                    route: 0.138 11.022%, 
+                    tC2Q: 0.344 27.419%)
+Required Clock Path Delay: (cell: 1.046 37.593%, 
+                     route: 1.736 62.407%)
+
+						Path8						
+Path Summary:
+Slack             : 18.689
+Data Arrival Time : 4.036
+Data Required Time: 22.725
+From              : phase_23_s0
+To                : phase_25_s0
+Launch Clk        : sys_clk:[R]
+Latch Clk         : sys_clk:[R]
+
+Data Arrival Path:
+   AT     DELAY   TYPE   RF   FANOUT       LOC                 NODE           
+ ======= ======= ====== ==== ======== ============== ======================== 
+  0.000   0.000                                       active clock edge time  
+  0.000   0.000                                       sys_clk                 
+  0.000   0.000   tCL    RR   1        IOB12[A]       clk_ibuf/I              
+  1.046   1.046   tINS   RR   10       IOB12[A]       clk_ibuf/O              
+  2.782   1.736   tNET   RR   1        R27C51[0][A]   phase_23_s0/CLK         
+  3.127   0.344   tC2Q   RR   513      R27C51[0][A]   phase_23_s0/Q           
+  3.265   0.138   tNET   RR   2        R27C51[0][A]   n14_s/I0                
+  3.771   0.506   tINS   RF   1        R27C51[0][A]   n14_s/COUT              
+  3.771   0.000   tNET   FF   2        R27C51[0][B]   n13_s/CIN               
+  3.816   0.045   tINS   FR   1        R27C51[0][B]   n13_s/COUT              
+  3.816   0.000   tNET   RR   2        R27C51[1][A]   n12_s/CIN               
+  4.036   0.219   tINS   RR   1        R27C51[1][A]   n12_s/SUM               
+  4.036   0.000   tNET   RR   1        R27C51[1][A]   phase_25_s0/D           
+
+Data Required Path:
+    AT     DELAY    TYPE   RF   FANOUT       LOC                 NODE           
+ ======== ======== ====== ==== ======== ============== ======================== 
+  20.000   20.000                                       active clock edge time  
+  20.000   0.000                                        sys_clk                 
+  20.000   0.000    tCL    RR   1        IOB12[A]       clk_ibuf/I              
+  21.046   1.046    tINS   RR   10       IOB12[A]       clk_ibuf/O              
+  22.782   1.736    tNET   RR   1        R27C51[1][A]   phase_25_s0/CLK         
+  22.725   -0.057   tSu         1        R27C51[1][A]   phase_25_s0             
+
+Path Statistics:
+Clock Skew: 0.000
+Setup Relationship: 20.000
+Logic Level: 3
+Arrival Clock Path delay: (cell: 1.046 37.593%, 
+                     route: 1.736 62.407%)
+Arrival Data Path Delay: (cell: 0.771 61.490%, 
+                    route: 0.138 11.041%, 
+                    tC2Q: 0.344 27.469%)
+Required Clock Path Delay: (cell: 1.046 37.593%, 
+                     route: 1.736 62.407%)
+
+						Path9						
+Path Summary:
+Slack             : 18.803
+Data Arrival Time : 3.922
+Data Required Time: 22.725
+From              : phase_23_s0
+To                : phase_23_s0
+Launch Clk        : sys_clk:[R]
+Latch Clk         : sys_clk:[R]
+
+Data Arrival Path:
+   AT     DELAY   TYPE   RF   FANOUT       LOC                 NODE           
+ ======= ======= ====== ==== ======== ============== ======================== 
+  0.000   0.000                                       active clock edge time  
+  0.000   0.000                                       sys_clk                 
+  0.000   0.000   tCL    RR   1        IOB12[A]       clk_ibuf/I              
+  1.046   1.046   tINS   RR   10       IOB12[A]       clk_ibuf/O              
+  2.782   1.736   tNET   RR   1        R27C51[0][A]   phase_23_s0/CLK         
+  3.127   0.344   tC2Q   RR   513      R27C51[0][A]   phase_23_s0/Q           
+  3.265   0.138   tNET   RR   2        R27C51[0][A]   n14_s/I0                
+  3.922   0.657   tINS   RR   1        R27C51[0][A]   n14_s/SUM               
+  3.922   0.000   tNET   RR   1        R27C51[0][A]   phase_23_s0/D           
+
+Data Required Path:
+    AT     DELAY    TYPE   RF   FANOUT       LOC                 NODE           
+ ======== ======== ====== ==== ======== ============== ======================== 
+  20.000   20.000                                       active clock edge time  
+  20.000   0.000                                        sys_clk                 
+  20.000   0.000    tCL    RR   1        IOB12[A]       clk_ibuf/I              
+  21.046   1.046    tINS   RR   10       IOB12[A]       clk_ibuf/O              
+  22.782   1.736    tNET   RR   1        R27C51[0][A]   phase_23_s0/CLK         
+  22.725   -0.057   tSu         1        R27C51[0][A]   phase_23_s0             
+
+Path Statistics:
+Clock Skew: 0.000
+Setup Relationship: 20.000
+Logic Level: 2
+Arrival Clock Path delay: (cell: 1.046 37.593%, 
+                     route: 1.736 62.407%)
+Arrival Data Path Delay: (cell: 0.657 57.651%, 
+                    route: 0.138 12.142%, 
+                    tC2Q: 0.344 30.207%)
+Required Clock Path Delay: (cell: 1.046 37.593%, 
+                     route: 1.736 62.407%)
+
+						Path10						
+Path Summary:
+Slack             : 19.020
+Data Arrival Time : 3.705
+Data Required Time: 22.725
+From              : phase_22_s0
+To                : phase_22_s0
+Launch Clk        : sys_clk:[R]
+Latch Clk         : sys_clk:[R]
+
+Data Arrival Path:
+   AT     DELAY   TYPE   RF   FANOUT       LOC                 NODE           
+ ======= ======= ====== ==== ======== ============== ======================== 
+  0.000   0.000                                       active clock edge time  
+  0.000   0.000                                       sys_clk                 
+  0.000   0.000   tCL    RR   1        IOB12[A]       clk_ibuf/I              
+  1.046   1.046   tINS   RR   10       IOB12[A]       clk_ibuf/O              
+  2.782   1.736   tNET   RR   1        R27C51[3][A]   phase_22_s0/CLK         
+  3.127   0.344   tC2Q   RR   514      R27C51[3][A]   phase_22_s0/Q           
+  3.257   0.130   tNET   RR   1        R27C51[3][A]   n15_s2/I0               
+  3.705   0.448   tINS   RR   1        R27C51[3][A]   n15_s2/F                
+  3.705   0.000   tNET   RR   1        R27C51[3][A]   phase_22_s0/D           
+
+Data Required Path:
+    AT     DELAY    TYPE   RF   FANOUT       LOC                 NODE           
+ ======== ======== ====== ==== ======== ============== ======================== 
+  20.000   20.000                                       active clock edge time  
+  20.000   0.000                                        sys_clk                 
+  20.000   0.000    tCL    RR   1        IOB12[A]       clk_ibuf/I              
+  21.046   1.046    tINS   RR   10       IOB12[A]       clk_ibuf/O              
+  22.782   1.736    tNET   RR   1        R27C51[3][A]   phase_22_s0/CLK         
+  22.725   -0.057   tSu         1        R27C51[3][A]   phase_22_s0             
+
+Path Statistics:
+Clock Skew: 0.000
+Setup Relationship: 20.000
+Logic Level: 2
+Arrival Clock Path delay: (cell: 1.046 37.593%, 
+                     route: 1.736 62.407%)
+Arrival Data Path Delay: (cell: 0.448 48.537%, 
+                    route: 0.130 14.146%, 
+                    tC2Q: 0.344 37.317%)
+Required Clock Path Delay: (cell: 1.046 37.593%, 
+                     route: 1.736 62.407%)
+
+3.3.2 Hold Analysis Report
+Report Command:report_timing -hold -max_paths 25 -max_common_paths 1
+						Path1						
+Path Summary:
+Slack             : 0.355
+Data Arrival Time : 1.773
+Data Required Time: 1.418
+From              : phase_29_s0
+To                : phase_29_s0
+Launch Clk        : sys_clk:[R]
+Latch Clk         : sys_clk:[R]
+
+Data Arrival Path:
+   AT     DELAY   TYPE   RF   FANOUT       LOC                 NODE           
+ ======= ======= ====== ==== ======== ============== ======================== 
+  0.000   0.000                                       active clock edge time  
+  0.000   0.000                                       sys_clk                 
+  0.000   0.000   tCL    RR   1        IOB12[A]       clk_ibuf/I              
+  0.773   0.773   tINS   RR   10       IOB12[A]       clk_ibuf/O              
+  1.407   0.634   tNET   RR   1        R27C52[0][A]   phase_29_s0/CLK         
+  1.533   0.127   tC2Q   RF   33       R27C52[0][A]   phase_29_s0/Q           
+  1.539   0.005   tNET   FF   2        R27C52[0][A]   n8_s/I1                 
+  1.773   0.234   tINS   FR   1        R27C52[0][A]   n8_s/SUM                
+  1.773   0.000   tNET   RR   1        R27C52[0][A]   phase_29_s0/D           
+
+Data Required Path:
+   AT     DELAY   TYPE   RF   FANOUT       LOC                 NODE           
+ ======= ======= ====== ==== ======== ============== ======================== 
+  0.000   0.000                                       active clock edge time  
+  0.000   0.000                                       sys_clk                 
+  0.000   0.000   tCL    RR   1        IOB12[A]       clk_ibuf/I              
+  0.773   0.773   tINS   RR   10       IOB12[A]       clk_ibuf/O              
+  1.407   0.634   tNET   RR   1        R27C52[0][A]   phase_29_s0/CLK         
+  1.418   0.012   tHld        1        R27C52[0][A]   phase_29_s0             
+
+Path Statistics:
+Clock Skew: 0.000
+Hold Relationship: 0.000
+Logic Level: 2
+Arrival Clock Path delay: (cell: 0.773 54.955%, 
+                     route: 0.634 45.045%)
+Arrival Data Path Delay: (cell: 0.234 63.882%, 
+                    route: 0.005 1.474%, 
+                    tC2Q: 0.127 34.644%)
+Required Clock Path Delay: (cell: 0.773 54.955%, 
+                     route: 0.634 45.045%)
+
+						Path2						
+Path Summary:
+Slack             : 0.357
+Data Arrival Time : 1.776
+Data Required Time: 1.418
+From              : phase_31_s0
+To                : phase_31_s0
+Launch Clk        : sys_clk:[R]
+Latch Clk         : sys_clk:[R]
+
+Data Arrival Path:
+   AT     DELAY   TYPE   RF   FANOUT       LOC                 NODE           
+ ======= ======= ====== ==== ======== ============== ======================== 
+  0.000   0.000                                       active clock edge time  
+  0.000   0.000                                       sys_clk                 
+  0.000   0.000   tCL    RR   1        IOB12[A]       clk_ibuf/I              
+  0.773   0.773   tINS   RR   10       IOB12[A]       clk_ibuf/O              
+  1.407   0.634   tNET   RR   1        R27C52[1][A]   phase_31_s0/CLK         
+  1.533   0.127   tC2Q   RF   9        R27C52[1][A]   phase_31_s0/Q           
+  1.542   0.008   tNET   FF   2        R27C52[1][A]   n6_s/I1                 
+  1.776   0.234   tINS   FR   1        R27C52[1][A]   n6_s/SUM                
+  1.776   0.000   tNET   RR   1        R27C52[1][A]   phase_31_s0/D           
+
+Data Required Path:
+   AT     DELAY   TYPE   RF   FANOUT       LOC                 NODE           
+ ======= ======= ====== ==== ======== ============== ======================== 
+  0.000   0.000                                       active clock edge time  
+  0.000   0.000                                       sys_clk                 
+  0.000   0.000   tCL    RR   1        IOB12[A]       clk_ibuf/I              
+  0.773   0.773   tINS   RR   10       IOB12[A]       clk_ibuf/O              
+  1.407   0.634   tNET   RR   1        R27C52[1][A]   phase_31_s0/CLK         
+  1.418   0.012   tHld        1        R27C52[1][A]   phase_31_s0             
+
+Path Statistics:
+Clock Skew: 0.000
+Hold Relationship: 0.000
+Logic Level: 2
+Arrival Clock Path delay: (cell: 0.773 54.955%, 
+                     route: 0.634 45.045%)
+Arrival Data Path Delay: (cell: 0.234 63.415%, 
+                    route: 0.008 2.195%, 
+                    tC2Q: 0.127 34.390%)
+Required Clock Path Delay: (cell: 0.773 54.955%, 
+                     route: 0.634 45.045%)
+
+						Path3						
+Path Summary:
+Slack             : 0.365
+Data Arrival Time : 1.780
+Data Required Time: 1.415
+From              : phase_25_s0
+To                : phase_25_s0
+Launch Clk        : sys_clk:[R]
+Latch Clk         : sys_clk:[R]
+
+Data Arrival Path:
+   AT     DELAY   TYPE   RF   FANOUT       LOC                 NODE           
+ ======= ======= ====== ==== ======== ============== ======================== 
+  0.000   0.000                                       active clock edge time  
+  0.000   0.000                                       sys_clk                 
+  0.000   0.000   tCL    RR   1        IOB12[A]       clk_ibuf/I              
+  0.773   0.773   tINS   RR   10       IOB12[A]       clk_ibuf/O              
+  1.403   0.630   tNET   RR   1        R27C51[1][A]   phase_25_s0/CLK         
+  1.533   0.130   tC2Q   RR   513      R27C51[1][A]   phase_25_s0/Q           
+  1.546   0.013   tNET   RR   2        R27C51[1][A]   n12_s/I1                
+  1.780   0.234   tINS   RR   1        R27C51[1][A]   n12_s/SUM               
+  1.780   0.000   tNET   RR   1        R27C51[1][A]   phase_25_s0/D           
+
+Data Required Path:
+   AT     DELAY   TYPE   RF   FANOUT       LOC                 NODE           
+ ======= ======= ====== ==== ======== ============== ======================== 
+  0.000   0.000                                       active clock edge time  
+  0.000   0.000                                       sys_clk                 
+  0.000   0.000   tCL    RR   1        IOB12[A]       clk_ibuf/I              
+  0.773   0.773   tINS   RR   10       IOB12[A]       clk_ibuf/O              
+  1.403   0.630   tNET   RR   1        R27C51[1][A]   phase_25_s0/CLK         
+  1.415   0.012   tHld        1        R27C51[1][A]   phase_25_s0             
+
+Path Statistics:
+Clock Skew: 0.000
+Hold Relationship: 0.000
+Logic Level: 2
+Arrival Clock Path delay: (cell: 0.773 55.096%, 
+                     route: 0.630 44.904%)
+Arrival Data Path Delay: (cell: 0.234 62.053%, 
+                    route: 0.013 3.580%, 
+                    tC2Q: 0.130 34.368%)
+Required Clock Path Delay: (cell: 0.773 55.096%, 
+                     route: 0.630 44.904%)
+
+						Path4						
+Path Summary:
+Slack             : 0.402
+Data Arrival Time : 1.831
+Data Required Time: 1.429
+From              : phase_29_s0
+To                : phase_30_s0
+Launch Clk        : sys_clk:[R]
+Latch Clk         : sys_clk:[R]
+
+Data Arrival Path:
+   AT     DELAY   TYPE   RF   FANOUT       LOC                 NODE           
+ ======= ======= ====== ==== ======== ============== ======================== 
+  0.000   0.000                                       active clock edge time  
+  0.000   0.000                                       sys_clk                 
+  0.000   0.000   tCL    RR   1        IOB12[A]       clk_ibuf/I              
+  0.773   0.773   tINS   RR   10       IOB12[A]       clk_ibuf/O              
+  1.407   0.634   tNET   RR   1        R27C52[0][A]   phase_29_s0/CLK         
+  1.533   0.127   tC2Q   RF   33       R27C52[0][A]   phase_29_s0/Q           
+  1.539   0.005   tNET   FF   2        R27C52[0][A]   n8_s/I1                 
+  1.714   0.175   tINS   FF   1        R27C52[0][A]   n8_s/COUT               
+  1.714   0.000   tNET   FF   2        R27C52[0][B]   n7_s/CIN                
+  1.831   0.117   tINS   FF   1        R27C52[0][B]   n7_s/SUM                
+  1.831   0.000   tNET   FF   1        R27C52[0][B]   phase_30_s0/D           
+
+Data Required Path:
+   AT     DELAY   TYPE   RF   FANOUT       LOC                 NODE           
+ ======= ======= ====== ==== ======== ============== ======================== 
+  0.000   0.000                                       active clock edge time  
+  0.000   0.000                                       sys_clk                 
+  0.000   0.000   tCL    RR   1        IOB12[A]       clk_ibuf/I              
+  0.773   0.773   tINS   RR   10       IOB12[A]       clk_ibuf/O              
+  1.407   0.634   tNET   RR   1        R27C52[0][B]   phase_30_s0/CLK         
+  1.429   0.022   tHld        1        R27C52[0][B]   phase_30_s0             
+
+Path Statistics:
+Clock Skew: 0.000
+Hold Relationship: 0.000
+Logic Level: 3
+Arrival Clock Path delay: (cell: 0.773 54.955%, 
+                     route: 0.634 45.045%)
+Arrival Data Path Delay: (cell: 0.292 68.856%, 
+                    route: 0.005 1.271%, 
+                    tC2Q: 0.127 29.873%)
+Required Clock Path Delay: (cell: 0.773 54.955%, 
+                     route: 0.634 45.045%)
+
+						Path5						
+Path Summary:
+Slack             : 0.407
+Data Arrival Time : 1.832
+Data Required Time: 1.426
+From              : phase_23_s0
+To                : phase_23_s0
+Launch Clk        : sys_clk:[R]
+Latch Clk         : sys_clk:[R]
+
+Data Arrival Path:
+   AT     DELAY   TYPE   RF   FANOUT       LOC                 NODE           
+ ======= ======= ====== ==== ======== ============== ======================== 
+  0.000   0.000                                       active clock edge time  
+  0.000   0.000                                       sys_clk                 
+  0.000   0.000   tCL    RR   1        IOB12[A]       clk_ibuf/I              
+  0.773   0.773   tINS   RR   10       IOB12[A]       clk_ibuf/O              
+  1.403   0.630   tNET   RR   1        R27C51[0][A]   phase_23_s0/CLK         
+  1.530   0.127   tC2Q   RF   513      R27C51[0][A]   phase_23_s0/Q           
+  1.609   0.079   tNET   FF   2        R27C51[0][A]   n14_s/I0                
+  1.832   0.223   tINS   FF   1        R27C51[0][A]   n14_s/SUM               
+  1.832   0.000   tNET   FF   1        R27C51[0][A]   phase_23_s0/D           
+
+Data Required Path:
+   AT     DELAY   TYPE   RF   FANOUT       LOC                 NODE           
+ ======= ======= ====== ==== ======== ============== ======================== 
+  0.000   0.000                                       active clock edge time  
+  0.000   0.000                                       sys_clk                 
+  0.000   0.000   tCL    RR   1        IOB12[A]       clk_ibuf/I              
+  0.773   0.773   tINS   RR   10       IOB12[A]       clk_ibuf/O              
+  1.403   0.630   tNET   RR   1        R27C51[0][A]   phase_23_s0/CLK         
+  1.426   0.022   tHld        1        R27C51[0][A]   phase_23_s0             
+
+Path Statistics:
+Clock Skew: 0.000
+Hold Relationship: 0.000
+Logic Level: 2
+Arrival Clock Path delay: (cell: 0.773 55.096%, 
+                     route: 0.630 44.904%)
+Arrival Data Path Delay: (cell: 0.223 51.992%, 
+                    route: 0.079 18.449%, 
+                    tC2Q: 0.127 29.560%)
+Required Clock Path Delay: (cell: 0.773 55.096%, 
+                     route: 0.630 44.904%)
+
+						Path6						
+Path Summary:
+Slack             : 0.409
+Data Arrival Time : 1.834
+Data Required Time: 1.426
+From              : phase_25_s0
+To                : phase_27_s0
+Launch Clk        : sys_clk:[R]
+Latch Clk         : sys_clk:[R]
+
+Data Arrival Path:
+   AT     DELAY   TYPE   RF   FANOUT       LOC                 NODE           
+ ======= ======= ====== ==== ======== ============== ======================== 
+  0.000   0.000                                       active clock edge time  
+  0.000   0.000                                       sys_clk                 
+  0.000   0.000   tCL    RR   1        IOB12[A]       clk_ibuf/I              
+  0.773   0.773   tINS   RR   10       IOB12[A]       clk_ibuf/O              
+  1.403   0.630   tNET   RR   1        R27C51[1][A]   phase_25_s0/CLK         
+  1.533   0.130   tC2Q   RR   513      R27C51[1][A]   phase_25_s0/Q           
+  1.546   0.013   tNET   RR   2        R27C51[1][A]   n12_s/I1                
+  1.722   0.175   tINS   RF   1        R27C51[1][A]   n12_s/COUT              
+  1.722   0.000   tNET   FF   2        R27C51[1][B]   n11_s/CIN               
+  1.740   0.018   tINS   FR   1        R27C51[1][B]   n11_s/COUT              
+  1.740   0.000   tNET   RR   2        R27C51[2][A]   n10_s/CIN               
+  1.834   0.094   tINS   RF   1        R27C51[2][A]   n10_s/SUM               
+  1.834   0.000   tNET   FF   1        R27C51[2][A]   phase_27_s0/D           
+
+Data Required Path:
+   AT     DELAY   TYPE   RF   FANOUT       LOC                 NODE           
+ ======= ======= ====== ==== ======== ============== ======================== 
+  0.000   0.000                                       active clock edge time  
+  0.000   0.000                                       sys_clk                 
+  0.000   0.000   tCL    RR   1        IOB12[A]       clk_ibuf/I              
+  0.773   0.773   tINS   RR   10       IOB12[A]       clk_ibuf/O              
+  1.403   0.630   tNET   RR   1        R27C51[2][A]   phase_27_s0/CLK         
+  1.426   0.022   tHld        1        R27C51[2][A]   phase_27_s0             
+
+Path Statistics:
+Clock Skew: 0.000
+Hold Relationship: 0.000
+Logic Level: 3
+Arrival Clock Path delay: (cell: 0.773 55.096%, 
+                     route: 0.630 44.904%)
+Arrival Data Path Delay: (cell: 0.288 66.806%, 
+                    route: 0.013 3.132%, 
+                    tC2Q: 0.130 30.063%)
+Required Clock Path Delay: (cell: 0.773 55.096%, 
+                     route: 0.630 44.904%)
+
+						Path7						
+Path Summary:
+Slack             : 0.413
+Data Arrival Time : 1.839
+Data Required Time: 1.426
+From              : phase_25_s0
+To                : phase_26_s0
+Launch Clk        : sys_clk:[R]
+Latch Clk         : sys_clk:[R]
+
+Data Arrival Path:
+   AT     DELAY   TYPE   RF   FANOUT       LOC                 NODE           
+ ======= ======= ====== ==== ======== ============== ======================== 
+  0.000   0.000                                       active clock edge time  
+  0.000   0.000                                       sys_clk                 
+  0.000   0.000   tCL    RR   1        IOB12[A]       clk_ibuf/I              
+  0.773   0.773   tINS   RR   10       IOB12[A]       clk_ibuf/O              
+  1.403   0.630   tNET   RR   1        R27C51[1][A]   phase_25_s0/CLK         
+  1.533   0.130   tC2Q   RR   513      R27C51[1][A]   phase_25_s0/Q           
+  1.546   0.013   tNET   RR   2        R27C51[1][A]   n12_s/I1                
+  1.722   0.175   tINS   RF   1        R27C51[1][A]   n12_s/COUT              
+  1.722   0.000   tNET   FF   2        R27C51[1][B]   n11_s/CIN               
+  1.839   0.117   tINS   FF   1        R27C51[1][B]   n11_s/SUM               
+  1.839   0.000   tNET   FF   1        R27C51[1][B]   phase_26_s0/D           
+
+Data Required Path:
+   AT     DELAY   TYPE   RF   FANOUT       LOC                 NODE           
+ ======= ======= ====== ==== ======== ============== ======================== 
+  0.000   0.000                                       active clock edge time  
+  0.000   0.000                                       sys_clk                 
+  0.000   0.000   tCL    RR   1        IOB12[A]       clk_ibuf/I              
+  0.773   0.773   tINS   RR   10       IOB12[A]       clk_ibuf/O              
+  1.403   0.630   tNET   RR   1        R27C51[1][B]   phase_26_s0/CLK         
+  1.426   0.022   tHld        1        R27C51[1][B]   phase_26_s0             
+
+Path Statistics:
+Clock Skew: 0.000
+Hold Relationship: 0.000
+Logic Level: 3
+Arrival Clock Path delay: (cell: 0.773 55.096%, 
+                     route: 0.630 44.904%)
+Arrival Data Path Delay: (cell: 0.292 67.149%, 
+                    route: 0.013 3.099%, 
+                    tC2Q: 0.130 29.752%)
+Required Clock Path Delay: (cell: 0.773 55.096%, 
+                     route: 0.630 44.904%)
+
+						Path8						
+Path Summary:
+Slack             : 0.414
+Data Arrival Time : 1.829
+Data Required Time: 1.415
+From              : phase_28_s0
+To                : phase_28_s0
+Launch Clk        : sys_clk:[R]
+Latch Clk         : sys_clk:[R]
+
+Data Arrival Path:
+   AT     DELAY   TYPE   RF   FANOUT       LOC                 NODE           
+ ======= ======= ====== ==== ======== ============== ======================== 
+  0.000   0.000                                       active clock edge time  
+  0.000   0.000                                       sys_clk                 
+  0.000   0.000   tCL    RR   1        IOB12[A]       clk_ibuf/I              
+  0.773   0.773   tINS   RR   10       IOB12[A]       clk_ibuf/O              
+  1.403   0.630   tNET   RR   1        R27C51[2][B]   phase_28_s0/CLK         
+  1.530   0.127   tC2Q   RF   65       R27C51[2][B]   phase_28_s0/Q           
+  1.595   0.065   tNET   FF   2        R27C51[2][B]   n9_s/I1                 
+  1.829   0.234   tINS   FR   1        R27C51[2][B]   n9_s/SUM                
+  1.829   0.000   tNET   RR   1        R27C51[2][B]   phase_28_s0/D           
+
+Data Required Path:
+   AT     DELAY   TYPE   RF   FANOUT       LOC                 NODE           
+ ======= ======= ====== ==== ======== ============== ======================== 
+  0.000   0.000                                       active clock edge time  
+  0.000   0.000                                       sys_clk                 
+  0.000   0.000   tCL    RR   1        IOB12[A]       clk_ibuf/I              
+  0.773   0.773   tINS   RR   10       IOB12[A]       clk_ibuf/O              
+  1.403   0.630   tNET   RR   1        R27C51[2][B]   phase_28_s0/CLK         
+  1.415   0.012   tHld        1        R27C51[2][B]   phase_28_s0             
+
+Path Statistics:
+Clock Skew: 0.000
+Hold Relationship: 0.000
+Logic Level: 2
+Arrival Clock Path delay: (cell: 0.773 55.096%, 
+                     route: 0.630 44.904%)
+Arrival Data Path Delay: (cell: 0.234 54.968%, 
+                    route: 0.065 15.222%, 
+                    tC2Q: 0.127 29.810%)
+Required Clock Path Delay: (cell: 0.773 55.096%, 
+                     route: 0.630 44.904%)
+
+						Path9						
+Path Summary:
+Slack             : 0.417
+Data Arrival Time : 1.831
+Data Required Time: 1.415
+From              : phase_24_s0
+To                : phase_24_s0
+Launch Clk        : sys_clk:[R]
+Latch Clk         : sys_clk:[R]
+
+Data Arrival Path:
+   AT     DELAY   TYPE   RF   FANOUT       LOC                 NODE           
+ ======= ======= ====== ==== ======== ============== ======================== 
+  0.000   0.000                                       active clock edge time  
+  0.000   0.000                                       sys_clk                 
+  0.000   0.000   tCL    RR   1        IOB12[A]       clk_ibuf/I              
+  0.773   0.773   tINS   RR   10       IOB12[A]       clk_ibuf/O              
+  1.403   0.630   tNET   RR   1        R27C51[0][B]   phase_24_s0/CLK         
+  1.530   0.127   tC2Q   RF   513      R27C51[0][B]   phase_24_s0/Q           
+  1.597   0.067   tNET   FF   2        R27C51[0][B]   n13_s/I1                
+  1.831   0.234   tINS   FR   1        R27C51[0][B]   n13_s/SUM               
+  1.831   0.000   tNET   RR   1        R27C51[0][B]   phase_24_s0/D           
+
+Data Required Path:
+   AT     DELAY   TYPE   RF   FANOUT       LOC                 NODE           
+ ======= ======= ====== ==== ======== ============== ======================== 
+  0.000   0.000                                       active clock edge time  
+  0.000   0.000                                       sys_clk                 
+  0.000   0.000   tCL    RR   1        IOB12[A]       clk_ibuf/I              
+  0.773   0.773   tINS   RR   10       IOB12[A]       clk_ibuf/O              
+  1.403   0.630   tNET   RR   1        R27C51[0][B]   phase_24_s0/CLK         
+  1.415   0.012   tHld        1        R27C51[0][B]   phase_24_s0             
+
+Path Statistics:
+Clock Skew: 0.000
+Hold Relationship: 0.000
+Logic Level: 2
+Arrival Clock Path delay: (cell: 0.773 55.096%, 
+                     route: 0.630 44.904%)
+Arrival Data Path Delay: (cell: 0.234 54.622%, 
+                    route: 0.067 15.756%, 
+                    tC2Q: 0.127 29.622%)
+Required Clock Path Delay: (cell: 0.773 55.096%, 
+                     route: 0.630 44.904%)
+
+						Path10						
+Path Summary:
+Slack             : 0.426
+Data Arrival Time : 1.840
+Data Required Time: 1.415
+From              : phase_22_s0
+To                : phase_22_s0
+Launch Clk        : sys_clk:[R]
+Latch Clk         : sys_clk:[R]
+
+Data Arrival Path:
+   AT     DELAY   TYPE   RF   FANOUT       LOC                 NODE           
+ ======= ======= ====== ==== ======== ============== ======================== 
+  0.000   0.000                                       active clock edge time  
+  0.000   0.000                                       sys_clk                 
+  0.000   0.000   tCL    RR   1        IOB12[A]       clk_ibuf/I              
+  0.773   0.773   tINS   RR   10       IOB12[A]       clk_ibuf/O              
+  1.403   0.630   tNET   RR   1        R27C51[3][A]   phase_22_s0/CLK         
+  1.530   0.127   tC2Q   RF   514      R27C51[3][A]   phase_22_s0/Q           
+  1.597   0.067   tNET   FF   1        R27C51[3][A]   n15_s2/I0               
+  1.840   0.243   tINS   FR   1        R27C51[3][A]   n15_s2/F                
+  1.840   0.000   tNET   RR   1        R27C51[3][A]   phase_22_s0/D           
+
+Data Required Path:
+   AT     DELAY   TYPE   RF   FANOUT       LOC                 NODE           
+ ======= ======= ====== ==== ======== ============== ======================== 
+  0.000   0.000                                       active clock edge time  
+  0.000   0.000                                       sys_clk                 
+  0.000   0.000   tCL    RR   1        IOB12[A]       clk_ibuf/I              
+  0.773   0.773   tINS   RR   10       IOB12[A]       clk_ibuf/O              
+  1.403   0.630   tNET   RR   1        R27C51[3][A]   phase_22_s0/CLK         
+  1.415   0.012   tHld        1        R27C51[3][A]   phase_22_s0             
+
+Path Statistics:
+Clock Skew: 0.000
+Hold Relationship: 0.000
+Logic Level: 2
+Arrival Clock Path delay: (cell: 0.773 55.096%, 
+                     route: 0.630 44.904%)
+Arrival Data Path Delay: (cell: 0.243 55.556%, 
+                    route: 0.067 15.432%, 
+                    tC2Q: 0.127 29.012%)
+Required Clock Path Delay: (cell: 0.773 55.096%, 
+                     route: 0.630 44.904%)
+
+3.3.3 Recovery Analysis Report
+Report Command:report_timing -recovery -max_paths 25 -max_common_paths 1
+No recovery paths to report!
+3.3.4 Removal Analysis Report
+Report Command:report_timing -removal -max_paths 25 -max_common_paths 1
+No removal paths to report!
+3.4 Minimum Pulse Width Report
+Report Command:report_min_pulse_width -nworst 10 -detail
+
+								MPW1
+MPW Summary:
+Slack:          8.228
+Actual Width:   8.453
+Required Width: 0.225
+Type:           Low Pulse Width
+Clock:          sys_clk
+Objects:        phase_30_s0
+
+Late clock Path:
+    AT     DELAY   TYPE   RF            NODE           
+ ======== ======= ====== ==== ======================== 
+  10.000   0.000               active clock edge time  
+  10.000   0.000               sys_clk                 
+  10.000   0.000   tCL    FF   clk_ibuf/I              
+  11.210   1.210   tINS   FF   clk_ibuf/O              
+  12.954   1.744   tNET   FF   phase_30_s0/CLK         
+
+Early clock Path:
+    AT     DELAY   TYPE   RF            NODE           
+ ======== ======= ====== ==== ======================== 
+  20.000   0.000               active clock edge time  
+  20.000   0.000               sys_clk                 
+  20.000   0.000   tCL    RR   clk_ibuf/I              
+  20.773   0.773   tINS   RR   clk_ibuf/O              
+  21.407   0.634   tNET   RR   phase_30_s0/CLK         
+
+								MPW2
+MPW Summary:
+Slack:          8.228
+Actual Width:   8.453
+Required Width: 0.225
+Type:           Low Pulse Width
+Clock:          sys_clk
+Objects:        phase_29_s0
+
+Late clock Path:
+    AT     DELAY   TYPE   RF            NODE           
+ ======== ======= ====== ==== ======================== 
+  10.000   0.000               active clock edge time  
+  10.000   0.000               sys_clk                 
+  10.000   0.000   tCL    FF   clk_ibuf/I              
+  11.210   1.210   tINS   FF   clk_ibuf/O              
+  12.954   1.744   tNET   FF   phase_29_s0/CLK         
+
+Early clock Path:
+    AT     DELAY   TYPE   RF            NODE           
+ ======== ======= ====== ==== ======================== 
+  20.000   0.000               active clock edge time  
+  20.000   0.000               sys_clk                 
+  20.000   0.000   tCL    RR   clk_ibuf/I              
+  20.773   0.773   tINS   RR   clk_ibuf/O              
+  21.407   0.634   tNET   RR   phase_29_s0/CLK         
+
+								MPW3
+MPW Summary:
+Slack:          8.228
+Actual Width:   8.453
+Required Width: 0.225
+Type:           Low Pulse Width
+Clock:          sys_clk
+Objects:        phase_31_s0
+
+Late clock Path:
+    AT     DELAY   TYPE   RF            NODE           
+ ======== ======= ====== ==== ======================== 
+  10.000   0.000               active clock edge time  
+  10.000   0.000               sys_clk                 
+  10.000   0.000   tCL    FF   clk_ibuf/I              
+  11.210   1.210   tINS   FF   clk_ibuf/O              
+  12.954   1.744   tNET   FF   phase_31_s0/CLK         
+
+Early clock Path:
+    AT     DELAY   TYPE   RF            NODE           
+ ======== ======= ====== ==== ======================== 
+  20.000   0.000               active clock edge time  
+  20.000   0.000               sys_clk                 
+  20.000   0.000   tCL    RR   clk_ibuf/I              
+  20.773   0.773   tINS   RR   clk_ibuf/O              
+  21.407   0.634   tNET   RR   phase_31_s0/CLK         
+
+								MPW4
+MPW Summary:
+Slack:          8.233
+Actual Width:   8.458
+Required Width: 0.225
+Type:           Low Pulse Width
+Clock:          sys_clk
+Objects:        phase_28_s0
+
+Late clock Path:
+    AT     DELAY   TYPE   RF            NODE           
+ ======== ======= ====== ==== ======================== 
+  10.000   0.000               active clock edge time  
+  10.000   0.000               sys_clk                 
+  10.000   0.000   tCL    FF   clk_ibuf/I              
+  11.210   1.210   tINS   FF   clk_ibuf/O              
+  12.945   1.735   tNET   FF   phase_28_s0/CLK         
+
+Early clock Path:
+    AT     DELAY   TYPE   RF            NODE           
+ ======== ======= ====== ==== ======================== 
+  20.000   0.000               active clock edge time  
+  20.000   0.000               sys_clk                 
+  20.000   0.000   tCL    RR   clk_ibuf/I              
+  20.773   0.773   tINS   RR   clk_ibuf/O              
+  21.403   0.630   tNET   RR   phase_28_s0/CLK         
+
+								MPW5
+MPW Summary:
+Slack:          8.233
+Actual Width:   8.458
+Required Width: 0.225
+Type:           Low Pulse Width
+Clock:          sys_clk
+Objects:        phase_24_s0
+
+Late clock Path:
+    AT     DELAY   TYPE   RF            NODE           
+ ======== ======= ====== ==== ======================== 
+  10.000   0.000               active clock edge time  
+  10.000   0.000               sys_clk                 
+  10.000   0.000   tCL    FF   clk_ibuf/I              
+  11.210   1.210   tINS   FF   clk_ibuf/O              
+  12.945   1.735   tNET   FF   phase_24_s0/CLK         
+
+Early clock Path:
+    AT     DELAY   TYPE   RF            NODE           
+ ======== ======= ====== ==== ======================== 
+  20.000   0.000               active clock edge time  
+  20.000   0.000               sys_clk                 
+  20.000   0.000   tCL    RR   clk_ibuf/I              
+  20.773   0.773   tINS   RR   clk_ibuf/O              
+  21.403   0.630   tNET   RR   phase_24_s0/CLK         
+
+								MPW6
+MPW Summary:
+Slack:          8.233
+Actual Width:   8.458
+Required Width: 0.225
+Type:           Low Pulse Width
+Clock:          sys_clk
+Objects:        phase_25_s0
+
+Late clock Path:
+    AT     DELAY   TYPE   RF            NODE           
+ ======== ======= ====== ==== ======================== 
+  10.000   0.000               active clock edge time  
+  10.000   0.000               sys_clk                 
+  10.000   0.000   tCL    FF   clk_ibuf/I              
+  11.210   1.210   tINS   FF   clk_ibuf/O              
+  12.945   1.735   tNET   FF   phase_25_s0/CLK         
+
+Early clock Path:
+    AT     DELAY   TYPE   RF            NODE           
+ ======== ======= ====== ==== ======================== 
+  20.000   0.000               active clock edge time  
+  20.000   0.000               sys_clk                 
+  20.000   0.000   tCL    RR   clk_ibuf/I              
+  20.773   0.773   tINS   RR   clk_ibuf/O              
+  21.403   0.630   tNET   RR   phase_25_s0/CLK         
+
+								MPW7
+MPW Summary:
+Slack:          8.233
+Actual Width:   8.458
+Required Width: 0.225
+Type:           Low Pulse Width
+Clock:          sys_clk
+Objects:        phase_26_s0
+
+Late clock Path:
+    AT     DELAY   TYPE   RF            NODE           
+ ======== ======= ====== ==== ======================== 
+  10.000   0.000               active clock edge time  
+  10.000   0.000               sys_clk                 
+  10.000   0.000   tCL    FF   clk_ibuf/I              
+  11.210   1.210   tINS   FF   clk_ibuf/O              
+  12.945   1.735   tNET   FF   phase_26_s0/CLK         
+
+Early clock Path:
+    AT     DELAY   TYPE   RF            NODE           
+ ======== ======= ====== ==== ======================== 
+  20.000   0.000               active clock edge time  
+  20.000   0.000               sys_clk                 
+  20.000   0.000   tCL    RR   clk_ibuf/I              
+  20.773   0.773   tINS   RR   clk_ibuf/O              
+  21.403   0.630   tNET   RR   phase_26_s0/CLK         
+
+								MPW8
+MPW Summary:
+Slack:          8.233
+Actual Width:   8.458
+Required Width: 0.225
+Type:           Low Pulse Width
+Clock:          sys_clk
+Objects:        phase_27_s0
+
+Late clock Path:
+    AT     DELAY   TYPE   RF            NODE           
+ ======== ======= ====== ==== ======================== 
+  10.000   0.000               active clock edge time  
+  10.000   0.000               sys_clk                 
+  10.000   0.000   tCL    FF   clk_ibuf/I              
+  11.210   1.210   tINS   FF   clk_ibuf/O              
+  12.945   1.735   tNET   FF   phase_27_s0/CLK         
+
+Early clock Path:
+    AT     DELAY   TYPE   RF            NODE           
+ ======== ======= ====== ==== ======================== 
+  20.000   0.000               active clock edge time  
+  20.000   0.000               sys_clk                 
+  20.000   0.000   tCL    RR   clk_ibuf/I              
+  20.773   0.773   tINS   RR   clk_ibuf/O              
+  21.403   0.630   tNET   RR   phase_27_s0/CLK         
+
+								MPW9
+MPW Summary:
+Slack:          8.233
+Actual Width:   8.458
+Required Width: 0.225
+Type:           Low Pulse Width
+Clock:          sys_clk
+Objects:        phase_22_s0
+
+Late clock Path:
+    AT     DELAY   TYPE   RF            NODE           
+ ======== ======= ====== ==== ======================== 
+  10.000   0.000               active clock edge time  
+  10.000   0.000               sys_clk                 
+  10.000   0.000   tCL    FF   clk_ibuf/I              
+  11.210   1.210   tINS   FF   clk_ibuf/O              
+  12.945   1.735   tNET   FF   phase_22_s0/CLK         
+
+Early clock Path:
+    AT     DELAY   TYPE   RF            NODE           
+ ======== ======= ====== ==== ======================== 
+  20.000   0.000               active clock edge time  
+  20.000   0.000               sys_clk                 
+  20.000   0.000   tCL    RR   clk_ibuf/I              
+  20.773   0.773   tINS   RR   clk_ibuf/O              
+  21.403   0.630   tNET   RR   phase_22_s0/CLK         
+
+								MPW10
+MPW Summary:
+Slack:          8.233
+Actual Width:   8.458
+Required Width: 0.225
+Type:           Low Pulse Width
+Clock:          sys_clk
+Objects:        phase_23_s0
+
+Late clock Path:
+    AT     DELAY   TYPE   RF            NODE           
+ ======== ======= ====== ==== ======================== 
+  10.000   0.000               active clock edge time  
+  10.000   0.000               sys_clk                 
+  10.000   0.000   tCL    FF   clk_ibuf/I              
+  11.210   1.210   tINS   FF   clk_ibuf/O              
+  12.945   1.735   tNET   FF   phase_23_s0/CLK         
+
+Early clock Path:
+    AT     DELAY   TYPE   RF            NODE           
+ ======== ======= ====== ==== ======================== 
+  20.000   0.000               active clock edge time  
+  20.000   0.000               sys_clk                 
+  20.000   0.000   tCL    RR   clk_ibuf/I              
+  20.773   0.773   tINS   RR   clk_ibuf/O              
+  21.403   0.630   tNET   RR   phase_23_s0/CLK         
+
+3.5 High Fanout Nets Report
+Report Command:report_high_fanout_nets -max_nets 10
+  FANOUT   NET NAME    WORST SLACK   MAX DELAY  
+ ======== =========== ============= =========== 
+  514      phase[22]   18.496        3.121      
+  513      phase[23]   18.426        3.063      
+  513      phase[24]   18.541        2.618      
+  513      phase[25]   18.700        2.470      
+  257      phase[26]   17.584        2.581      
+  129      phase[27]   18.679        2.243      
+  65       phase[28]   18.724        2.427      
+  33       phase[29]   18.884        2.872      
+  17       phase[30]   18.807        1.206      
+  10       clk_d       17.584        1.745      
+
+3.6 Route Congestions Report
+Report Command:report_route_congestion -max_grids 10
+  GRID LOC   ROUTE CONGESTIONS  
+ ========== =================== 
+  R27C51     0.458              
+  R27C46     0.264              
+  R25C49     0.250              
+  R27C53     0.236              
+  R25C50     0.222              
+  R27C50     0.208              
+  R23C46     0.208              
+  R25C46     0.208              
+  R25C47     0.208              
+  R24C56     0.194              
+
+3.7 Timing Exceptions Report
+3.7.1 Setup Analysis Report
+Report Command:report_exceptions -setup -max_paths 5 -max_common_paths 1
+No timing exceptions to report!
+
+3.7.2 Hold Analysis Report
+Report Command:report_exceptions -hold -max_paths 5 -max_common_paths 1
+No timing exceptions to report!
+
+3.7.3 Recovery Analysis Report
+Report Command:report_exceptions -recovery -max_paths 5 -max_common_paths 1
+No timing exceptions to report!
+
+3.7.4 Removal Analysis Report
+Report Command:report_exceptions -removal -max_paths 5 -max_common_paths 1
+No timing exceptions to report!
+
+3.8 Timing Constraints Report
+  SDC Command Type    State                                 Detail Command                               
+ ================== ========= ========================================================================== 
+  TC_CLOCK           Actived   create_clock -name sys_clk -period 20 -waveform {0 10} [get_ports {clk}]  
+

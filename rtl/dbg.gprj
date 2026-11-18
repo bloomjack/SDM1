@@ -1,0 +1,14 @@
+<?xml version="1" encoding="UTF-8"?>
+<!DOCTYPE gowin-fpga-project>
+<Project>
+    <Template>FPGA</Template>
+    <Version>5</Version>
+    <Device name="GW5A-25B" pn="GW5A-LV25MG121NC1/I0">gw5a25b-003</Device>
+    <FileList>
+        <File path="sdm_dbg.v" type="file.verilog" enable="1"/>
+        <File path="sdm_core.v" type="file.verilog" enable="1"/>
+        <File path="sine_rom_lut.v" type="file.verilog" enable="1"/>
+        <File path="dbg.cst" type="file.cst" enable="1"/>
+        <File path="dbg.sdc" type="file.sdc" enable="1"/>
+    </FileList>
+</Project>

@@ -1,0 +1,19 @@
+-d D:\Gowin\Gowin_V1.9.12.04_x64\IDE\data\examples\primer25k_sdm\synth\impl\gwsynthesis\primer25k_i2s.vg
+-p GW5A-25B-MBGA121N-1
+-pn GW5A-LV25MG121NC1/I0
+-cst D:\Gowin\Gowin_V1.9.12.04_x64\IDE\data\examples\primer25k_sdm\synth\testgen.cst
+-cfg D:\Gowin\Gowin_V1.9.12.04_x64\IDE\data\examples\primer25k_sdm\synth\impl\pnr\device.cfg
+-sdc D:\Gowin\Gowin_V1.9.12.04_x64\IDE\data\examples\primer25k_sdm\synth\testgen.sdc
+-bit
+-tr
+-ph
+-timing
+-cst_error
+-convert_sdp32_36_to_sdp16_18
+-place_option 0
+-route_option 0
+-retiming_resource none
+-clock_route_order 0
+-correct_hold 1
+-route_maxfan 23
+-global_freq 100.000

@@ -1,0 +1,183 @@
+// ============================================================================
+//  dac_top — 112.896 MHz build: NCO -> dt_chain (stereo) -> 2x cic128 -> i2s_tx (PCM5102A)
+//                                                    \-> mbd_out (AK4499EX, mono L) + spi_init
+//  fs = 112.896 MHz / 2560 = 44.1 kHz; modulator 5.6448 MHz per channel (dt_chain MS=10, L/R slots);
+//  I2S BCK = 112.896/40 = 2.8224 MHz (64 fs); MBD BCK = 112.896/20 = 5.6448 MHz (128 fs, OSR128).
+//
+//  rev B (verifier, 2026-11-18):
+//   * pend_l/pend_r cleared for the WRONG channel in rev A (L fed continuously, R never);
+//     set-on-fs_tick now has priority over clear;
+//   * mbd_out HALF 20 -> 10: AK4499EX OSR128 needs BCK 5..6.912 MHz, MCLK:BCK = 2 or 4;
+//   * spi_init HP 4 -> 14: CCLK 14.1 MHz -> 4.03 MHz (datasheet max 5 MHz).
+// ============================================================================
+`default_nettype none
+
+module dac_top (
+    input  wire       clk,
+    output wire [7:0] j3_out,
+    output wire [27:0] j3_hi       // J3.13 .. J3.40
+);
+    wire gw_gnd = 1'b0;
+    wire clk25, pll_lock;
+
+    PLLA pll_i (
+        .LOCK(pll_lock), .CLKOUT0(clk25),
+        .CLKOUT1(), .CLKOUT2(), .CLKOUT3(), .CLKOUT4(), .CLKOUT5(), .CLKOUT6(), .CLKFBOUT(), .MDRDO(),
+        .CLKIN(clk), .CLKFB(gw_gnd), .RESET(gw_gnd), .PLLPWD(gw_gnd), .RESET_I(gw_gnd), .RESET_O(gw_gnd),
+        .PSSEL({3{gw_gnd}}), .PSDIR(gw_gnd), .PSPULSE(gw_gnd), .SSCPOL(gw_gnd), .SSCON(gw_gnd),
+        .SSCMDSEL({6{gw_gnd}}), .SSCMDSEL_FRAC({3{gw_gnd}}),
+        .MDCLK(gw_gnd), .MDOPC({2{gw_gnd}}), .MDAINC(gw_gnd), .MDWDI({8{gw_gnd}})
+    );
+    defparam pll_i.FCLKIN = "22.5792";
+    defparam pll_i.CLKFB_SEL = "INTERNAL";
+    defparam pll_i.MDIV_SEL = 40;       // VCO 903.168 MHz
+    defparam pll_i.ODIV0_SEL = 8;       // 112.896 MHz fabric
+    defparam pll_i.CLKOUT0_EN = "TRUE";
+
+    reg [1:0] lock_s;
+    wire rst = ~lock_s[1];
+    always @(posedge clk25) lock_s <= {lock_s[0], pll_lock};
+
+    // ---- 1 kHz test tone: ROM address step 42 (1024 points) ----
+    reg [9:0]  addr;
+    wire [17:0] sin_rom;
+    reg  [17:0] sin_d;
+    sine_rom_lut rom_i (.addr(addr), .data(sin_rom));
+    wire signed [23:0] pcm_src = {sin_rom, 6'b000000};
+
+    reg  [11:0] tick;                   // fs = clk25/2560 = 44.1 kHz
+    wire        fs_tick = (tick == 12'd0);
+    reg         pend_l, pend_r;
+    reg  signed [23:0] smp, smp_neg;
+
+    wire               pcm_ready;
+    wire signed [7:0]  k_out;
+    wire               k_valid, k_ch;
+
+    wire               feed_ch    = ~pend_l;                    // L first, then R
+    wire               feed_valid = (pend_l | pend_r) & pcm_ready;
+    wire signed [23:0] feed_pcm   = feed_ch ? smp : smp_neg;   // ch0/L inverted, R = +smp
+
+    dt_chain #(.MS(10)) chain (
+        .clk(clk25), .rst(rst),
+        .pcm_valid(feed_valid), .pcm_ch(feed_ch), .pcm(feed_pcm),
+        .pcm_ready(pcm_ready), .k_out(k_out), .k_valid(k_valid), .k_ch(k_ch),
+        .dbg_iv(), .dbg_ich(), .dbg_xint(), .dbg_v0(), .dbg_v1()
+    );
+
+    always @(posedge clk25) begin
+        if (rst) begin
+            tick <= 12'd0; addr <= 10'd0; pend_l <= 1'b0; pend_r <= 1'b0; smp <= 24'sd0; smp_neg <= 24'sd0;
+        end else begin
+            tick <= (tick == 12'd2559) ? 12'd0 : tick + 12'd1;
+            // rev B: clear the channel that was actually fed (feed_ch=0 -> L), set wins
+            pend_l <= fs_tick | (pend_l & ~(feed_valid & ~feed_ch));
+            pend_r <= fs_tick | (pend_r & ~(feed_valid &  feed_ch));
+            if (fs_tick) begin
+                sin_d   <= sin_rom;                 // breaks pROM -> multiply path
+                smp     <= {sin_d, 6'b000000};
+                smp_neg <= -{sin_d, 6'b000000};
+                addr   <= addr + 10'd23;            // ~991 Hz at 44.1 kHz
+            end
+        end
+    end
+
+    // ---- CIC decimator 128 (N=4) ----
+    wire signed [23:0] pcm_l_w, pcm_r_w;
+    wire               pcm_l_stb, pcm_r_stb, pcm_stb;
+    wire               k_stb_l = k_valid & ~k_ch;
+    wire               k_stb_r = k_valid &  k_ch;
+    cic128 #(.N(4), .R(128), .OS(16)) cic_l (
+        .clk(clk25), .rst(rst), .k(k_out), .k_stb(k_stb_l),
+        .pcm(pcm_l_w), .pcm_stb(pcm_l_stb)
+    );
+    cic128 #(.N(4), .R(128), .OS(16)) cic_r (
+        .clk(clk25), .rst(rst), .k(k_out), .k_stb(k_stb_r),
+        .pcm(pcm_r_w), .pcm_stb(pcm_r_stb)
+    );
+    assign pcm_stb = pcm_l_stb;
+
+    // ---- AK4499EX MBD serializer (parallel to the I2S path) ----
+    wire              mbd_bck_w, mbd_lrck_w, mbd_ready;
+    wire signed [6:0] mbd_w;
+    mbd_out #(.HALF(10), .LRCK_BCK(128)) mbd (       // rev B: BCK 5.6448 MHz
+        .clk(clk25), .rst(rst), .k_valid(k_stb_l), .k_ch(k_ch), .k_code(k_out),
+        .k_ready(mbd_ready), .bck(mbd_bck_w), .lrck(mbd_lrck_w), .mbd(mbd_w)
+    );
+
+    // ---- I2S transmitter ----
+    reg signed [23:0] pcm_l, pcm_r;
+    reg               pcm_load;
+    always @(posedge clk25) begin
+        if (rst) begin
+            pcm_l <= 24'sd0; pcm_r <= 24'sd0; pcm_load <= 1'b0;
+        end else begin
+            pcm_load <= pcm_l_stb;
+            if (pcm_l_stb) pcm_l <= pcm_l_w;
+            if (pcm_r_stb) pcm_r <= pcm_r_w;
+        end
+    end
+
+    wire bck, lrck, sdout;
+    i2s_tx #(.DIV(40)) tx (
+        .clk(clk25), .rst(rst), .pcm_l(pcm_l), .pcm_r(pcm_r), .pcm_stb(pcm_load),
+        .bck(bck), .lrck(lrck), .sdout(sdout)
+    );
+
+    // ---- AK4499EX control (SPI) ----
+    wire pd_n, cs_n, sclk_c, mosi_w, spi_done;
+    spi_init #(.HP(14)) spi (                          // rev B: CCLK 4.03 MHz
+        .clk(clk25), .rst(rst),
+        .pd_n(pd_n), .cs_n(cs_n), .sclk(sclk_c), .mosi(mosi_w), .done(spi_done)
+    );
+
+    // ---- necessary signals only: I2S to DAC + SPI + LOCK ----
+    // TEMP TEST MAP: AK4499EX MBD on the first LA pod (DAC I2S still on J3.13-15)
+    assign j3_out[0] = mbd_bck_w;  // J3.1 K2  MBD BCK 5.6448 MHz
+    assign j3_out[1] = mbd_w[0];   // J3.2 K1  MBD1
+    assign j3_out[2] = mbd_w[1];   // J3.3 L1  MBD2
+    assign j3_out[3] = mbd_w[2];   // J3.4 L2  MBD3
+    assign j3_out[4] = mbd_w[3];   // J3.5 K4  MBD4
+    assign j3_out[5] = mbd_w[4];   // J3.6 J4  MBD5
+    assign j3_out[6] = mbd_w[5];   // J3.7 G1  MBD6
+    assign j3_out[7] = mbd_w[6];   // J3.8 G2  MBD7 (sign)
+
+    // ---- J3.13..J3.40: AK4499EX interface + spares (j3_hi[0] = J3.13) ----
+    reg mclk_div;
+    always @(posedge clk25) mclk_div <= ~mclk_div;     // 12.5 MHz provisional MCLK
+    assign j3_hi[0]    = bck;        // J3.13 C2  BCK
+    assign j3_hi[1]    = lrck;       // J3.14 B2  LRCK (unused by 4499)
+    assign j3_hi[2]    = sdout;      // J3.15 F1  DIN
+    assign j3_hi[3]    = mclk_div;   // J3.16 F2  MCLK 12.5 MHz (provisional)
+    assign j3_hi[4]    = pd_n;       // J3.17 A1  PDN
+    assign j3_hi[5]    = cs_n;       // J3.18 E1  CSN
+    assign j3_hi[6]    = sclk_c;     // J3.19 D1  CCLK
+    assign j3_hi[7]    = mosi_w;     // J3.20 E3  CDTI
+    assign j3_hi[8]    = mbd_bck_w;  // J3.21 J2  MBD BCK (5.6448 MHz = 128*fs)
+    assign j3_hi[9]    = mbd_w[0];   // J3.22 J1  MBD1 (LSB)
+    assign j3_hi[10]   = mbd_w[1];   // J3.23 H4  MBD2
+    assign j3_hi[11]   = mbd_w[2];   // J3.24 G4  MBD3
+    assign j3_hi[12]   = mbd_w[3];   // J3.25 H2  MBD4
+    assign j3_hi[13]   = mbd_w[4];   // J3.26 H1  MBD5
+    assign j3_hi[14]   = mbd_w[5];   // J3.27 J7  MBD6
+    assign j3_hi[15]   = mbd_w[6];   // J3.28 K7  MBD7 (sign)
+    // ---- MUTEN pin: released after SPI init and once the stream is running ----
+    reg        muten_r;
+    reg [6:0]  mut_cnt;
+    always @(posedge clk25) begin
+        if (rst) begin
+            muten_r <= 1'b0; mut_cnt <= 7'd0;
+        end else if (!spi_done) begin
+            muten_r <= 1'b0; mut_cnt <= 7'd0;
+        end else if (!muten_r && pcm_stb) begin
+            if (mut_cnt == 7'd64) muten_r <= 1'b1;   // 64 PCM samples after init
+            else                  mut_cnt <= mut_cnt + 7'd1;
+        end
+    end
+    assign j3_hi[16]    = muten_r;   // J3.29 L8  MUTEN pin
+    assign j3_hi[27:17] = 11'd0;     // J3.30..J3.40 spare
+
+
+endmodule
+
+`default_nettype wire

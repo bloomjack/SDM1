@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Module name="dt_dbg" Register="119" Lut="428" Ssram="64" T_Register="10367(119)" T_Alu="1215(0)" T_Lut="12191(428)" T_MULTALU27X18="19(0)" T_Ssram="64(64)">
+ <SubModule name="rom_l" Lut="768" T_Lut="768(768)"/>
+ <SubModule name="chain" Register="2" Lut="147" MULTALU27X18="2" T_Register="10248(2)" T_Alu="1215(0)" T_Lut="10995(147)" T_MULTALU27X18="19(2)">
+  <SubModule name="interp" Lut="1250" MULTALU27X18="1" T_Register="9982(0)" T_Alu="385(0)" T_Lut="9790(1250)" T_MULTALU27X18="1(1)">
+   <SubModule name="rom0" Lut="31" T_Lut="31(31)"/>
+   <SubModule name="rom1" Lut="2" T_Lut="2(2)"/>
+   <SubModule name="s0" Register="5299" Alu="55" Lut="4532" T_Register="5299(5299)" T_Alu="55(55)" T_Lut="4532(4532)"/>
+   <SubModule name="s1" Register="1024" Alu="55" Lut="902" T_Register="1024(1024)" T_Alu="55(55)" T_Lut="902(902)"/>
+   <SubModule name="s2" Register="815" Alu="55" Lut="608" T_Register="815(815)" T_Alu="55(55)" T_Lut="608(608)"/>
+   <SubModule name="s3" Register="711" Alu="55" Lut="606" T_Register="711(711)" T_Alu="55(55)" T_Lut="606(606)"/>
+   <SubModule name="s4" Register="711" Alu="55" Lut="643" T_Register="711(711)" T_Alu="55(55)" T_Lut="643(643)"/>
+   <SubModule name="s5" Register="711" Alu="55" Lut="608" T_Register="711(711)" T_Alu="55(55)" T_Lut="608(608)"/>
+   <SubModule name="s6" Register="711" Alu="55" Lut="608" T_Register="711(711)" T_Alu="55(55)" T_Lut="608(608)"/>
+  </SubModule>
+  <SubModule name="core0" Register="132" Alu="415" Lut="530" MULTALU27X18="8" T_Register="132(132)" T_Alu="415(415)" T_Lut="530(530)" T_MULTALU27X18="8(8)"/>
+  <SubModule name="core1" Register="132" Alu="415" Lut="528" MULTALU27X18="8" T_Register="132(132)" T_Alu="415(415)" T_Lut="528(528)" T_MULTALU27X18="8(8)"/>
+ </SubModule>
+</Module>

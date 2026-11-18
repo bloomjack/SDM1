@@ -1,0 +1,19 @@
+<?xml version="1" encoding="UTF-8"?>
+<!DOCTYPE gowin-fpga-project>
+<Project>
+    <Template>FPGA</Template>
+    <Version>5</Version>
+    <Device name="GW5A-25B" pn="GW5A-LV25MG121NC1/I0">gw5a25b-003</Device>
+    <FileList>
+        <File path="dt_dbg.v" type="file.verilog" enable="1"/>
+        <File path="dt_chain.v" type="file.verilog" enable="1"/>
+        <File path="interp_cascade.v" type="file.verilog" enable="1"/>
+        <File path="hb_stage.v" type="file.verilog" enable="1"/>
+        <File path="interp_coeffs.v" type="file.verilog" enable="1"/>
+        <File path="sdm_core.v" type="file.verilog" enable="1"/>
+        <File path="pcm_rom.v" type="file.verilog" enable="1"/>
+        <File path="pcm_rom_r.v" type="file.verilog" enable="1"/>
+        <File path="dbg.cst" type="file.cst" enable="1"/>
+        <File path="dbg.sdc" type="file.sdc" enable="1"/>
+    </FileList>
+</Project>

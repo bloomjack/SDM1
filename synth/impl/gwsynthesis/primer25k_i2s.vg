@@ -1,0 +1,1955 @@
+//
+//Written by GowinSynthesis
+//Tool Version: V1.9.12.04 (64-bit)(89079)
+//Device: GW5A-25
+//Device Version: B
+//Part Number: GW5A-LV25MG121NC1/I0
+//Device-Package: GW5A-25B-MBGA121N
+//Sun Nov 15 21:55:18 2026
+
+//Source file index table:
+//file0 "\D:/Gowin/Gowin_V1.9.12.04_x64/IDE/data/examples/primer25k_sdm/synth/test_i2s.v"
+//file1 "\D:/Gowin/Gowin_V1.9.12.04_x64/IDE/data/examples/primer25k_sdm/synth/sine_rom_lut.v"
+`timescale 100 ps/100 ps
+module test_i2s (
+  clk,
+  j3_out
+)
+;
+input clk;
+output [7:0] j3_out;
+wire clk_d;
+wire lrck_edge;
+wire n100;
+wire n884_3;
+wire n557_3;
+wire n558_3;
+wire n559_3;
+wire n560_3;
+wire n561_3;
+wire n562_3;
+wire n563_3;
+wire n989_3;
+wire n630_3;
+wire n631_3;
+wire n632_3;
+wire n633_3;
+wire n634_3;
+wire n569_5;
+wire shreg_d_9_7;
+wire shreg_d_6_6;
+wire n629_7;
+wire n628_6;
+wire n626_6;
+wire n625_6;
+wire n623_6;
+wire n622_6;
+wire n620_6;
+wire n619_6;
+wire n618_6;
+wire n617_6;
+wire n616_6;
+wire n615_6;
+wire n614_6;
+wire n472_7;
+wire n471_7;
+wire n91_9;
+wire lrck_edge_5;
+wire lrck_edge_6;
+wire n100_5;
+wire n884_4;
+wire n884_5;
+wire n557_4;
+wire n558_4;
+wire n560_4;
+wire n561_4;
+wire n561_5;
+wire n561_6;
+wire n562_4;
+wire n563_4;
+wire n630_4;
+wire n630_5;
+wire n631_4;
+wire n632_4;
+wire n632_5;
+wire n633_4;
+wire n634_4;
+wire n629_8;
+wire n627_7;
+wire n625_7;
+wire n624_7;
+wire n622_7;
+wire n621_7;
+wire n617_7;
+wire n614_7;
+wire n884_6;
+wire n557_5;
+wire n557_6;
+wire n561_8;
+wire n561_9;
+wire n563_5;
+wire n563_6;
+wire n630_7;
+wire n631_5;
+wire n634_5;
+wire shreg_d_9_9;
+wire shreg_d_9_10;
+wire n621_8;
+wire n557_7;
+wire n557_8;
+wire n557_9;
+wire n557_10;
+wire n561_10;
+wire n561_11;
+wire n561_12;
+wire shreg_d_9_11;
+wire shreg_d_9_12;
+wire n557_11;
+wire n616_9;
+wire n627_9;
+wire n630_10;
+wire shreg_d_9_14;
+wire n561_14;
+wire n619_9;
+wire n621_10;
+wire n624_9;
+wire n630_12;
+wire baud_cnt_d_15_10;
+wire n473_14;
+wire dig_cnt_2_10;
+wire dump_busy;
+wire baud_busy;
+wire clk100;
+wire pll_i_2_CLKOUT1;
+wire pll_i_2_CLKOUT2;
+wire pll_i_2_CLKOUT3;
+wire pll_i_2_CLKOUT4;
+wire pll_i_2_CLKOUT5;
+wire pll_i_2_CLKOUT6;
+wire pll_i_2_CLKFBOUT;
+wire n88_1;
+wire n88_2;
+wire n87_1;
+wire n87_2;
+wire n86_1;
+wire n86_2;
+wire n85_1;
+wire n85_2;
+wire n84_1;
+wire n84_2;
+wire n83_1;
+wire n83_2;
+wire n82_1;
+wire n82_2;
+wire n81_1;
+wire n81_2;
+wire n80_1;
+wire n80_0_COUT;
+wire n363_1;
+wire n363_2;
+wire n362_1;
+wire n362_2;
+wire n361_1;
+wire n361_2;
+wire n360_1;
+wire n360_2;
+wire n359_1;
+wire n359_2;
+wire n358_1;
+wire n358_2;
+wire n357_1;
+wire n357_2;
+wire n356_1;
+wire n356_2;
+wire n355_1;
+wire n355_2;
+wire n354_1;
+wire n354_0_COUT;
+wire n89_6;
+wire n92_6;
+wire n364_6;
+wire [5:0] j3_out_d;
+wire [9:0] i2s_cnt;
+wire [31:30] phase;
+wire [22:6] sample_reg;
+wire [10:0] dump_cnt;
+wire [23:6] latched;
+wire [3:0] bitc_d;
+wire [9:0] shreg_d;
+wire [2:0] dig_cnt;
+wire [15:0] baud_cnt_d;
+wire [35:17] DO;
+wire [7:0] MDRDO;
+wire VCC;
+wire GND;
+  IBUF clk_ibuf (
+    .O(clk_d),
+    .I(clk) 
+);
+  OBUF j3_out_0_obuf (
+    .O(j3_out[0]),
+    .I(j3_out_d[0]) 
+);
+  OBUF j3_out_1_obuf (
+    .O(j3_out[1]),
+    .I(j3_out_d[1]) 
+);
+  OBUF j3_out_2_obuf (
+    .O(j3_out[2]),
+    .I(j3_out_d[5]) 
+);
+  OBUF j3_out_3_obuf (
+    .O(j3_out[3]),
+    .I(j3_out_d[3]) 
+);
+  OBUF j3_out_4_obuf (
+    .O(j3_out[4]),
+    .I(j3_out_d[4]) 
+);
+  OBUF j3_out_5_obuf (
+    .O(j3_out[5]),
+    .I(j3_out_d[5]) 
+);
+  OBUF j3_out_6_obuf (
+    .O(j3_out[6]),
+    .I(VCC) 
+);
+  OBUF j3_out_7_obuf (
+    .O(j3_out[7]),
+    .I(GND) 
+);
+  LUT4 lrck_edge_s0 (
+    .F(lrck_edge),
+    .I0(i2s_cnt[0]),
+    .I1(i2s_cnt[1]),
+    .I2(lrck_edge_5),
+    .I3(lrck_edge_6) 
+);
+defparam lrck_edge_s0.INIT=16'h1000;
+  LUT3 n100_s1 (
+    .F(n100),
+    .I0(n100_5),
+    .I1(sample_reg[18]),
+    .I2(lrck_edge) 
+);
+defparam n100_s1.INIT=8'h5C;
+  LUT3 n884_s0 (
+    .F(n884_3),
+    .I0(lrck_edge),
+    .I1(n884_4),
+    .I2(n884_5) 
+);
+defparam n884_s0.INIT=8'h80;
+  LUT3 n557_s0 (
+    .F(n557_3),
+    .I0(n557_4),
+    .I1(shreg_d[7]),
+    .I2(baud_busy) 
+);
+defparam n557_s0.INIT=8'hCA;
+  LUT4 n558_s0 (
+    .F(n558_3),
+    .I0(n557_4),
+    .I1(n558_4),
+    .I2(baud_busy),
+    .I3(shreg_d[6]) 
+);
+defparam n558_s0.INIT=16'hF444;
+  LUT4 n559_s0 (
+    .F(n559_3),
+    .I0(n557_4),
+    .I1(n558_4),
+    .I2(baud_busy),
+    .I3(shreg_d[5]) 
+);
+defparam n559_s0.INIT=16'hF444;
+  LUT3 n560_s0 (
+    .F(n560_3),
+    .I0(shreg_d[4]),
+    .I1(baud_busy),
+    .I2(n560_4) 
+);
+defparam n560_s0.INIT=8'h0B;
+  LUT4 n561_s0 (
+    .F(n561_3),
+    .I0(n561_4),
+    .I1(n561_5),
+    .I2(n558_4),
+    .I3(n561_6) 
+);
+defparam n561_s0.INIT=16'hFF10;
+  LUT4 n562_s0 (
+    .F(n562_3),
+    .I0(n558_4),
+    .I1(n562_4),
+    .I2(shreg_d[2]),
+    .I3(baud_busy) 
+);
+defparam n562_s0.INIT=16'h7077;
+  LUT4 n563_s0 (
+    .F(n563_3),
+    .I0(shreg_d[1]),
+    .I1(n557_4),
+    .I2(n563_4),
+    .I3(baud_busy) 
+);
+defparam n563_s0.INIT=16'hAA3C;
+  LUT4 n989_s0 (
+    .F(n989_3),
+    .I0(dig_cnt[0]),
+    .I1(dig_cnt[1]),
+    .I2(dig_cnt[2]),
+    .I3(n569_5) 
+);
+defparam n989_s0.INIT=16'h4000;
+  LUT4 n630_s0 (
+    .F(n630_3),
+    .I0(baud_cnt_d_15_10),
+    .I1(bitc_d[3]),
+    .I2(n630_4),
+    .I3(n630_5) 
+);
+defparam n630_s0.INIT=16'hFFF4;
+  LUT4 n631_s0 (
+    .F(n631_3),
+    .I0(n884_3),
+    .I1(shreg_d_6_6),
+    .I2(bitc_d[2]),
+    .I3(n631_4) 
+);
+defparam n631_s0.INIT=16'hFF10;
+  LUT4 n632_s0 (
+    .F(n632_3),
+    .I0(n632_4),
+    .I1(n632_5),
+    .I2(baud_cnt_d_15_10),
+    .I3(bitc_d[1]) 
+);
+defparam n632_s0.INIT=16'h4F44;
+  LUT3 n633_s0 (
+    .F(n633_3),
+    .I0(baud_cnt_d_15_10),
+    .I1(bitc_d[0]),
+    .I2(n633_4) 
+);
+defparam n633_s0.INIT=8'hF4;
+  LUT4 n634_s0 (
+    .F(n634_3),
+    .I0(n884_3),
+    .I1(n634_4),
+    .I2(dump_busy),
+    .I3(baud_busy) 
+);
+defparam n634_s0.INIT=16'h11F0;
+  LUT2 n569_s2 (
+    .F(n569_5),
+    .I0(baud_busy),
+    .I1(dump_busy) 
+);
+defparam n569_s2.INIT=4'h4;
+  LUT2 shreg_d_9_s3 (
+    .F(shreg_d_9_7),
+    .I0(shreg_d_9_14),
+    .I1(dump_busy) 
+);
+defparam shreg_d_9_s3.INIT=4'h4;
+  LUT3 shreg_d_6_s2 (
+    .F(shreg_d_6_6),
+    .I0(shreg_d_9_14),
+    .I1(baud_busy),
+    .I2(dump_busy) 
+);
+defparam shreg_d_6_s2.INIT=8'h70;
+  LUT2 n629_s2 (
+    .F(n629_7),
+    .I0(baud_cnt_d[0]),
+    .I1(n629_8) 
+);
+defparam n629_s2.INIT=4'h1;
+  LUT3 n628_s1 (
+    .F(n628_6),
+    .I0(n629_8),
+    .I1(baud_cnt_d[1]),
+    .I2(baud_cnt_d[0]) 
+);
+defparam n628_s1.INIT=8'h14;
+  LUT4 n626_s1 (
+    .F(n626_6),
+    .I0(baud_cnt_d[2]),
+    .I1(n627_7),
+    .I2(n629_8),
+    .I3(baud_cnt_d[3]) 
+);
+defparam n626_s1.INIT=16'h0708;
+  LUT3 n625_s1 (
+    .F(n625_6),
+    .I0(n629_8),
+    .I1(baud_cnt_d[4]),
+    .I2(n625_7) 
+);
+defparam n625_s1.INIT=8'h14;
+  LUT4 n623_s1 (
+    .F(n623_6),
+    .I0(baud_cnt_d[5]),
+    .I1(n624_7),
+    .I2(n629_8),
+    .I3(baud_cnt_d[6]) 
+);
+defparam n623_s1.INIT=16'h0708;
+  LUT2 n622_s1 (
+    .F(n622_6),
+    .I0(n629_8),
+    .I1(n622_7) 
+);
+defparam n622_s1.INIT=4'h4;
+  LUT4 n620_s1 (
+    .F(n620_6),
+    .I0(baud_cnt_d[8]),
+    .I1(n621_7),
+    .I2(n629_8),
+    .I3(baud_cnt_d[9]) 
+);
+defparam n620_s1.INIT=16'h0708;
+  LUT3 n619_s1 (
+    .F(n619_6),
+    .I0(n629_8),
+    .I1(baud_cnt_d[10]),
+    .I2(n619_9) 
+);
+defparam n619_s1.INIT=8'h14;
+  LUT4 n618_s1 (
+    .F(n618_6),
+    .I0(baud_cnt_d[10]),
+    .I1(n619_9),
+    .I2(n629_8),
+    .I3(baud_cnt_d[11]) 
+);
+defparam n618_s1.INIT=16'h0708;
+  LUT4 n617_s1 (
+    .F(n617_6),
+    .I0(n619_9),
+    .I1(n617_7),
+    .I2(n629_8),
+    .I3(baud_cnt_d[12]) 
+);
+defparam n617_s1.INIT=16'h0708;
+  LUT3 n616_s1 (
+    .F(n616_6),
+    .I0(n629_8),
+    .I1(baud_cnt_d[13]),
+    .I2(n616_9) 
+);
+defparam n616_s1.INIT=8'h14;
+  LUT4 n615_s1 (
+    .F(n615_6),
+    .I0(baud_cnt_d[13]),
+    .I1(n616_9),
+    .I2(n629_8),
+    .I3(baud_cnt_d[14]) 
+);
+defparam n615_s1.INIT=16'h0708;
+  LUT4 n614_s1 (
+    .F(n614_6),
+    .I0(n616_9),
+    .I1(n614_7),
+    .I2(n629_8),
+    .I3(baud_cnt_d[15]) 
+);
+defparam n614_s1.INIT=16'h0708;
+  LUT4 n472_s2 (
+    .F(n472_7),
+    .I0(dig_cnt[2]),
+    .I1(dig_cnt[0]),
+    .I2(dig_cnt[1]),
+    .I3(n569_5) 
+);
+defparam n472_s2.INIT=16'h1C00;
+  LUT4 n471_s2 (
+    .F(n471_7),
+    .I0(dig_cnt[0]),
+    .I1(dig_cnt[2]),
+    .I2(dig_cnt[1]),
+    .I3(n569_5) 
+);
+defparam n471_s2.INIT=16'h2C00;
+  LUT2 n91_s3 (
+    .F(n91_9),
+    .I0(phase[30]),
+    .I1(phase[31]) 
+);
+defparam n91_s3.INIT=4'h6;
+  LUT4 lrck_edge_s1 (
+    .F(lrck_edge_5),
+    .I0(i2s_cnt[6]),
+    .I1(i2s_cnt[7]),
+    .I2(i2s_cnt[8]),
+    .I3(i2s_cnt[9]) 
+);
+defparam lrck_edge_s1.INIT=16'h0001;
+  LUT4 lrck_edge_s2 (
+    .F(lrck_edge_6),
+    .I0(i2s_cnt[2]),
+    .I1(i2s_cnt[3]),
+    .I2(i2s_cnt[4]),
+    .I3(i2s_cnt[5]) 
+);
+defparam lrck_edge_s2.INIT=16'h0001;
+  LUT3 n100_s2 (
+    .F(n100_5),
+    .I0(phase[31]),
+    .I1(n100),
+    .I2(phase[30]) 
+);
+defparam n100_s2.INIT=8'h6B;
+  LUT4 n884_s1 (
+    .F(n884_4),
+    .I0(dump_cnt[10]),
+    .I1(dump_cnt[9]),
+    .I2(dump_cnt[8]),
+    .I3(n884_6) 
+);
+defparam n884_s1.INIT=16'h4000;
+  LUT4 n884_s2 (
+    .F(n884_5),
+    .I0(dump_cnt[0]),
+    .I1(dump_cnt[1]),
+    .I2(dump_cnt[2]),
+    .I3(dump_cnt[3]) 
+);
+defparam n884_s2.INIT=16'h4000;
+  LUT3 n557_s1 (
+    .F(n557_4),
+    .I0(n561_5),
+    .I1(n557_5),
+    .I2(n557_6) 
+);
+defparam n557_s1.INIT=8'hD0;
+  LUT4 n558_s1 (
+    .F(n558_4),
+    .I0(dig_cnt[0]),
+    .I1(dig_cnt[1]),
+    .I2(dig_cnt[2]),
+    .I3(baud_busy) 
+);
+defparam n558_s1.INIT=16'h00BF;
+  LUT4 n560_s1 (
+    .F(n560_4),
+    .I0(n557_5),
+    .I1(n557_6),
+    .I2(n561_5),
+    .I3(n558_4) 
+);
+defparam n560_s1.INIT=16'hBF00;
+  LUT3 n561_s1 (
+    .F(n561_4),
+    .I0(n557_5),
+    .I1(n563_4),
+    .I2(n557_6) 
+);
+defparam n561_s1.INIT=8'h10;
+  LUT4 n561_s2 (
+    .F(n561_5),
+    .I0(n561_14),
+    .I1(latched[22]),
+    .I2(n561_8),
+    .I3(n561_9) 
+);
+defparam n561_s2.INIT=16'h0700;
+  LUT2 n561_s3 (
+    .F(n561_6),
+    .I0(baud_busy),
+    .I1(shreg_d[3]) 
+);
+defparam n561_s3.INIT=4'h8;
+  LUT4 n562_s1 (
+    .F(n562_4),
+    .I0(n561_5),
+    .I1(n563_4),
+    .I2(n557_6),
+    .I3(n557_5) 
+);
+defparam n562_s1.INIT=16'h30EF;
+  LUT4 n563_s1 (
+    .F(n563_4),
+    .I0(n563_5),
+    .I1(n563_6),
+    .I2(dig_cnt[2]),
+    .I3(dig_cnt[1]) 
+);
+defparam n563_s1.INIT=16'h0C0A;
+  LUT4 n630_s1 (
+    .F(n630_4),
+    .I0(n630_10),
+    .I1(n884_3),
+    .I2(n630_7),
+    .I3(n630_12) 
+);
+defparam n630_s1.INIT=16'h5300;
+  LUT4 n630_s2 (
+    .F(n630_5),
+    .I0(bitc_d[3]),
+    .I1(n630_10),
+    .I2(n630_7),
+    .I3(n632_5) 
+);
+defparam n630_s2.INIT=16'h4000;
+  LUT4 n631_s1 (
+    .F(n631_4),
+    .I0(bitc_d[2]),
+    .I1(n631_5),
+    .I2(n630_7),
+    .I3(n632_5) 
+);
+defparam n631_s1.INIT=16'h6000;
+  LUT4 n632_s1 (
+    .F(n632_4),
+    .I0(n884_3),
+    .I1(bitc_d[0]),
+    .I2(n630_7),
+    .I3(bitc_d[1]) 
+);
+defparam n632_s1.INIT=16'hCA3F;
+  LUT2 n632_s2 (
+    .F(n632_5),
+    .I0(baud_busy),
+    .I1(dump_busy) 
+);
+defparam n632_s2.INIT=4'h8;
+  LUT4 n633_s1 (
+    .F(n633_4),
+    .I0(n884_3),
+    .I1(n630_7),
+    .I2(bitc_d[0]),
+    .I3(n632_5) 
+);
+defparam n633_s1.INIT=16'h1C00;
+  LUT3 n634_s1 (
+    .F(n634_4),
+    .I0(shreg_d_9_14),
+    .I1(n634_5),
+    .I2(dump_busy) 
+);
+defparam n634_s1.INIT=8'h40;
+  LUT4 n629_s3 (
+    .F(n629_8),
+    .I0(baud_busy),
+    .I1(shreg_d_9_14),
+    .I2(n884_3),
+    .I3(dump_busy) 
+);
+defparam n629_s3.INIT=16'h77F0;
+  LUT2 n627_s2 (
+    .F(n627_7),
+    .I0(baud_cnt_d[1]),
+    .I1(baud_cnt_d[0]) 
+);
+defparam n627_s2.INIT=4'h8;
+  LUT4 n625_s2 (
+    .F(n625_7),
+    .I0(baud_cnt_d[1]),
+    .I1(baud_cnt_d[0]),
+    .I2(baud_cnt_d[2]),
+    .I3(baud_cnt_d[3]) 
+);
+defparam n625_s2.INIT=16'h8000;
+  LUT2 n624_s2 (
+    .F(n624_7),
+    .I0(baud_cnt_d[4]),
+    .I1(n625_7) 
+);
+defparam n624_s2.INIT=4'h8;
+  LUT4 n622_s2 (
+    .F(n622_7),
+    .I0(baud_cnt_d[5]),
+    .I1(baud_cnt_d[6]),
+    .I2(n624_7),
+    .I3(baud_cnt_d[7]) 
+);
+defparam n622_s2.INIT=16'h7F80;
+  LUT2 n621_s2 (
+    .F(n621_7),
+    .I0(n621_8),
+    .I1(n625_7) 
+);
+defparam n621_s2.INIT=4'h8;
+  LUT2 n617_s2 (
+    .F(n617_7),
+    .I0(baud_cnt_d[10]),
+    .I1(baud_cnt_d[11]) 
+);
+defparam n617_s2.INIT=4'h8;
+  LUT2 n614_s2 (
+    .F(n614_7),
+    .I0(baud_cnt_d[13]),
+    .I1(baud_cnt_d[14]) 
+);
+defparam n614_s2.INIT=4'h8;
+  LUT4 n884_s3 (
+    .F(n884_6),
+    .I0(dump_cnt[4]),
+    .I1(dump_cnt[5]),
+    .I2(dump_cnt[6]),
+    .I3(dump_cnt[7]) 
+);
+defparam n884_s3.INIT=16'h8000;
+  LUT4 n557_s2 (
+    .F(n557_5),
+    .I0(n557_7),
+    .I1(n557_8),
+    .I2(dig_cnt[2]),
+    .I3(dig_cnt[1]) 
+);
+defparam n557_s2.INIT=16'h0C0A;
+  LUT4 n557_s3 (
+    .F(n557_6),
+    .I0(n557_9),
+    .I1(n557_10),
+    .I2(latched[23]),
+    .I3(n561_14) 
+);
+defparam n557_s3.INIT=16'hB0BB;
+  LUT4 n561_s5 (
+    .F(n561_8),
+    .I0(latched[14]),
+    .I1(latched[10]),
+    .I2(dig_cnt[0]),
+    .I3(n561_11) 
+);
+defparam n561_s5.INIT=16'hCA00;
+  LUT4 n561_s6 (
+    .F(n561_9),
+    .I0(latched[6]),
+    .I1(n561_10),
+    .I2(dig_cnt[2]),
+    .I3(n561_12) 
+);
+defparam n561_s6.INIT=16'h007F;
+  LUT3 n563_s2 (
+    .F(n563_5),
+    .I0(latched[20]),
+    .I1(latched[16]),
+    .I2(dig_cnt[0]) 
+);
+defparam n563_s2.INIT=8'hCA;
+  LUT3 n563_s3 (
+    .F(n563_6),
+    .I0(latched[12]),
+    .I1(latched[8]),
+    .I2(dig_cnt[0]) 
+);
+defparam n563_s3.INIT=8'hCA;
+  LUT3 n630_s4 (
+    .F(n630_7),
+    .I0(shreg_d_9_10),
+    .I1(shreg_d_9_9),
+    .I2(n634_5) 
+);
+defparam n630_s4.INIT=8'h0D;
+  LUT2 n631_s2 (
+    .F(n631_5),
+    .I0(bitc_d[0]),
+    .I1(bitc_d[1]) 
+);
+defparam n631_s2.INIT=4'h8;
+  LUT4 n634_s2 (
+    .F(n634_5),
+    .I0(bitc_d[1]),
+    .I1(bitc_d[2]),
+    .I2(bitc_d[0]),
+    .I3(bitc_d[3]) 
+);
+defparam n634_s2.INIT=16'h1000;
+  LUT4 shreg_d_9_s5 (
+    .F(shreg_d_9_9),
+    .I0(shreg_d_9_11),
+    .I1(n621_8),
+    .I2(shreg_d_9_12),
+    .I3(baud_cnt_d[12]) 
+);
+defparam shreg_d_9_s5.INIT=16'h4F00;
+  LUT3 shreg_d_9_s6 (
+    .F(shreg_d_9_10),
+    .I0(baud_cnt_d[13]),
+    .I1(baud_cnt_d[14]),
+    .I2(baud_cnt_d[15]) 
+);
+defparam shreg_d_9_s6.INIT=8'h01;
+  LUT4 n621_s3 (
+    .F(n621_8),
+    .I0(baud_cnt_d[4]),
+    .I1(baud_cnt_d[5]),
+    .I2(baud_cnt_d[6]),
+    .I3(baud_cnt_d[7]) 
+);
+defparam n621_s3.INIT=16'h8000;
+  LUT3 n557_s4 (
+    .F(n557_7),
+    .I0(latched[21]),
+    .I1(latched[17]),
+    .I2(dig_cnt[0]) 
+);
+defparam n557_s4.INIT=8'hCA;
+  LUT3 n557_s5 (
+    .F(n557_8),
+    .I0(latched[13]),
+    .I1(latched[9]),
+    .I2(dig_cnt[0]) 
+);
+defparam n557_s5.INIT=8'hCA;
+  LUT4 n557_s6 (
+    .F(n557_9),
+    .I0(latched[15]),
+    .I1(latched[11]),
+    .I2(dig_cnt[0]),
+    .I3(n561_11) 
+);
+defparam n557_s6.INIT=16'hCA00;
+  LUT4 n557_s7 (
+    .F(n557_10),
+    .I0(latched[7]),
+    .I1(dig_cnt[2]),
+    .I2(n561_10),
+    .I3(n557_11) 
+);
+defparam n557_s7.INIT=16'h004F;
+  LUT2 n561_s7 (
+    .F(n561_10),
+    .I0(dig_cnt[0]),
+    .I1(dig_cnt[1]) 
+);
+defparam n561_s7.INIT=4'h1;
+  LUT2 n561_s8 (
+    .F(n561_11),
+    .I0(dig_cnt[2]),
+    .I1(dig_cnt[1]) 
+);
+defparam n561_s8.INIT=4'h4;
+  LUT4 n561_s9 (
+    .F(n561_12),
+    .I0(dig_cnt[1]),
+    .I1(dig_cnt[2]),
+    .I2(dig_cnt[0]),
+    .I3(latched[18]) 
+);
+defparam n561_s9.INIT=16'h1000;
+  LUT4 shreg_d_9_s7 (
+    .F(shreg_d_9_11),
+    .I0(baud_cnt_d[0]),
+    .I1(baud_cnt_d[1]),
+    .I2(baud_cnt_d[2]),
+    .I3(baud_cnt_d[3]) 
+);
+defparam shreg_d_9_s7.INIT=16'h0007;
+  LUT4 shreg_d_9_s8 (
+    .F(shreg_d_9_12),
+    .I0(baud_cnt_d[8]),
+    .I1(baud_cnt_d[9]),
+    .I2(baud_cnt_d[10]),
+    .I3(baud_cnt_d[11]) 
+);
+defparam shreg_d_9_s8.INIT=16'h0001;
+  LUT3 n557_s8 (
+    .F(n557_11),
+    .I0(dig_cnt[1]),
+    .I1(dig_cnt[2]),
+    .I2(latched[19]) 
+);
+defparam n557_s8.INIT=8'h10;
+  LUT4 n616_s3 (
+    .F(n616_9),
+    .I0(baud_cnt_d[12]),
+    .I1(n619_9),
+    .I2(baud_cnt_d[10]),
+    .I3(baud_cnt_d[11]) 
+);
+defparam n616_s3.INIT=16'h8000;
+  LUT4 n627_s3 (
+    .F(n627_9),
+    .I0(n629_8),
+    .I1(baud_cnt_d[2]),
+    .I2(baud_cnt_d[1]),
+    .I3(baud_cnt_d[0]) 
+);
+defparam n627_s3.INIT=16'h1444;
+  LUT3 n630_s6 (
+    .F(n630_10),
+    .I0(bitc_d[2]),
+    .I1(bitc_d[0]),
+    .I2(bitc_d[1]) 
+);
+defparam n630_s6.INIT=8'h80;
+  LUT4 shreg_d_9_s9 (
+    .F(shreg_d_9_14),
+    .I0(shreg_d_9_9),
+    .I1(baud_cnt_d[13]),
+    .I2(baud_cnt_d[14]),
+    .I3(baud_cnt_d[15]) 
+);
+defparam shreg_d_9_s9.INIT=16'h0001;
+  LUT3 n561_s10 (
+    .F(n561_14),
+    .I0(dig_cnt[2]),
+    .I1(dig_cnt[0]),
+    .I2(dig_cnt[1]) 
+);
+defparam n561_s10.INIT=8'h01;
+  LUT4 n619_s3 (
+    .F(n619_9),
+    .I0(baud_cnt_d[8]),
+    .I1(baud_cnt_d[9]),
+    .I2(n621_8),
+    .I3(n625_7) 
+);
+defparam n619_s3.INIT=16'h8000;
+  LUT4 n621_s4 (
+    .F(n621_10),
+    .I0(n629_8),
+    .I1(baud_cnt_d[8]),
+    .I2(n621_8),
+    .I3(n625_7) 
+);
+defparam n621_s4.INIT=16'h1444;
+  LUT4 n624_s3 (
+    .F(n624_9),
+    .I0(n629_8),
+    .I1(baud_cnt_d[5]),
+    .I2(baud_cnt_d[4]),
+    .I3(n625_7) 
+);
+defparam n624_s3.INIT=16'h1444;
+  LUT3 n630_s7 (
+    .F(n630_12),
+    .I0(bitc_d[3]),
+    .I1(baud_busy),
+    .I2(dump_busy) 
+);
+defparam n630_s7.INIT=8'h80;
+  LUT3 j3_out_d_1_s0 (
+    .F(j3_out_d[1]),
+    .I0(shreg_d[0]),
+    .I1(baud_busy),
+    .I2(dump_busy) 
+);
+defparam j3_out_d_1_s0.INIT=8'hBF;
+  LUT4 baud_cnt_d_15_s4 (
+    .F(baud_cnt_d_15_10),
+    .I0(dump_busy),
+    .I1(lrck_edge),
+    .I2(n884_4),
+    .I3(n884_5) 
+);
+defparam baud_cnt_d_15_s4.INIT=16'hEAAA;
+  LUT4 n473_s5 (
+    .F(n473_14),
+    .I0(n884_3),
+    .I1(dump_busy),
+    .I2(n558_4),
+    .I3(dig_cnt[0]) 
+);
+defparam n473_s5.INIT=16'h15C0;
+  LUT3 dig_cnt_2_s4 (
+    .F(dig_cnt_2_10),
+    .I0(n558_4),
+    .I1(dump_busy),
+    .I2(n884_3) 
+);
+defparam dig_cnt_2_s4.INIT=8'hF8;
+  DFFRE i2s_cnt_8_s0 (
+    .Q(i2s_cnt[8]),
+    .D(n81_1),
+    .CLK(clk100),
+    .RESET(GND),
+    .CE(VCC) 
+);
+defparam i2s_cnt_8_s0.INIT=1'b0;
+  DFFRE i2s_cnt_7_s0 (
+    .Q(i2s_cnt[7]),
+    .D(n82_1),
+    .CLK(clk100),
+    .RESET(GND),
+    .CE(VCC) 
+);
+defparam i2s_cnt_7_s0.INIT=1'b0;
+  DFFRE i2s_cnt_6_s0 (
+    .Q(i2s_cnt[6]),
+    .D(n83_1),
+    .CLK(clk100),
+    .RESET(GND),
+    .CE(VCC) 
+);
+defparam i2s_cnt_6_s0.INIT=1'b0;
+  DFFRE i2s_cnt_5_s0 (
+    .Q(i2s_cnt[5]),
+    .D(n84_1),
+    .CLK(clk100),
+    .RESET(GND),
+    .CE(VCC) 
+);
+defparam i2s_cnt_5_s0.INIT=1'b0;
+  DFFRE i2s_cnt_4_s0 (
+    .Q(i2s_cnt[4]),
+    .D(n85_1),
+    .CLK(clk100),
+    .RESET(GND),
+    .CE(VCC) 
+);
+defparam i2s_cnt_4_s0.INIT=1'b0;
+  DFFRE i2s_cnt_3_s0 (
+    .Q(i2s_cnt[3]),
+    .D(n86_1),
+    .CLK(clk100),
+    .RESET(GND),
+    .CE(VCC) 
+);
+defparam i2s_cnt_3_s0.INIT=1'b0;
+  DFFRE i2s_cnt_2_s0 (
+    .Q(i2s_cnt[2]),
+    .D(n87_1),
+    .CLK(clk100),
+    .RESET(GND),
+    .CE(VCC) 
+);
+defparam i2s_cnt_2_s0.INIT=1'b0;
+  DFFRE i2s_cnt_1_s0 (
+    .Q(i2s_cnt[1]),
+    .D(n88_1),
+    .CLK(clk100),
+    .RESET(GND),
+    .CE(VCC) 
+);
+defparam i2s_cnt_1_s0.INIT=1'b0;
+  DFFRE i2s_cnt_0_s0 (
+    .Q(i2s_cnt[0]),
+    .D(n89_6),
+    .CLK(clk100),
+    .RESET(GND),
+    .CE(VCC) 
+);
+defparam i2s_cnt_0_s0.INIT=1'b0;
+  DFFRE phase_31_s0 (
+    .Q(phase[31]),
+    .D(n91_9),
+    .CLK(clk100),
+    .RESET(GND),
+    .CE(lrck_edge) 
+);
+defparam phase_31_s0.INIT=1'b0;
+  DFFRE phase_30_s0 (
+    .Q(phase[30]),
+    .D(n92_6),
+    .CLK(clk100),
+    .RESET(GND),
+    .CE(lrck_edge) 
+);
+defparam phase_30_s0.INIT=1'b0;
+  DFFRE sample_reg_18_s0 (
+    .Q(sample_reg[18]),
+    .D(n100),
+    .CLK(clk100),
+    .RESET(GND),
+    .CE(VCC) 
+);
+defparam sample_reg_18_s0.INIT=1'b0;
+  DFFRE bck_r_s0 (
+    .Q(j3_out_d[0]),
+    .D(i2s_cnt[4]),
+    .CLK(clk100),
+    .RESET(GND),
+    .CE(VCC) 
+);
+defparam bck_r_s0.INIT=1'b0;
+  DFFRE lrck_r_s0 (
+    .Q(j3_out_d[5]),
+    .D(i2s_cnt[9]),
+    .CLK(clk100),
+    .RESET(GND),
+    .CE(VCC) 
+);
+defparam lrck_r_s0.INIT=1'b0;
+  DFFRE dump_cnt_10_s0 (
+    .Q(dump_cnt[10]),
+    .D(n354_1),
+    .CLK(clk100),
+    .RESET(n884_3),
+    .CE(VCC) 
+);
+defparam dump_cnt_10_s0.INIT=1'b0;
+  DFFRE dump_cnt_9_s0 (
+    .Q(dump_cnt[9]),
+    .D(n355_1),
+    .CLK(clk100),
+    .RESET(n884_3),
+    .CE(VCC) 
+);
+defparam dump_cnt_9_s0.INIT=1'b0;
+  DFFRE dump_cnt_8_s0 (
+    .Q(dump_cnt[8]),
+    .D(n356_1),
+    .CLK(clk100),
+    .RESET(n884_3),
+    .CE(VCC) 
+);
+defparam dump_cnt_8_s0.INIT=1'b0;
+  DFFRE dump_cnt_7_s0 (
+    .Q(dump_cnt[7]),
+    .D(n357_1),
+    .CLK(clk100),
+    .RESET(n884_3),
+    .CE(VCC) 
+);
+defparam dump_cnt_7_s0.INIT=1'b0;
+  DFFRE dump_cnt_6_s0 (
+    .Q(dump_cnt[6]),
+    .D(n358_1),
+    .CLK(clk100),
+    .RESET(n884_3),
+    .CE(VCC) 
+);
+defparam dump_cnt_6_s0.INIT=1'b0;
+  DFFRE dump_cnt_5_s0 (
+    .Q(dump_cnt[5]),
+    .D(n359_1),
+    .CLK(clk100),
+    .RESET(n884_3),
+    .CE(VCC) 
+);
+defparam dump_cnt_5_s0.INIT=1'b0;
+  DFFRE dump_cnt_4_s0 (
+    .Q(dump_cnt[4]),
+    .D(n360_1),
+    .CLK(clk100),
+    .RESET(n884_3),
+    .CE(VCC) 
+);
+defparam dump_cnt_4_s0.INIT=1'b0;
+  DFFRE dump_cnt_3_s0 (
+    .Q(dump_cnt[3]),
+    .D(n361_1),
+    .CLK(clk100),
+    .RESET(n884_3),
+    .CE(VCC) 
+);
+defparam dump_cnt_3_s0.INIT=1'b0;
+  DFFRE dump_cnt_2_s0 (
+    .Q(dump_cnt[2]),
+    .D(n362_1),
+    .CLK(clk100),
+    .RESET(n884_3),
+    .CE(VCC) 
+);
+defparam dump_cnt_2_s0.INIT=1'b0;
+  DFFRE dump_cnt_1_s0 (
+    .Q(dump_cnt[1]),
+    .D(n363_1),
+    .CLK(clk100),
+    .RESET(n884_3),
+    .CE(VCC) 
+);
+defparam dump_cnt_1_s0.INIT=1'b0;
+  DFFRE dump_cnt_0_s0 (
+    .Q(dump_cnt[0]),
+    .D(n364_6),
+    .CLK(clk100),
+    .RESET(n884_3),
+    .CE(VCC) 
+);
+defparam dump_cnt_0_s0.INIT=1'b0;
+  DFFRE latched_23_s0 (
+    .Q(latched[23]),
+    .D(j3_out_d[3]),
+    .CLK(clk100),
+    .RESET(GND),
+    .CE(n884_3) 
+);
+defparam latched_23_s0.INIT=1'b0;
+  DFFRE latched_22_s0 (
+    .Q(latched[22]),
+    .D(sample_reg[22]),
+    .CLK(clk100),
+    .RESET(GND),
+    .CE(n884_3) 
+);
+defparam latched_22_s0.INIT=1'b0;
+  DFFRE latched_21_s0 (
+    .Q(latched[21]),
+    .D(sample_reg[21]),
+    .CLK(clk100),
+    .RESET(GND),
+    .CE(n884_3) 
+);
+defparam latched_21_s0.INIT=1'b0;
+  DFFRE latched_20_s0 (
+    .Q(latched[20]),
+    .D(sample_reg[20]),
+    .CLK(clk100),
+    .RESET(GND),
+    .CE(n884_3) 
+);
+defparam latched_20_s0.INIT=1'b0;
+  DFFRE latched_19_s0 (
+    .Q(latched[19]),
+    .D(sample_reg[19]),
+    .CLK(clk100),
+    .RESET(GND),
+    .CE(n884_3) 
+);
+defparam latched_19_s0.INIT=1'b0;
+  DFFRE latched_18_s0 (
+    .Q(latched[18]),
+    .D(sample_reg[18]),
+    .CLK(clk100),
+    .RESET(GND),
+    .CE(n884_3) 
+);
+defparam latched_18_s0.INIT=1'b0;
+  DFFRE latched_17_s0 (
+    .Q(latched[17]),
+    .D(sample_reg[17]),
+    .CLK(clk100),
+    .RESET(GND),
+    .CE(n884_3) 
+);
+defparam latched_17_s0.INIT=1'b0;
+  DFFRE latched_16_s0 (
+    .Q(latched[16]),
+    .D(sample_reg[16]),
+    .CLK(clk100),
+    .RESET(GND),
+    .CE(n884_3) 
+);
+defparam latched_16_s0.INIT=1'b0;
+  DFFRE latched_15_s0 (
+    .Q(latched[15]),
+    .D(sample_reg[15]),
+    .CLK(clk100),
+    .RESET(GND),
+    .CE(n884_3) 
+);
+defparam latched_15_s0.INIT=1'b0;
+  DFFRE latched_14_s0 (
+    .Q(latched[14]),
+    .D(sample_reg[14]),
+    .CLK(clk100),
+    .RESET(GND),
+    .CE(n884_3) 
+);
+defparam latched_14_s0.INIT=1'b0;
+  DFFRE latched_13_s0 (
+    .Q(latched[13]),
+    .D(sample_reg[13]),
+    .CLK(clk100),
+    .RESET(GND),
+    .CE(n884_3) 
+);
+defparam latched_13_s0.INIT=1'b0;
+  DFFRE latched_12_s0 (
+    .Q(latched[12]),
+    .D(sample_reg[12]),
+    .CLK(clk100),
+    .RESET(GND),
+    .CE(n884_3) 
+);
+defparam latched_12_s0.INIT=1'b0;
+  DFFRE latched_11_s0 (
+    .Q(latched[11]),
+    .D(sample_reg[11]),
+    .CLK(clk100),
+    .RESET(GND),
+    .CE(n884_3) 
+);
+defparam latched_11_s0.INIT=1'b0;
+  DFFRE latched_10_s0 (
+    .Q(latched[10]),
+    .D(sample_reg[10]),
+    .CLK(clk100),
+    .RESET(GND),
+    .CE(n884_3) 
+);
+defparam latched_10_s0.INIT=1'b0;
+  DFFRE latched_9_s0 (
+    .Q(latched[9]),
+    .D(sample_reg[9]),
+    .CLK(clk100),
+    .RESET(GND),
+    .CE(n884_3) 
+);
+defparam latched_9_s0.INIT=1'b0;
+  DFFRE latched_8_s0 (
+    .Q(latched[8]),
+    .D(sample_reg[8]),
+    .CLK(clk100),
+    .RESET(GND),
+    .CE(n884_3) 
+);
+defparam latched_8_s0.INIT=1'b0;
+  DFFRE latched_7_s0 (
+    .Q(latched[7]),
+    .D(sample_reg[7]),
+    .CLK(clk100),
+    .RESET(GND),
+    .CE(n884_3) 
+);
+defparam latched_7_s0.INIT=1'b0;
+  DFFRE latched_6_s0 (
+    .Q(latched[6]),
+    .D(sample_reg[6]),
+    .CLK(clk100),
+    .RESET(GND),
+    .CE(n884_3) 
+);
+defparam latched_6_s0.INIT=1'b0;
+  DFFRE dump_busy_s0 (
+    .Q(dump_busy),
+    .D(VCC),
+    .CLK(clk100),
+    .RESET(n989_3),
+    .CE(n884_3) 
+);
+  DFFRE baud_busy_s0 (
+    .Q(baud_busy),
+    .D(n634_3),
+    .CLK(clk100),
+    .RESET(GND),
+    .CE(VCC) 
+);
+defparam baud_busy_s0.INIT=1'b0;
+  DFFRE bitc_d_3_s0 (
+    .Q(bitc_d[3]),
+    .D(n630_3),
+    .CLK(clk100),
+    .RESET(GND),
+    .CE(VCC) 
+);
+defparam bitc_d_3_s0.INIT=1'b0;
+  DFFRE bitc_d_2_s0 (
+    .Q(bitc_d[2]),
+    .D(n631_3),
+    .CLK(clk100),
+    .RESET(GND),
+    .CE(VCC) 
+);
+defparam bitc_d_2_s0.INIT=1'b0;
+  DFFRE bitc_d_1_s0 (
+    .Q(bitc_d[1]),
+    .D(n632_3),
+    .CLK(clk100),
+    .RESET(GND),
+    .CE(VCC) 
+);
+defparam bitc_d_1_s0.INIT=1'b0;
+  DFFRE bitc_d_0_s0 (
+    .Q(bitc_d[0]),
+    .D(n633_3),
+    .CLK(clk100),
+    .RESET(GND),
+    .CE(VCC) 
+);
+defparam bitc_d_0_s0.INIT=1'b0;
+  DFFRE shreg_d_9_s0 (
+    .Q(shreg_d[9]),
+    .D(VCC),
+    .CLK(clk100),
+    .RESET(n569_5),
+    .CE(shreg_d_9_7) 
+);
+  DFFRE shreg_d_8_s0 (
+    .Q(shreg_d[8]),
+    .D(shreg_d[9]),
+    .CLK(clk100),
+    .RESET(n569_5),
+    .CE(shreg_d_9_7) 
+);
+  DFFRE shreg_d_7_s0 (
+    .Q(shreg_d[7]),
+    .D(shreg_d[8]),
+    .CLK(clk100),
+    .RESET(n569_5),
+    .CE(shreg_d_9_7) 
+);
+  DFFRE shreg_d_6_s0 (
+    .Q(shreg_d[6]),
+    .D(n557_3),
+    .CLK(clk100),
+    .RESET(GND),
+    .CE(shreg_d_6_6) 
+);
+defparam shreg_d_6_s0.INIT=1'b0;
+  DFFRE shreg_d_5_s0 (
+    .Q(shreg_d[5]),
+    .D(n558_3),
+    .CLK(clk100),
+    .RESET(GND),
+    .CE(shreg_d_6_6) 
+);
+defparam shreg_d_5_s0.INIT=1'b0;
+  DFFRE shreg_d_4_s0 (
+    .Q(shreg_d[4]),
+    .D(n559_3),
+    .CLK(clk100),
+    .RESET(GND),
+    .CE(shreg_d_6_6) 
+);
+defparam shreg_d_4_s0.INIT=1'b0;
+  DFFRE shreg_d_3_s0 (
+    .Q(shreg_d[3]),
+    .D(n560_3),
+    .CLK(clk100),
+    .RESET(GND),
+    .CE(shreg_d_6_6) 
+);
+defparam shreg_d_3_s0.INIT=1'b0;
+  DFFRE shreg_d_2_s0 (
+    .Q(shreg_d[2]),
+    .D(n561_3),
+    .CLK(clk100),
+    .RESET(GND),
+    .CE(shreg_d_6_6) 
+);
+defparam shreg_d_2_s0.INIT=1'b0;
+  DFFRE shreg_d_1_s0 (
+    .Q(shreg_d[1]),
+    .D(n562_3),
+    .CLK(clk100),
+    .RESET(GND),
+    .CE(shreg_d_6_6) 
+);
+defparam shreg_d_1_s0.INIT=1'b0;
+  DFFRE shreg_d_0_s0 (
+    .Q(shreg_d[0]),
+    .D(n563_3),
+    .CLK(clk100),
+    .RESET(GND),
+    .CE(shreg_d_6_6) 
+);
+defparam shreg_d_0_s0.INIT=1'b0;
+  DFFRE i2s_cnt_9_s0 (
+    .Q(i2s_cnt[9]),
+    .D(n80_1),
+    .CLK(clk100),
+    .RESET(GND),
+    .CE(VCC) 
+);
+defparam i2s_cnt_9_s0.INIT=1'b0;
+  DFFRE dig_cnt_2_s1 (
+    .Q(dig_cnt[2]),
+    .D(n471_7),
+    .CLK(clk100),
+    .RESET(GND),
+    .CE(dig_cnt_2_10) 
+);
+defparam dig_cnt_2_s1.INIT=1'b0;
+  DFFRE dig_cnt_1_s1 (
+    .Q(dig_cnt[1]),
+    .D(n472_7),
+    .CLK(clk100),
+    .RESET(GND),
+    .CE(dig_cnt_2_10) 
+);
+defparam dig_cnt_1_s1.INIT=1'b0;
+  DFFRE baud_cnt_d_15_s1 (
+    .Q(baud_cnt_d[15]),
+    .D(n614_6),
+    .CLK(clk100),
+    .RESET(GND),
+    .CE(baud_cnt_d_15_10) 
+);
+defparam baud_cnt_d_15_s1.INIT=1'b0;
+  DFFRE baud_cnt_d_14_s1 (
+    .Q(baud_cnt_d[14]),
+    .D(n615_6),
+    .CLK(clk100),
+    .RESET(GND),
+    .CE(baud_cnt_d_15_10) 
+);
+defparam baud_cnt_d_14_s1.INIT=1'b0;
+  DFFRE baud_cnt_d_13_s1 (
+    .Q(baud_cnt_d[13]),
+    .D(n616_6),
+    .CLK(clk100),
+    .RESET(GND),
+    .CE(baud_cnt_d_15_10) 
+);
+defparam baud_cnt_d_13_s1.INIT=1'b0;
+  DFFRE baud_cnt_d_12_s1 (
+    .Q(baud_cnt_d[12]),
+    .D(n617_6),
+    .CLK(clk100),
+    .RESET(GND),
+    .CE(baud_cnt_d_15_10) 
+);
+defparam baud_cnt_d_12_s1.INIT=1'b0;
+  DFFRE baud_cnt_d_11_s1 (
+    .Q(baud_cnt_d[11]),
+    .D(n618_6),
+    .CLK(clk100),
+    .RESET(GND),
+    .CE(baud_cnt_d_15_10) 
+);
+defparam baud_cnt_d_11_s1.INIT=1'b0;
+  DFFRE baud_cnt_d_10_s1 (
+    .Q(baud_cnt_d[10]),
+    .D(n619_6),
+    .CLK(clk100),
+    .RESET(GND),
+    .CE(baud_cnt_d_15_10) 
+);
+defparam baud_cnt_d_10_s1.INIT=1'b0;
+  DFFRE baud_cnt_d_9_s1 (
+    .Q(baud_cnt_d[9]),
+    .D(n620_6),
+    .CLK(clk100),
+    .RESET(GND),
+    .CE(baud_cnt_d_15_10) 
+);
+defparam baud_cnt_d_9_s1.INIT=1'b0;
+  DFFRE baud_cnt_d_8_s1 (
+    .Q(baud_cnt_d[8]),
+    .D(n621_10),
+    .CLK(clk100),
+    .RESET(GND),
+    .CE(baud_cnt_d_15_10) 
+);
+defparam baud_cnt_d_8_s1.INIT=1'b0;
+  DFFRE baud_cnt_d_7_s1 (
+    .Q(baud_cnt_d[7]),
+    .D(n622_6),
+    .CLK(clk100),
+    .RESET(GND),
+    .CE(baud_cnt_d_15_10) 
+);
+defparam baud_cnt_d_7_s1.INIT=1'b0;
+  DFFRE baud_cnt_d_6_s1 (
+    .Q(baud_cnt_d[6]),
+    .D(n623_6),
+    .CLK(clk100),
+    .RESET(GND),
+    .CE(baud_cnt_d_15_10) 
+);
+defparam baud_cnt_d_6_s1.INIT=1'b0;
+  DFFRE baud_cnt_d_5_s1 (
+    .Q(baud_cnt_d[5]),
+    .D(n624_9),
+    .CLK(clk100),
+    .RESET(GND),
+    .CE(baud_cnt_d_15_10) 
+);
+defparam baud_cnt_d_5_s1.INIT=1'b0;
+  DFFRE baud_cnt_d_4_s1 (
+    .Q(baud_cnt_d[4]),
+    .D(n625_6),
+    .CLK(clk100),
+    .RESET(GND),
+    .CE(baud_cnt_d_15_10) 
+);
+defparam baud_cnt_d_4_s1.INIT=1'b0;
+  DFFRE baud_cnt_d_3_s1 (
+    .Q(baud_cnt_d[3]),
+    .D(n626_6),
+    .CLK(clk100),
+    .RESET(GND),
+    .CE(baud_cnt_d_15_10) 
+);
+defparam baud_cnt_d_3_s1.INIT=1'b0;
+  DFFRE baud_cnt_d_2_s1 (
+    .Q(baud_cnt_d[2]),
+    .D(n627_9),
+    .CLK(clk100),
+    .RESET(GND),
+    .CE(baud_cnt_d_15_10) 
+);
+defparam baud_cnt_d_2_s1.INIT=1'b0;
+  DFFRE baud_cnt_d_1_s1 (
+    .Q(baud_cnt_d[1]),
+    .D(n628_6),
+    .CLK(clk100),
+    .RESET(GND),
+    .CE(baud_cnt_d_15_10) 
+);
+defparam baud_cnt_d_1_s1.INIT=1'b0;
+  DFFRE baud_cnt_d_0_s1 (
+    .Q(baud_cnt_d[0]),
+    .D(n629_7),
+    .CLK(clk100),
+    .RESET(GND),
+    .CE(baud_cnt_d_15_10) 
+);
+defparam baud_cnt_d_0_s1.INIT=1'b0;
+  DFFRE dig_cnt_0_s3 (
+    .Q(dig_cnt[0]),
+    .D(n473_14),
+    .CLK(clk100),
+    .RESET(GND),
+    .CE(VCC) 
+);
+defparam dig_cnt_0_s3.INIT=1'b0;
+  pROMX9 sample_reg_6_s1 (
+    .DO({DO[35:17],j3_out_d[3],sample_reg[22:19],sample_reg[17:6]}),
+    .CLK(clk100),
+    .CE(lrck_edge),
+    .OCE(GND),
+    .RESET(GND),
+    .AD({phase[31:30],n100,n100,n100,n100,n100,n100,n100,n100,GND,GND,VCC,VCC}) 
+);
+defparam sample_reg_6_s1.BIT_WIDTH=18;
+defparam sample_reg_6_s1.READ_MODE=1'b0;
+defparam sample_reg_6_s1.RESET_MODE="SYNC";
+defparam sample_reg_6_s1.INIT_RAM_00=288'h07C3C1BEE0633015AA04A200F6503108091F017F002D803ED40C91025B4064800C900000;
+defparam sample_reg_6_s1.INIT_RAM_01=288'h0C3342DB70AA802788091BC21560B8EC2B200A01024E8087281EAC06E38186F0553C122F;
+defparam sample_reg_6_s1.INIT_RAM_02=288'h106784E9A12E54488E1161C427D0FDCC3C680E56C364D0CCF8302E0F4743A0A0DBDC33E3;
+defparam sample_reg_6_s1.INIT_RAM_03=288'h1841C5E1D16CC4584415554526417DC45C7C16618568F14E54509B136784AA011E8444A0;
+defparam sample_reg_6_s1.INIT_RAM_04=288'h1FA507BCB1E40076331CD9070921B6F86AE81A0406536189686F7B1B26C69B919B5463EF;
+defparam sample_reg_6_s1.INIT_RAM_05=288'h2275487342124481EB23D088C96227A487382121481CF1FC5C7C5D1E68076E01D07C715A;
+defparam sample_reg_6_s1.INIT_RAM_06=288'h2897C9FED275E09AFF2620C960524E0C90FF279DC9BED2658096D0250F491A723C388C73;
+defparam sample_reg_6_s1.INIT_RAM_07=288'h2DF3CB5912CD40B10B2BB0CAC772A8A0A7D629600A3272832CAE6C2B024A9A429CECA4CF;
+defparam sample_reg_6_s1.INIT_RAM_08=288'h3271CC7C3316F0C3B030684BF8E2F5DCBB5D2E4FCB71E2D3E4B2D02C28CBE742F100BA09;
+defparam sample_reg_6_s1.INIT_RAM_09=288'h35FD4D6303519CD29A34324CEF333468CB3D32570C77731638C3A1306C4CFBC33710CBC7;
+defparam sample_reg_6_s1.INIT_RAM_0A=288'h38834E08B37C14DD7B36FB4DA5A3630CD72735620D3E4348F0D09037B7CDD2B36DC8D9B6;
+defparam sample_reg_6_s1.INIT_RAM_0B=288'h39F40E69539558E41238B28E17E380B0EED73B5F4EC1E3AAECE95439FA0E6783940CE38A;
+defparam sample_reg_6_s1.INIT_RAM_0C=288'h3E41CF8173DC88F6283D4A4F4263CC78F2113C400EFEA3BB3CEDB03B234EB643A8DCE906;
+defparam sample_reg_6_s1.INIT_RAM_0D=288'h3D624F4E53D0F0F38E3CB70F2243C5A0F0A73FF84FF173F91CFD733F268FBBD3EB68F9F3;
+defparam sample_reg_6_s1.INIT_RAM_0E=288'h3F4DCFCE03F214FC253EF00FB573EBA0FA743E7F0F97F3E3F0F8753DFA4F7593DB0CF629;
+defparam sample_reg_6_s1.INIT_RAM_0F=288'h3FFF4FFF53FFA4FFD83FF04FFA63FE18FF613FCDCFF083FB54FE9C3F978FE1C3F750FD88;
+defparam sample_reg_6_s1.INIT_RAM_10=288'h3F750FE1C3F978FE9C3FB54FF083FCDCFF613FE18FFA63FF04FFD83FFA4FFF53FFF4FFFF;
+defparam sample_reg_6_s1.INIT_RAM_11=288'h3DB0CF7593DFA4F8753E3F0F97F3E7F0FA743EBA0FB573EF00FC253F214FCE03F4DCFD88;
+defparam sample_reg_6_s1.INIT_RAM_12=288'h3EB68FBBD3F268FD733F91CFF173FF84F0A73C5A0F2243CB70F38E3D0F0F4E53D624F629;
+defparam sample_reg_6_s1.INIT_RAM_13=288'h3A8DCEB643B234EDB03BB3CEFEA3C400F2113CC78F4263D4A4F6283DC88F8173E41CF9F3;
+defparam sample_reg_6_s1.INIT_RAM_14=288'h3940CE67839FA0E9543AAECEC1E3B5F4EED7380B0E17E38B28E41239558E69539F40E906;
+defparam sample_reg_6_s1.INIT_RAM_15=288'h36DC8DD2B37B7CD090348F0D3E435620D7273630CDA5A36FB4DD7B37C14E08B38834E38A;
+defparam sample_reg_6_s1.INIT_RAM_16=288'h33710CFBC306C4C3A131638C77732570CB3D33468CEF334324D29A3519CD63035FD4D9B6;
+defparam sample_reg_6_s1.INIT_RAM_17=288'h2F100BE742C28CB2D02D3E4B71E2E4FCBB5D2F5DCBF8E30684C3B0316F0C7C33271CCBC7;
+defparam sample_reg_6_s1.INIT_RAM_18=288'h29CECA9A42B024AE6C2832CA32729600A7D62A8A0AC772BB0CB10B2CD40B5912DF3CBA09;
+defparam sample_reg_6_s1.INIT_RAM_19=288'h23C3891A7250F496D0265809BED279DC90FF24E0C96052620C9AFF275E09FED2897CA4CF;
+defparam sample_reg_6_s1.INIT_RAM_1A=288'h1D07C76E01E6807C5D1FC5C81CF212148738227A48C9623D0881EB212448734227548C73;
+defparam sample_reg_6_s1.INIT_RAM_1B=288'h19B5469B91B26C6F7B1896865361A0406AE81B6F870921CD9076331E4007BCB1FA50715A;
+defparam sample_reg_6_s1.INIT_RAM_1C=288'h11E844AA013678509B14E54568F166185C7C17DC4526415554584416CC45E1D1841C63EF;
+defparam sample_reg_6_s1.INIT_RAM_1D=288'h0DBDC3A0A0F474302E0CCF8364D0E56C3C680FDCC427D1161C488E12E544E9A1067844A0;
+defparam sample_reg_6_s1.INIT_RAM_1E=288'h0553C186F06E381EAC0872824E80A0102B200B8EC2156091BC27880AA802DB70C33433E3;
+defparam sample_reg_6_s1.INIT_RAM_1F=288'h00C900648025B40C9103ED402D8017F0091F031080F6504A2015AA063301BEE07C3C122F;
+defparam sample_reg_6_s1.INIT_RAM_20=288'h783C5E41279CD1EA567B5E1F09B7CEF9F6E17E811FD287C12DF36F7DA4DF9B87F3700000;
+defparam sample_reg_6_s1.INIT_RAM_21=288'h73CCDD24975581D87876E45DEAA74715D4E075FF1DB18778D9E154791C9E7917AAC5EDD1;
+defparam sample_reg_6_s1.INIT_RAM_22=288'h6F989B1666D1ADB7726E9E5BD8370235C39871A95C9B373309CFD270B8DC5F672425CC1D;
+defparam sample_reg_6_s1.INIT_RAM_23=288'h67BE5A1E36933DA7BC6AAADAD9C6823DA384699E9A9716B1ADAF656C989B5606E17DBB60;
+defparam sample_reg_6_s1.INIT_RAM_24=288'h605B1843561C0189CD632718F6E64909951865FC19ACA67699908564D959647664AD9C11;
+defparam sample_reg_6_s1.INIT_RAM_25=288'h5D8AD78CC5EDBD7E155C2F9736A5D85D78C85EDED7E31603A583A361981892062F858EA6;
+defparam sample_reg_6_s1.INIT_RAM_26=288'h57685601358A21650159DF569FB5B1F56F0158625641359A8169305AF0D6E595C3C9738D;
+defparam sample_reg_6_s1.INIT_RAM_27=288'h520C54A6F532C14EF5544F5538955761582A56A015CD957CD5519454FDD565C563155B31;
+defparam sample_reg_6_s1.INIT_RAM_28=288'h4D8E5383D4E9113C504F97D407250A2544A351B0548E252C1D4D3053D75418C50F0145F7;
+defparam sample_reg_6_s1.INIT_RAM_29=288'h4A02D29D04AE652D664BCDD310D4CB9934C34DA9138894E9C93C5F4F93D30444C8F13439;
+defparam sample_reg_6_s1.INIT_RAM_2A=288'h477CD1F75483ED22854904D25A649CF528D94A9E12C1C4B7112F704848522D549239264A;
+defparam sample_reg_6_s1.INIT_RAM_2B=288'h460C1196B46AA91BEE474D91E8247F51112944A0D13E24551516AC46061198846BF51C76;
+defparam sample_reg_6_s1.INIT_RAM_2C=288'h41BE507E94237909D842B5D0BDA433890DEF43C011016444C5125044DCD149C4572516FA;
+defparam sample_reg_6_s1.INIT_RAM_2D=288'h429DD0B1B42F110C72434910DDC43A610F594007D00E9406E5028D40D99044341499060D;
+defparam sample_reg_6_s1.INIT_RAM_2E=288'h40B25032040DED03DB4110104A941461058C41811068141C11078B4205D08A7424F509D7;
+defparam sample_reg_6_s1.INIT_RAM_2F=288'h4000D000B4005D0028400FD005A401E9009F4032500F8404AD01644068901E4408B10278;
+defparam sample_reg_6_s1.INIT_RAM_30=288'h408B101E4406890164404AD00F840325009F401E9005A400FD00284005D000B4000D0001;
+defparam sample_reg_6_s1.INIT_RAM_31=288'h424F508A74205D078B41C11068141811058C4146104A94110103DB40DED032040B250278;
+defparam sample_reg_6_s1.INIT_RAM_32=288'h41499044340D99028D406E500E94007D0F5943A610DDC434910C7242F110B1B429DD09D7;
+defparam sample_reg_6_s1.INIT_RAM_33=288'h45725149C44DCD1250444C5101643C010DEF433890BDA42B5D09D84237907E941BE5060D;
+defparam sample_reg_6_s1.INIT_RAM_34=288'h46BF519884606116AC4551513E244A0D112947F511E82474D91BEE46AA9196B460C116FA;
+defparam sample_reg_6_s1.INIT_RAM_35=288'h4923922D5484852F704B7112C1C4A9E128D949CF525A64904D2285483ED1F75477CD1C76;
+defparam sample_reg_6_s1.INIT_RAM_36=288'h4C8F130444F93D3C5F4E9C938894DA9134C34CB99310D4BCDD2D664AE6529D04A02D264A;
+defparam sample_reg_6_s1.INIT_RAM_37=288'h50F01418C53D754D3052C1D48E251B0544A350A2540724F97D3C504E911383D4D8E53439;
+defparam sample_reg_6_s1.INIT_RAM_38=288'h56315565C54FDD519457CD55CD956A01582A557615389544F54EF5532C14A6F520C545F7;
+defparam sample_reg_6_s1.INIT_RAM_39=288'h5C3C96E595AF0D693059A816413586256F015B1F569FB59DF5650158A216013576855B31;
+defparam sample_reg_6_s1.INIT_RAM_3A=288'h62F8589206198183A3603A57E315EDED78C85D85D736A5C2F97E155EDBD78CC5D8AD738D;
+defparam sample_reg_6_s1.INIT_RAM_3B=288'h664AD964764D959085676999ACA65FC19518649098F6E6327189CD61C018435605B18EA6;
+defparam sample_reg_6_s1.INIT_RAM_3C=288'h6E17DB5606C989AF656B1ADA971699E9A3846823DAD9C6AAADA7BC6933DA1E367BE59C11;
+defparam sample_reg_6_s1.INIT_RAM_3D=288'h72425C5F670B8DCFD273309C9B371A95C39870235BD836E9E5B7726D1ADB1666F989BB60;
+defparam sample_reg_6_s1.INIT_RAM_3E=288'h7AAC5E791791C9E154778D9DB1875FF1D4E074715DEAA76E45D87875581D24973CCDCC1D;
+defparam sample_reg_6_s1.INIT_RAM_3F=288'h7F371F9B87DA4DF36F7C12DFD287E811F6E17CEF9F09B7B5E1EA5679CD1E412783C5EDD1;
+  PLLA pll_i (
+    .MDRDO(MDRDO[7:0]),
+    .LOCK(j3_out_d[4]),
+    .CLKOUT0(clk100),
+    .CLKOUT1(pll_i_2_CLKOUT1),
+    .CLKOUT2(pll_i_2_CLKOUT2),
+    .CLKOUT3(pll_i_2_CLKOUT3),
+    .CLKOUT4(pll_i_2_CLKOUT4),
+    .CLKOUT5(pll_i_2_CLKOUT5),
+    .CLKOUT6(pll_i_2_CLKOUT6),
+    .CLKFBOUT(pll_i_2_CLKFBOUT),
+    .CLKIN(clk_d),
+    .CLKFB(GND),
+    .RESET(GND),
+    .PLLPWD(GND),
+    .RESET_I(GND),
+    .RESET_O(GND),
+    .PSSEL({GND,GND,GND}),
+    .PSDIR(GND),
+    .PSPULSE(GND),
+    .SSCPOL(GND),
+    .SSCON(GND),
+    .SSCMDSEL({GND,GND,GND,GND,GND,GND,GND}),
+    .SSCMDSEL_FRAC({GND,GND,GND}),
+    .MDCLK(GND),
+    .MDOPC({GND,GND}),
+    .MDAINC(GND),
+    .MDWDI({GND,GND,GND,GND,GND,GND,GND,GND}) 
+);
+defparam pll_i.CLK0_IN_SEL=1'b0;
+defparam pll_i.CLK0_OUT_SEL=1'b0;
+defparam pll_i.CLK1_IN_SEL=1'b0;
+defparam pll_i.CLK1_OUT_SEL=1'b0;
+defparam pll_i.CLK2_IN_SEL=1'b0;
+defparam pll_i.CLK2_OUT_SEL=1'b0;
+defparam pll_i.CLK3_IN_SEL=1'b0;
+defparam pll_i.CLK4_IN_SEL=2'b00;
+defparam pll_i.CLK4_OUT_SEL=1'b0;
+defparam pll_i.CLK5_IN_SEL=1'b0;
+defparam pll_i.CLK5_OUT_SEL=1'b0;
+defparam pll_i.CLK6_IN_SEL=1'b0;
+defparam pll_i.CLK6_OUT_SEL=1'b0;
+defparam pll_i.CLKFB_SEL="INTERNAL";
+defparam pll_i.CLKOUT0_DT_DIR=1'b1;
+defparam pll_i.CLKOUT0_DT_STEP=0;
+defparam pll_i.CLKOUT0_EN="TRUE";
+defparam pll_i.CLKOUT0_PE_COARSE=0;
+defparam pll_i.CLKOUT0_PE_FINE=0;
+defparam pll_i.CLKOUT1_DT_DIR=1'b1;
+defparam pll_i.CLKOUT1_DT_STEP=0;
+defparam pll_i.CLKOUT1_EN="FALSE";
+defparam pll_i.CLKOUT1_PE_COARSE=0;
+defparam pll_i.CLKOUT1_PE_FINE=0;
+defparam pll_i.CLKOUT2_DT_DIR=1'b1;
+defparam pll_i.CLKOUT2_DT_STEP=0;
+defparam pll_i.CLKOUT2_EN="FALSE";
+defparam pll_i.CLKOUT2_PE_COARSE=0;
+defparam pll_i.CLKOUT2_PE_FINE=0;
+defparam pll_i.CLKOUT3_DT_DIR=1'b1;
+defparam pll_i.CLKOUT3_DT_STEP=0;
+defparam pll_i.CLKOUT3_EN="FALSE";
+defparam pll_i.CLKOUT3_PE_COARSE=0;
+defparam pll_i.CLKOUT3_PE_FINE=0;
+defparam pll_i.CLKOUT4_EN="FALSE";
+defparam pll_i.CLKOUT4_PE_COARSE=0;
+defparam pll_i.CLKOUT4_PE_FINE=0;
+defparam pll_i.CLKOUT5_EN="FALSE";
+defparam pll_i.CLKOUT5_PE_COARSE=0;
+defparam pll_i.CLKOUT5_PE_FINE=0;
+defparam pll_i.CLKOUT6_EN="FALSE";
+defparam pll_i.CLKOUT6_PE_COARSE=0;
+defparam pll_i.CLKOUT6_PE_FINE=0;
+defparam pll_i.DE0_EN="FALSE";
+defparam pll_i.DE1_EN="FALSE";
+defparam pll_i.DE2_EN="FALSE";
+defparam pll_i.DE3_EN="FALSE";
+defparam pll_i.DE4_EN="FALSE";
+defparam pll_i.DE5_EN="FALSE";
+defparam pll_i.DE6_EN="FALSE";
+defparam pll_i.DYN_DPA_EN="FALSE";
+defparam pll_i.DYN_PE0_SEL="FALSE";
+defparam pll_i.DYN_PE1_SEL="FALSE";
+defparam pll_i.DYN_PE2_SEL="FALSE";
+defparam pll_i.DYN_PE3_SEL="FALSE";
+defparam pll_i.DYN_PE4_SEL="FALSE";
+defparam pll_i.DYN_PE5_SEL="FALSE";
+defparam pll_i.DYN_PE6_SEL="FALSE";
+defparam pll_i.FBDIV_SEL=1;
+defparam pll_i.FCLKIN="50";
+defparam pll_i.IDIV_SEL=1;
+defparam pll_i.MDIV_FRAC_SEL=0;
+defparam pll_i.MDIV_SEL=20;
+defparam pll_i.ODIV0_FRAC_SEL=0;
+defparam pll_i.ODIV0_SEL=10;
+defparam pll_i.ODIV1_SEL=8;
+defparam pll_i.ODIV2_SEL=8;
+defparam pll_i.ODIV3_SEL=8;
+defparam pll_i.ODIV4_SEL=8;
+defparam pll_i.ODIV5_SEL=8;
+defparam pll_i.ODIV6_SEL=8;
+defparam pll_i.RESET_I_EN="FALSE";
+defparam pll_i.RESET_O_EN="FALSE";
+defparam pll_i.SSC_EN="FALSE";
+  ALU n88_s (
+    .SUM(n88_1),
+    .COUT(n88_2),
+    .I0(i2s_cnt[1]),
+    .I1(i2s_cnt[0]),
+    .I3(VCC),
+    .CIN(GND) 
+);
+defparam n88_s.ALU_MODE=0;
+  ALU n87_s (
+    .SUM(n87_1),
+    .COUT(n87_2),
+    .I0(i2s_cnt[2]),
+    .I1(GND),
+    .I3(VCC),
+    .CIN(n88_2) 
+);
+defparam n87_s.ALU_MODE=0;
+  ALU n86_s (
+    .SUM(n86_1),
+    .COUT(n86_2),
+    .I0(i2s_cnt[3]),
+    .I1(GND),
+    .I3(VCC),
+    .CIN(n87_2) 
+);
+defparam n86_s.ALU_MODE=0;
+  ALU n85_s (
+    .SUM(n85_1),
+    .COUT(n85_2),
+    .I0(i2s_cnt[4]),
+    .I1(GND),
+    .I3(VCC),
+    .CIN(n86_2) 
+);
+defparam n85_s.ALU_MODE=0;
+  ALU n84_s (
+    .SUM(n84_1),
+    .COUT(n84_2),
+    .I0(i2s_cnt[5]),
+    .I1(GND),
+    .I3(VCC),
+    .CIN(n85_2) 
+);
+defparam n84_s.ALU_MODE=0;
+  ALU n83_s (
+    .SUM(n83_1),
+    .COUT(n83_2),
+    .I0(i2s_cnt[6]),
+    .I1(GND),
+    .I3(VCC),
+    .CIN(n84_2) 
+);
+defparam n83_s.ALU_MODE=0;
+  ALU n82_s (
+    .SUM(n82_1),
+    .COUT(n82_2),
+    .I0(i2s_cnt[7]),
+    .I1(GND),
+    .I3(VCC),
+    .CIN(n83_2) 
+);
+defparam n82_s.ALU_MODE=0;
+  ALU n81_s (
+    .SUM(n81_1),
+    .COUT(n81_2),
+    .I0(i2s_cnt[8]),
+    .I1(GND),
+    .I3(VCC),
+    .CIN(n82_2) 
+);
+defparam n81_s.ALU_MODE=0;
+  ALU n80_s (
+    .SUM(n80_1),
+    .COUT(n80_0_COUT),
+    .I0(i2s_cnt[9]),
+    .I1(GND),
+    .I3(VCC),
+    .CIN(n81_2) 
+);
+defparam n80_s.ALU_MODE=0;
+  ALU n363_s (
+    .SUM(n363_1),
+    .COUT(n363_2),
+    .I0(dump_cnt[1]),
+    .I1(dump_cnt[0]),
+    .I3(VCC),
+    .CIN(GND) 
+);
+defparam n363_s.ALU_MODE=0;
+  ALU n362_s (
+    .SUM(n362_1),
+    .COUT(n362_2),
+    .I0(dump_cnt[2]),
+    .I1(GND),
+    .I3(VCC),
+    .CIN(n363_2) 
+);
+defparam n362_s.ALU_MODE=0;
+  ALU n361_s (
+    .SUM(n361_1),
+    .COUT(n361_2),
+    .I0(dump_cnt[3]),
+    .I1(GND),
+    .I3(VCC),
+    .CIN(n362_2) 
+);
+defparam n361_s.ALU_MODE=0;
+  ALU n360_s (
+    .SUM(n360_1),
+    .COUT(n360_2),
+    .I0(dump_cnt[4]),
+    .I1(GND),
+    .I3(VCC),
+    .CIN(n361_2) 
+);
+defparam n360_s.ALU_MODE=0;
+  ALU n359_s (
+    .SUM(n359_1),
+    .COUT(n359_2),
+    .I0(dump_cnt[5]),
+    .I1(GND),
+    .I3(VCC),
+    .CIN(n360_2) 
+);
+defparam n359_s.ALU_MODE=0;
+  ALU n358_s (
+    .SUM(n358_1),
+    .COUT(n358_2),
+    .I0(dump_cnt[6]),
+    .I1(GND),
+    .I3(VCC),
+    .CIN(n359_2) 
+);
+defparam n358_s.ALU_MODE=0;
+  ALU n357_s (
+    .SUM(n357_1),
+    .COUT(n357_2),
+    .I0(dump_cnt[7]),
+    .I1(GND),
+    .I3(VCC),
+    .CIN(n358_2) 
+);
+defparam n357_s.ALU_MODE=0;
+  ALU n356_s (
+    .SUM(n356_1),
+    .COUT(n356_2),
+    .I0(dump_cnt[8]),
+    .I1(GND),
+    .I3(VCC),
+    .CIN(n357_2) 
+);
+defparam n356_s.ALU_MODE=0;
+  ALU n355_s (
+    .SUM(n355_1),
+    .COUT(n355_2),
+    .I0(dump_cnt[9]),
+    .I1(GND),
+    .I3(VCC),
+    .CIN(n356_2) 
+);
+defparam n355_s.ALU_MODE=0;
+  ALU n354_s (
+    .SUM(n354_1),
+    .COUT(n354_0_COUT),
+    .I0(dump_cnt[10]),
+    .I1(GND),
+    .I3(VCC),
+    .CIN(n355_2) 
+);
+defparam n354_s.ALU_MODE=0;
+  INV n89_s2 (
+    .O(n89_6),
+    .I(i2s_cnt[0]) 
+);
+  INV n92_s2 (
+    .O(n92_6),
+    .I(phase[30]) 
+);
+  INV n364_s2 (
+    .O(n364_6),
+    .I(dump_cnt[0]) 
+);
+  VCC VCC_cZ (
+    .V(VCC)
+);
+  GND GND_cZ (
+    .G(GND)
+);
+  GSR GSR (
+    .GSRI(VCC) 
+);
+endmodule /* test_i2s */

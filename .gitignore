@@ -1,0 +1,18 @@
+# build artifacts and temp files
+rtl/impl/gwsynthesis/
+rtl/impl/pnr/
+rtl/impl/*.html
+*.vvp
+*.sr
+*.log
+__pycache__/
+*.pyc
+# frozen release bundles (managed outside git)
+release_18.11.2026/
+release_*.zip
+# debug dumps
+rtl/got.txt
+rtl/hb0_got.txt
+rtl/hb6_got.txt
+rtl/coef0.txt
+rtl/*.rpt.txt

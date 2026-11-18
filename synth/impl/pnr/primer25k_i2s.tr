@@ -1,0 +1,2807 @@
+//Copyright (C)2014-2026 Gowin Semiconductor Corporation.
+//All rights reserved.
+
+INTRODUCTION:
+The document contains two main sections: Timing Report Directory and Core Timing Report.
+
+============================================================
+Note:Timing Report Directory
+
+1. Timing Message
+2. Timing Summaries
+	2.1 STA Tool Run Summary
+	2.2 Clock Summary
+	2.3 Max Frequency Summary
+	2.4 Total Negative Slack Summary
+3. Timing Details
+	3.1 Path Slacks Table
+		3.1.1 Setup Paths Table
+		3.1.2 Hold Paths Table
+		3.1.3 Recovery Paths Table
+		3.1.4 Removal Paths Table
+	3.2 Minimum Pulse Width Table
+	3.3 Timing Report By Analysis Type
+		3.3.1 Setup Analysis Report
+		3.3.2 Hold Analysis Report
+		3.3.3 Recovery Analysis Report
+		3.3.4 Removal Analysis Report
+	3.4 Minimum Pulse Width Report
+	3.5 High Fanout Nets Report
+	3.6 Route Congestions Report
+	3.7 Timing Exceptions Report
+		3.7.1 Setup Analysis Report
+		3.7.2 Hold Analysis Report
+		3.7.3 Recovery Analysis Report
+		3.7.4 Recovery Analysis Report
+	3.8 Timing Constraints Report
+
+============================================================
+
+Note:Core Timing Report
+
+1. Timing Messages
+<Report Title>: Timing Analysis Report
+<Design File>: D:\Gowin\Gowin_V1.9.12.04_x64\IDE\data\examples\primer25k_sdm\synth\impl\gwsynthesis\primer25k_i2s.vg
+<Physical Constraints File>: D:\Gowin\Gowin_V1.9.12.04_x64\IDE\data\examples\primer25k_sdm\synth\testgen.cst
+<Timing Constraints File>: D:\Gowin\Gowin_V1.9.12.04_x64\IDE\data\examples\primer25k_sdm\synth\testgen.sdc
+<Tool Version>: V1.9.12.04 (64-bit)
+<Part Number>: GW5A-LV25MG121NC1/I0
+<Device>: GW5A-25
+<Device Version>: B
+<Created Time>: Sun Nov 15 21:55:24 2026
+
+
+2. Timing Summaries
+2.1 STA Tool Run Summary
+<Setup Delay Model>:Slow 0.873V 0C C1/I0
+<Hold Delay Model>:Fast 0.927V 85C C1/I0
+<Numbers of Paths Analyzed>:320
+<Numbers of Endpoints Analyzed>:258
+<Numbers of Falling Endpoints>:0
+<Numbers of Setup Violated Endpoints>:0
+<Numbers of Hold Violated Endpoints>:0
+
+2.2 Clock Summary
+  NO.            Clock Name               Type      Period   Frequency    Rise     Fall      Source     Master       Objects      
+ ===== =============================== =========== ======== ============ ======= ======== ============ ========= ================ 
+  1     sys_clk                         Base        20.000   50.000MHz    0.000   10.000                          clk             
+  2     pll_i/CLKOUT0.default_gen_clk   Generated   10.000   100.000MHz   0.000   5.000    clk_ibuf/I   sys_clk   pll_i/CLKOUT0   
+
+2.3 Max Frequency Summary
+  NO.            Clock Name              Constraint    Actual Fmax    Level   Entity  
+ ===== =============================== ============== ============== ======= ======== 
+  1     pll_i/CLKOUT0.default_gen_clk   100.000(MHz)   208.696(MHz)   5       TOP     
+No timing paths to get frequency of sys_clk!
+
+2.4 Total Negative Slack Summary
+           Clock Name             Analysis Type   EndPoints TNS   Number of EndPoints  
+ =============================== =============== =============== ===================== 
+  sys_clk                         setup           0.000           0                    
+  sys_clk                         hold            0.000           0                    
+  pll_i/CLKOUT0.default_gen_clk   setup           0.000           0                    
+  pll_i/CLKOUT0.default_gen_clk   hold            0.000           0                    
+
+
+3. Timing Details
+3.1 Path Slacks Table
+3.1.1 Setup Paths Table
+<Report Command>:report_timing -setup -max_paths 25 -max_common_paths 1
+  Path Number   Path Slack       From Node            To Node                    From Clock                           To Clock                Relation   Clock Skew   Data Delay  
+ ============= ============ =================== ==================== =================================== =================================== ========== ============ ============ 
+  1             5.208        baud_cnt_d_6_s1/Q   shreg_d_3_s0/CE      pll_i/CLKOUT0.default_gen_clk:[R]   pll_i/CLKOUT0.default_gen_clk:[R]   10.000     -0.028       4.539       
+  2             5.208        baud_cnt_d_6_s1/Q   shreg_d_6_s0/CE      pll_i/CLKOUT0.default_gen_clk:[R]   pll_i/CLKOUT0.default_gen_clk:[R]   10.000     -0.028       4.539       
+  3             5.325        i2s_cnt_7_s0/Q      baud_cnt_d_10_s1/D   pll_i/CLKOUT0.default_gen_clk:[R]   pll_i/CLKOUT0.default_gen_clk:[R]   10.000     0.032        4.586       
+  4             5.334        i2s_cnt_7_s0/Q      baud_cnt_d_8_s1/D    pll_i/CLKOUT0.default_gen_clk:[R]   pll_i/CLKOUT0.default_gen_clk:[R]   10.000     0.023        4.586       
+  5             5.453        baud_cnt_d_6_s1/Q   bitc_d_2_s0/D        pll_i/CLKOUT0.default_gen_clk:[R]   pll_i/CLKOUT0.default_gen_clk:[R]   10.000     -0.017       4.507       
+  6             5.505        i2s_cnt_7_s0/Q      baud_cnt_d_0_s1/D    pll_i/CLKOUT0.default_gen_clk:[R]   pll_i/CLKOUT0.default_gen_clk:[R]   10.000     0.032        4.406       
+  7             5.505        i2s_cnt_7_s0/Q      baud_cnt_d_1_s1/D    pll_i/CLKOUT0.default_gen_clk:[R]   pll_i/CLKOUT0.default_gen_clk:[R]   10.000     0.032        4.406       
+  8             5.505        i2s_cnt_7_s0/Q      baud_cnt_d_13_s1/D   pll_i/CLKOUT0.default_gen_clk:[R]   pll_i/CLKOUT0.default_gen_clk:[R]   10.000     0.032        4.406       
+  9             5.523        i2s_cnt_7_s0/Q      baud_cnt_d_6_s1/D    pll_i/CLKOUT0.default_gen_clk:[R]   pll_i/CLKOUT0.default_gen_clk:[R]   10.000     0.017        4.403       
+  10            5.529        i2s_cnt_7_s0/Q      baud_cnt_d_14_s1/D   pll_i/CLKOUT0.default_gen_clk:[R]   pll_i/CLKOUT0.default_gen_clk:[R]   10.000     0.015        4.399       
+  11            5.529        i2s_cnt_7_s0/Q      baud_cnt_d_15_s1/D   pll_i/CLKOUT0.default_gen_clk:[R]   pll_i/CLKOUT0.default_gen_clk:[R]   10.000     0.015        4.399       
+  12            5.531        i2s_cnt_7_s0/Q      baud_cnt_d_5_s1/D    pll_i/CLKOUT0.default_gen_clk:[R]   pll_i/CLKOUT0.default_gen_clk:[R]   10.000     0.008        4.403       
+  13            5.602        baud_cnt_d_6_s1/Q   shreg_d_2_s0/CE      pll_i/CLKOUT0.default_gen_clk:[R]   pll_i/CLKOUT0.default_gen_clk:[R]   10.000     -0.030       4.148       
+  14            5.694        i2s_cnt_7_s0/Q      baud_cnt_d_9_s1/D    pll_i/CLKOUT0.default_gen_clk:[R]   pll_i/CLKOUT0.default_gen_clk:[R]   10.000     0.023        4.226       
+  15            5.703        i2s_cnt_7_s0/Q      baud_cnt_d_7_s1/D    pll_i/CLKOUT0.default_gen_clk:[R]   pll_i/CLKOUT0.default_gen_clk:[R]   10.000     0.017        4.223       
+  16            5.715        i2s_cnt_7_s0/Q      baud_cnt_d_12_s1/D   pll_i/CLKOUT0.default_gen_clk:[R]   pll_i/CLKOUT0.default_gen_clk:[R]   10.000     0.008        4.219       
+  17            5.769        i2s_cnt_7_s0/Q      bitc_d_0_s0/D        pll_i/CLKOUT0.default_gen_clk:[R]   pll_i/CLKOUT0.default_gen_clk:[R]   10.000     0.032        4.142       
+  18            5.873        i2s_cnt_7_s0/Q      baud_cnt_d_2_s1/D    pll_i/CLKOUT0.default_gen_clk:[R]   pll_i/CLKOUT0.default_gen_clk:[R]   10.000     0.023        4.047       
+  19            5.885        i2s_cnt_7_s0/Q      dig_cnt_1_s1/CE      pll_i/CLKOUT0.default_gen_clk:[R]   pll_i/CLKOUT0.default_gen_clk:[R]   10.000     -0.013       3.848       
+  20            5.885        i2s_cnt_7_s0/Q      dig_cnt_2_s1/CE      pll_i/CLKOUT0.default_gen_clk:[R]   pll_i/CLKOUT0.default_gen_clk:[R]   10.000     -0.013       3.848       
+  21            5.905        baud_cnt_d_6_s1/Q   shreg_d_0_s0/CE      pll_i/CLKOUT0.default_gen_clk:[R]   pll_i/CLKOUT0.default_gen_clk:[R]   10.000     -0.036       3.851       
+  22            5.905        baud_cnt_d_6_s1/Q   shreg_d_1_s0/CE      pll_i/CLKOUT0.default_gen_clk:[R]   pll_i/CLKOUT0.default_gen_clk:[R]   10.000     -0.036       3.851       
+  23            5.905        baud_cnt_d_6_s1/Q   shreg_d_4_s0/CE      pll_i/CLKOUT0.default_gen_clk:[R]   pll_i/CLKOUT0.default_gen_clk:[R]   10.000     -0.036       3.851       
+  24            5.905        baud_cnt_d_6_s1/Q   shreg_d_5_s0/CE      pll_i/CLKOUT0.default_gen_clk:[R]   pll_i/CLKOUT0.default_gen_clk:[R]   10.000     -0.036       3.851       
+  25            5.925        i2s_cnt_7_s0/Q      bitc_d_1_s0/D        pll_i/CLKOUT0.default_gen_clk:[R]   pll_i/CLKOUT0.default_gen_clk:[R]   10.000     0.017        4.000       
+
+3.1.2 Hold Paths Table
+<Report Command>:report_timing -hold -max_paths 25 -max_common_paths 1
+  Path Number   Path Slack       From Node             To Node                    From Clock                           To Clock                Relation   Clock Skew   Data Delay  
+ ============= ============ ==================== ==================== =================================== =================================== ========== ============ ============ 
+  1             0.247        baud_cnt_d_1_s1/Q    baud_cnt_d_1_s1/D    pll_i/CLKOUT0.default_gen_clk:[R]   pll_i/CLKOUT0.default_gen_clk:[R]   0.000      0.000        0.270       
+  2             0.247        baud_cnt_d_6_s1/Q    baud_cnt_d_6_s1/D    pll_i/CLKOUT0.default_gen_clk:[R]   pll_i/CLKOUT0.default_gen_clk:[R]   0.000      0.000        0.270       
+  3             0.247        baud_cnt_d_8_s1/Q    baud_cnt_d_8_s1/D    pll_i/CLKOUT0.default_gen_clk:[R]   pll_i/CLKOUT0.default_gen_clk:[R]   0.000      0.000        0.270       
+  4             0.247        baud_cnt_d_9_s1/Q    baud_cnt_d_9_s1/D    pll_i/CLKOUT0.default_gen_clk:[R]   pll_i/CLKOUT0.default_gen_clk:[R]   0.000      0.000        0.270       
+  5             0.247        baud_cnt_d_13_s1/Q   baud_cnt_d_13_s1/D   pll_i/CLKOUT0.default_gen_clk:[R]   pll_i/CLKOUT0.default_gen_clk:[R]   0.000      0.000        0.270       
+  6             0.250        dump_cnt_0_s0/Q      dump_cnt_0_s0/D      pll_i/CLKOUT0.default_gen_clk:[R]   pll_i/CLKOUT0.default_gen_clk:[R]   0.000      0.000        0.273       
+  7             0.253        i2s_cnt_9_s0/Q       lrck_r_s0/D          pll_i/CLKOUT0.default_gen_clk:[R]   pll_i/CLKOUT0.default_gen_clk:[R]   0.000      0.000        0.205       
+  8             0.258        baud_busy_s0/Q       baud_busy_s0/D       pll_i/CLKOUT0.default_gen_clk:[R]   pll_i/CLKOUT0.default_gen_clk:[R]   0.000      0.000        0.281       
+  9             0.295        bitc_d_0_s0/Q        bitc_d_0_s0/D        pll_i/CLKOUT0.default_gen_clk:[R]   pll_i/CLKOUT0.default_gen_clk:[R]   0.000      0.000        0.318       
+  10            0.298        dig_cnt_2_s1/Q       dig_cnt_2_s1/D       pll_i/CLKOUT0.default_gen_clk:[R]   pll_i/CLKOUT0.default_gen_clk:[R]   0.000      0.000        0.320       
+  11            0.298        bitc_d_1_s0/Q        bitc_d_1_s0/D        pll_i/CLKOUT0.default_gen_clk:[R]   pll_i/CLKOUT0.default_gen_clk:[R]   0.000      0.000        0.320       
+  12            0.301        shreg_d_1_s0/Q       shreg_d_0_s0/D       pll_i/CLKOUT0.default_gen_clk:[R]   pll_i/CLKOUT0.default_gen_clk:[R]   0.000      0.000        0.324       
+  13            0.301        shreg_d_7_s0/Q       shreg_d_6_s0/D       pll_i/CLKOUT0.default_gen_clk:[R]   pll_i/CLKOUT0.default_gen_clk:[R]   0.000      0.000        0.324       
+  14            0.301        shreg_d_8_s0/Q       shreg_d_7_s0/D       pll_i/CLKOUT0.default_gen_clk:[R]   pll_i/CLKOUT0.default_gen_clk:[R]   0.000      0.000        0.324       
+  15            0.307        phase_30_s0/Q        phase_30_s0/D        pll_i/CLKOUT0.default_gen_clk:[R]   pll_i/CLKOUT0.default_gen_clk:[R]   0.000      0.000        0.329       
+  16            0.307        phase_30_s0/Q        phase_31_s0/D        pll_i/CLKOUT0.default_gen_clk:[R]   pll_i/CLKOUT0.default_gen_clk:[R]   0.000      0.000        0.329       
+  17            0.316        bitc_d_3_s0/Q        bitc_d_3_s0/D        pll_i/CLKOUT0.default_gen_clk:[R]   pll_i/CLKOUT0.default_gen_clk:[R]   0.000      0.000        0.328       
+  18            0.333        bitc_d_2_s0/Q        bitc_d_2_s0/D        pll_i/CLKOUT0.default_gen_clk:[R]   pll_i/CLKOUT0.default_gen_clk:[R]   0.000      0.000        0.355       
+  19            0.333        baud_cnt_d_13_s1/Q   baud_cnt_d_14_s1/D   pll_i/CLKOUT0.default_gen_clk:[R]   pll_i/CLKOUT0.default_gen_clk:[R]   0.000      -0.007       0.363       
+  20            0.335        shreg_d_9_s0/Q       shreg_d_8_s0/D       pll_i/CLKOUT0.default_gen_clk:[R]   pll_i/CLKOUT0.default_gen_clk:[R]   0.000      0.000        0.346       
+  21            0.339        baud_cnt_d_12_s1/Q   baud_cnt_d_12_s1/D   pll_i/CLKOUT0.default_gen_clk:[R]   pll_i/CLKOUT0.default_gen_clk:[R]   0.000      0.000        0.362       
+  22            0.339        sample_reg_18_s0/Q   latched_18_s0/D      pll_i/CLKOUT0.default_gen_clk:[R]   pll_i/CLKOUT0.default_gen_clk:[R]   0.000      0.004        0.347       
+  23            0.355        i2s_cnt_9_s0/Q       i2s_cnt_9_s0/D       pll_i/CLKOUT0.default_gen_clk:[R]   pll_i/CLKOUT0.default_gen_clk:[R]   0.000      0.000        0.366       
+  24            0.355        dump_cnt_3_s0/Q      dump_cnt_3_s0/D      pll_i/CLKOUT0.default_gen_clk:[R]   pll_i/CLKOUT0.default_gen_clk:[R]   0.000      0.000        0.366       
+  25            0.355        dump_cnt_7_s0/Q      dump_cnt_7_s0/D      pll_i/CLKOUT0.default_gen_clk:[R]   pll_i/CLKOUT0.default_gen_clk:[R]   0.000      0.000        0.366       
+
+3.1.3 Recovery Paths Table
+<Report Command>:report_timing -recovery -max_paths 25 -max_common_paths 1
+Nothing to report!
+3.1.4 Removal Paths Table
+<Report Command>:report_timing -removal -max_paths 25 -max_common_paths 1
+Nothing to report!
+3.2 Minimum Pulse Width Table
+Report Command:report_min_pulse_width -nworst 10 -detail
+  Number   Slack   Actual Width   Required Width         Type                     Clock                   Objects       
+ ======== ======= ============== ================ ================== =============================== ================== 
+  1        2.721   3.621          0.900            Low Pulse Width    pll_i/CLKOUT0.default_gen_clk   sample_reg_6_s1   
+  2        2.722   3.622          0.900            High Pulse Width   pll_i/CLKOUT0.default_gen_clk   sample_reg_6_s1   
+  3        3.384   3.609          0.225            Low Pulse Width    pll_i/CLKOUT0.default_gen_clk   dump_busy_s0      
+  4        3.384   3.609          0.225            Low Pulse Width    pll_i/CLKOUT0.default_gen_clk   bitc_d_3_s0       
+  5        3.385   3.610          0.225            High Pulse Width   pll_i/CLKOUT0.default_gen_clk   bitc_d_3_s0       
+  6        3.385   3.610          0.225            High Pulse Width   pll_i/CLKOUT0.default_gen_clk   dump_busy_s0      
+  7        3.386   3.611          0.225            Low Pulse Width    pll_i/CLKOUT0.default_gen_clk   bck_r_s0          
+  8        3.387   3.612          0.225            Low Pulse Width    pll_i/CLKOUT0.default_gen_clk   sample_reg_18_s0  
+  9        3.387   3.612          0.225            Low Pulse Width    pll_i/CLKOUT0.default_gen_clk   shreg_d_1_s0      
+  10       3.387   3.612          0.225            Low Pulse Width    pll_i/CLKOUT0.default_gen_clk   shreg_d_0_s0      
+
+3.3 Timing Report By Analysis Type
+3.3.1 Setup Analysis Report
+Report Command:report_timing -setup -max_paths 25 -max_common_paths 1
+						Path1						
+Path Summary:
+Slack             : 5.208
+Data Arrival Time : 7.309
+Data Required Time: 12.517
+From              : baud_cnt_d_6_s1
+To                : shreg_d_3_s0
+Launch Clk        : pll_i/CLKOUT0.default_gen_clk:[R]
+Latch Clk         : pll_i/CLKOUT0.default_gen_clk:[R]
+
+Data Arrival Path:
+   AT     DELAY   TYPE   RF   FANOUT       LOC                    NODE               
+ ======= ======= ====== ==== ======== ============== =============================== 
+  0.000   0.000                                       active clock edge time         
+  0.000   0.000                                       pll_i/CLKOUT0.default_gen_clk  
+  1.048   1.048   tCL    RR   80       PLL_L[1]       pll_i/CLKOUT0                  
+  2.769   1.721   tNET   RR   1        R29C43[0][A]   baud_cnt_d_6_s1/CLK            
+  3.114   0.344   tC2Q   RR   3        R29C43[0][A]   baud_cnt_d_6_s1/Q              
+  3.242   0.128   tNET   RR   1        R29C43[3][B]   n621_s3/I2                     
+  3.711   0.469   tINS   RR   4        R29C43[3][B]   n621_s3/F                      
+  4.152   0.441   tNET   RR   1        R30C44[3][A]   shreg_d_9_s5/I1                
+  4.600   0.448   tINS   RR   2        R30C44[3][A]   shreg_d_9_s5/F                 
+  4.915   0.315   tNET   RR   1        R29C45[2][B]   shreg_d_9_s9/I0                
+  5.379   0.465   tINS   RR   4        R29C45[2][B]   shreg_d_9_s9/F                 
+  5.973   0.594   tNET   RR   1        R26C44[3][B]   shreg_d_6_s2/I0                
+  6.443   0.469   tINS   RR   8        R26C44[3][B]   shreg_d_6_s2/F                 
+  7.309   0.866   tNET   RR   1        R26C44[0][A]   shreg_d_3_s0/CE                
+
+Data Required Path:
+    AT     DELAY    TYPE   RF   FANOUT       LOC                    NODE               
+ ======== ======== ====== ==== ======== ============== =============================== 
+  10.000   10.000                                       active clock edge time         
+  10.000   0.000                                        pll_i/CLKOUT0.default_gen_clk  
+  11.048   1.048    tCL    RR   80       PLL_L[1]       pll_i/CLKOUT0                  
+  12.797   1.749    tNET   RR   1        R26C44[0][A]   shreg_d_3_s0/CLK               
+  12.517   -0.280   tSu         1        R26C44[0][A]   shreg_d_3_s0                   
+
+Path Statistics:
+Clock Skew: 0.028
+Setup Relationship: 10.000
+Logic Level: 5
+Arrival Clock Path delay: (cell: 0.000 0.000%, 
+                     route: 1.721 100.000%)
+Arrival Data Path Delay: (cell: 1.851 40.768%, 
+                    route: 2.344 51.648%, 
+                    tC2Q: 0.344 7.584%)
+Required Clock Path Delay: (cell: 0.000 0.000%, 
+                     route: 1.749 100.000%)
+
+						Path2						
+Path Summary:
+Slack             : 5.208
+Data Arrival Time : 7.309
+Data Required Time: 12.517
+From              : baud_cnt_d_6_s1
+To                : shreg_d_6_s0
+Launch Clk        : pll_i/CLKOUT0.default_gen_clk:[R]
+Latch Clk         : pll_i/CLKOUT0.default_gen_clk:[R]
+
+Data Arrival Path:
+   AT     DELAY   TYPE   RF   FANOUT       LOC                    NODE               
+ ======= ======= ====== ==== ======== ============== =============================== 
+  0.000   0.000                                       active clock edge time         
+  0.000   0.000                                       pll_i/CLKOUT0.default_gen_clk  
+  1.048   1.048   tCL    RR   80       PLL_L[1]       pll_i/CLKOUT0                  
+  2.769   1.721   tNET   RR   1        R29C43[0][A]   baud_cnt_d_6_s1/CLK            
+  3.114   0.344   tC2Q   RR   3        R29C43[0][A]   baud_cnt_d_6_s1/Q              
+  3.242   0.128   tNET   RR   1        R29C43[3][B]   n621_s3/I2                     
+  3.711   0.469   tINS   RR   4        R29C43[3][B]   n621_s3/F                      
+  4.152   0.441   tNET   RR   1        R30C44[3][A]   shreg_d_9_s5/I1                
+  4.600   0.448   tINS   RR   2        R30C44[3][A]   shreg_d_9_s5/F                 
+  4.915   0.315   tNET   RR   1        R29C45[2][B]   shreg_d_9_s9/I0                
+  5.379   0.465   tINS   RR   4        R29C45[2][B]   shreg_d_9_s9/F                 
+  5.973   0.594   tNET   RR   1        R26C44[3][B]   shreg_d_6_s2/I0                
+  6.443   0.469   tINS   RR   8        R26C44[3][B]   shreg_d_6_s2/F                 
+  7.309   0.866   tNET   RR   1        R26C44[0][B]   shreg_d_6_s0/CE                
+
+Data Required Path:
+    AT     DELAY    TYPE   RF   FANOUT       LOC                    NODE               
+ ======== ======== ====== ==== ======== ============== =============================== 
+  10.000   10.000                                       active clock edge time         
+  10.000   0.000                                        pll_i/CLKOUT0.default_gen_clk  
+  11.048   1.048    tCL    RR   80       PLL_L[1]       pll_i/CLKOUT0                  
+  12.797   1.749    tNET   RR   1        R26C44[0][B]   shreg_d_6_s0/CLK               
+  12.517   -0.280   tSu         1        R26C44[0][B]   shreg_d_6_s0                   
+
+Path Statistics:
+Clock Skew: 0.028
+Setup Relationship: 10.000
+Logic Level: 5
+Arrival Clock Path delay: (cell: 0.000 0.000%, 
+                     route: 1.721 100.000%)
+Arrival Data Path Delay: (cell: 1.851 40.768%, 
+                    route: 2.344 51.648%, 
+                    tC2Q: 0.344 7.584%)
+Required Clock Path Delay: (cell: 0.000 0.000%, 
+                     route: 1.749 100.000%)
+
+						Path3						
+Path Summary:
+Slack             : 5.325
+Data Arrival Time : 7.372
+Data Required Time: 12.697
+From              : i2s_cnt_7_s0
+To                : baud_cnt_d_10_s1
+Launch Clk        : pll_i/CLKOUT0.default_gen_clk:[R]
+Latch Clk         : pll_i/CLKOUT0.default_gen_clk:[R]
+
+Data Arrival Path:
+   AT     DELAY   TYPE   RF   FANOUT       LOC                    NODE               
+ ======= ======= ====== ==== ======== ============== =============================== 
+  0.000   0.000                                       active clock edge time         
+  0.000   0.000                                       pll_i/CLKOUT0.default_gen_clk  
+  1.048   1.048   tCL    RR   80       PLL_L[1]       pll_i/CLKOUT0                  
+  2.786   1.738   tNET   RR   1        R29C49[0][A]   i2s_cnt_7_s0/CLK               
+  3.131   0.344   tC2Q   RR   2        R29C49[0][A]   i2s_cnt_7_s0/Q                 
+  3.257   0.126   tNET   RR   1        R29C49[2][A]   lrck_edge_s1/I1                
+  3.730   0.474   tINS   RR   1        R29C49[2][A]   lrck_edge_s1/F                 
+  3.872   0.142   tNET   RR   1        R29C48[3][B]   lrck_edge_s0/I2                
+  4.320   0.448   tINS   RR   6        R29C48[3][B]   lrck_edge_s0/F                 
+  4.995   0.675   tNET   RR   1        R27C46[3][B]   n884_s0/I0                     
+  5.368   0.373   tINS   RR   38       R27C46[3][B]   n884_s0/F                      
+  5.702   0.334   tNET   RR   1        R27C44[2][A]   n629_s3/I2                     
+  6.167   0.465   tINS   RR   16       R27C44[2][A]   n629_s3/F                      
+  6.898   0.731   tNET   RR   1        R30C43[1][B]   n619_s1/I0                     
+  7.372   0.474   tINS   RR   1        R30C43[1][B]   n619_s1/F                      
+  7.372   0.000   tNET   RR   1        R30C43[1][B]   baud_cnt_d_10_s1/D             
+
+Data Required Path:
+    AT     DELAY    TYPE   RF   FANOUT       LOC                    NODE               
+ ======== ======== ====== ==== ======== ============== =============================== 
+  10.000   10.000                                       active clock edge time         
+  10.000   0.000                                        pll_i/CLKOUT0.default_gen_clk  
+  11.048   1.048    tCL    RR   80       PLL_L[1]       pll_i/CLKOUT0                  
+  12.755   1.706    tNET   RR   1        R30C43[1][B]   baud_cnt_d_10_s1/CLK           
+  12.697   -0.057   tSu         1        R30C43[1][B]   baud_cnt_d_10_s1               
+
+Path Statistics:
+Clock Skew: -0.032
+Setup Relationship: 10.000
+Logic Level: 6
+Arrival Clock Path delay: (cell: 0.000 0.000%, 
+                     route: 1.738 100.000%)
+Arrival Data Path Delay: (cell: 2.233 48.700%, 
+                    route: 2.008 43.793%, 
+                    tC2Q: 0.344 7.507%)
+Required Clock Path Delay: (cell: 0.000 0.000%, 
+                     route: 1.706 100.000%)
+
+						Path4						
+Path Summary:
+Slack             : 5.334
+Data Arrival Time : 7.372
+Data Required Time: 12.706
+From              : i2s_cnt_7_s0
+To                : baud_cnt_d_8_s1
+Launch Clk        : pll_i/CLKOUT0.default_gen_clk:[R]
+Latch Clk         : pll_i/CLKOUT0.default_gen_clk:[R]
+
+Data Arrival Path:
+   AT     DELAY   TYPE   RF   FANOUT       LOC                    NODE               
+ ======= ======= ====== ==== ======== ============== =============================== 
+  0.000   0.000                                       active clock edge time         
+  0.000   0.000                                       pll_i/CLKOUT0.default_gen_clk  
+  1.048   1.048   tCL    RR   80       PLL_L[1]       pll_i/CLKOUT0                  
+  2.786   1.738   tNET   RR   1        R29C49[0][A]   i2s_cnt_7_s0/CLK               
+  3.131   0.344   tC2Q   RR   2        R29C49[0][A]   i2s_cnt_7_s0/Q                 
+  3.257   0.126   tNET   RR   1        R29C49[2][A]   lrck_edge_s1/I1                
+  3.730   0.474   tINS   RR   1        R29C49[2][A]   lrck_edge_s1/F                 
+  3.872   0.142   tNET   RR   1        R29C48[3][B]   lrck_edge_s0/I2                
+  4.320   0.448   tINS   RR   6        R29C48[3][B]   lrck_edge_s0/F                 
+  4.995   0.675   tNET   RR   1        R27C46[3][B]   n884_s0/I0                     
+  5.368   0.373   tINS   RR   38       R27C46[3][B]   n884_s0/F                      
+  5.702   0.334   tNET   RR   1        R27C44[2][A]   n629_s3/I2                     
+  6.167   0.465   tINS   RR   16       R27C44[2][A]   n629_s3/F                      
+  6.898   0.731   tNET   RR   1        R30C42[0][A]   n621_s4/I0                     
+  7.372   0.474   tINS   RR   1        R30C42[0][A]   n621_s4/F                      
+  7.372   0.000   tNET   RR   1        R30C42[0][A]   baud_cnt_d_8_s1/D              
+
+Data Required Path:
+    AT     DELAY    TYPE   RF   FANOUT       LOC                    NODE               
+ ======== ======== ====== ==== ======== ============== =============================== 
+  10.000   10.000                                       active clock edge time         
+  10.000   0.000                                        pll_i/CLKOUT0.default_gen_clk  
+  11.048   1.048    tCL    RR   80       PLL_L[1]       pll_i/CLKOUT0                  
+  12.763   1.715    tNET   RR   1        R30C42[0][A]   baud_cnt_d_8_s1/CLK            
+  12.706   -0.057   tSu         1        R30C42[0][A]   baud_cnt_d_8_s1                
+
+Path Statistics:
+Clock Skew: -0.023
+Setup Relationship: 10.000
+Logic Level: 6
+Arrival Clock Path delay: (cell: 0.000 0.000%, 
+                     route: 1.738 100.000%)
+Arrival Data Path Delay: (cell: 2.233 48.700%, 
+                    route: 2.008 43.793%, 
+                    tC2Q: 0.344 7.507%)
+Required Clock Path Delay: (cell: 0.000 0.000%, 
+                     route: 1.715 100.000%)
+
+						Path5						
+Path Summary:
+Slack             : 5.453
+Data Arrival Time : 7.276
+Data Required Time: 12.729
+From              : baud_cnt_d_6_s1
+To                : bitc_d_2_s0
+Launch Clk        : pll_i/CLKOUT0.default_gen_clk:[R]
+Latch Clk         : pll_i/CLKOUT0.default_gen_clk:[R]
+
+Data Arrival Path:
+   AT     DELAY   TYPE   RF   FANOUT       LOC                    NODE               
+ ======= ======= ====== ==== ======== ============== =============================== 
+  0.000   0.000                                       active clock edge time         
+  0.000   0.000                                       pll_i/CLKOUT0.default_gen_clk  
+  1.048   1.048   tCL    RR   80       PLL_L[1]       pll_i/CLKOUT0                  
+  2.769   1.721   tNET   RR   1        R29C43[0][A]   baud_cnt_d_6_s1/CLK            
+  3.114   0.344   tC2Q   RR   3        R29C43[0][A]   baud_cnt_d_6_s1/Q              
+  3.242   0.128   tNET   RR   1        R29C43[3][B]   n621_s3/I2                     
+  3.711   0.469   tINS   RR   4        R29C43[3][B]   n621_s3/F                      
+  4.152   0.441   tNET   RR   1        R30C44[3][A]   shreg_d_9_s5/I1                
+  4.600   0.448   tINS   RR   2        R30C44[3][A]   shreg_d_9_s5/F                 
+  4.915   0.315   tNET   RR   1        R29C45[2][B]   shreg_d_9_s9/I0                
+  5.379   0.465   tINS   RR   4        R29C45[2][B]   shreg_d_9_s9/F                 
+  5.973   0.594   tNET   RR   1        R26C44[3][B]   shreg_d_6_s2/I0                
+  6.443   0.469   tINS   RR   8        R26C44[3][B]   shreg_d_6_s2/F                 
+  7.040   0.597   tNET   RR   1        R29C45[1][B]   n631_s0/I1                     
+  7.276   0.236   tINS   RR   1        R29C45[1][B]   n631_s0/F                      
+  7.276   0.000   tNET   RR   1        R29C45[1][B]   bitc_d_2_s0/D                  
+
+Data Required Path:
+    AT     DELAY    TYPE   RF   FANOUT       LOC                    NODE               
+ ======== ======== ====== ==== ======== ============== =============================== 
+  10.000   10.000                                       active clock edge time         
+  10.000   0.000                                        pll_i/CLKOUT0.default_gen_clk  
+  11.048   1.048    tCL    RR   80       PLL_L[1]       pll_i/CLKOUT0                  
+  12.786   1.738    tNET   RR   1        R29C45[1][B]   bitc_d_2_s0/CLK                
+  12.729   -0.057   tSu         1        R29C45[1][B]   bitc_d_2_s0                    
+
+Path Statistics:
+Clock Skew: 0.017
+Setup Relationship: 10.000
+Logic Level: 6
+Arrival Clock Path delay: (cell: 0.000 0.000%, 
+                     route: 1.721 100.000%)
+Arrival Data Path Delay: (cell: 2.087 46.306%, 
+                    route: 2.076 46.056%, 
+                    tC2Q: 0.344 7.639%)
+Required Clock Path Delay: (cell: 0.000 0.000%, 
+                     route: 1.738 100.000%)
+
+						Path6						
+Path Summary:
+Slack             : 5.505
+Data Arrival Time : 7.192
+Data Required Time: 12.697
+From              : i2s_cnt_7_s0
+To                : baud_cnt_d_0_s1
+Launch Clk        : pll_i/CLKOUT0.default_gen_clk:[R]
+Latch Clk         : pll_i/CLKOUT0.default_gen_clk:[R]
+
+Data Arrival Path:
+   AT     DELAY   TYPE   RF   FANOUT       LOC                    NODE               
+ ======= ======= ====== ==== ======== ============== =============================== 
+  0.000   0.000                                       active clock edge time         
+  0.000   0.000                                       pll_i/CLKOUT0.default_gen_clk  
+  1.048   1.048   tCL    RR   80       PLL_L[1]       pll_i/CLKOUT0                  
+  2.786   1.738   tNET   RR   1        R29C49[0][A]   i2s_cnt_7_s0/CLK               
+  3.131   0.344   tC2Q   RR   2        R29C49[0][A]   i2s_cnt_7_s0/Q                 
+  3.257   0.126   tNET   RR   1        R29C49[2][A]   lrck_edge_s1/I1                
+  3.730   0.474   tINS   RR   1        R29C49[2][A]   lrck_edge_s1/F                 
+  3.872   0.142   tNET   RR   1        R29C48[3][B]   lrck_edge_s0/I2                
+  4.320   0.448   tINS   RR   6        R29C48[3][B]   lrck_edge_s0/F                 
+  4.995   0.675   tNET   RR   1        R27C46[3][B]   n884_s0/I0                     
+  5.368   0.373   tINS   RR   38       R27C46[3][B]   n884_s0/F                      
+  5.702   0.334   tNET   RR   1        R27C44[2][A]   n629_s3/I2                     
+  6.167   0.465   tINS   RR   16       R27C44[2][A]   n629_s3/F                      
+  6.777   0.610   tNET   RR   1        R30C43[0][B]   n629_s2/I1                     
+  7.192   0.415   tINS   RR   1        R30C43[0][B]   n629_s2/F                      
+  7.192   0.000   tNET   RR   1        R30C43[0][B]   baud_cnt_d_0_s1/D              
+
+Data Required Path:
+    AT     DELAY    TYPE   RF   FANOUT       LOC                    NODE               
+ ======== ======== ====== ==== ======== ============== =============================== 
+  10.000   10.000                                       active clock edge time         
+  10.000   0.000                                        pll_i/CLKOUT0.default_gen_clk  
+  11.048   1.048    tCL    RR   80       PLL_L[1]       pll_i/CLKOUT0                  
+  12.755   1.706    tNET   RR   1        R30C43[0][B]   baud_cnt_d_0_s1/CLK            
+  12.697   -0.057   tSu         1        R30C43[0][B]   baud_cnt_d_0_s1                
+
+Path Statistics:
+Clock Skew: -0.032
+Setup Relationship: 10.000
+Logic Level: 6
+Arrival Clock Path delay: (cell: 0.000 0.000%, 
+                     route: 1.738 100.000%)
+Arrival Data Path Delay: (cell: 2.175 49.362%, 
+                    route: 1.887 42.824%, 
+                    tC2Q: 0.344 7.814%)
+Required Clock Path Delay: (cell: 0.000 0.000%, 
+                     route: 1.706 100.000%)
+
+						Path7						
+Path Summary:
+Slack             : 5.505
+Data Arrival Time : 7.192
+Data Required Time: 12.697
+From              : i2s_cnt_7_s0
+To                : baud_cnt_d_1_s1
+Launch Clk        : pll_i/CLKOUT0.default_gen_clk:[R]
+Latch Clk         : pll_i/CLKOUT0.default_gen_clk:[R]
+
+Data Arrival Path:
+   AT     DELAY   TYPE   RF   FANOUT       LOC                    NODE               
+ ======= ======= ====== ==== ======== ============== =============================== 
+  0.000   0.000                                       active clock edge time         
+  0.000   0.000                                       pll_i/CLKOUT0.default_gen_clk  
+  1.048   1.048   tCL    RR   80       PLL_L[1]       pll_i/CLKOUT0                  
+  2.786   1.738   tNET   RR   1        R29C49[0][A]   i2s_cnt_7_s0/CLK               
+  3.131   0.344   tC2Q   RR   2        R29C49[0][A]   i2s_cnt_7_s0/Q                 
+  3.257   0.126   tNET   RR   1        R29C49[2][A]   lrck_edge_s1/I1                
+  3.730   0.474   tINS   RR   1        R29C49[2][A]   lrck_edge_s1/F                 
+  3.872   0.142   tNET   RR   1        R29C48[3][B]   lrck_edge_s0/I2                
+  4.320   0.448   tINS   RR   6        R29C48[3][B]   lrck_edge_s0/F                 
+  4.995   0.675   tNET   RR   1        R27C46[3][B]   n884_s0/I0                     
+  5.368   0.373   tINS   RR   38       R27C46[3][B]   n884_s0/F                      
+  5.702   0.334   tNET   RR   1        R27C44[2][A]   n629_s3/I2                     
+  6.167   0.465   tINS   RR   16       R27C44[2][A]   n629_s3/F                      
+  6.777   0.610   tNET   RR   1        R30C43[0][A]   n628_s1/I0                     
+  7.192   0.415   tINS   RR   1        R30C43[0][A]   n628_s1/F                      
+  7.192   0.000   tNET   RR   1        R30C43[0][A]   baud_cnt_d_1_s1/D              
+
+Data Required Path:
+    AT     DELAY    TYPE   RF   FANOUT       LOC                    NODE               
+ ======== ======== ====== ==== ======== ============== =============================== 
+  10.000   10.000                                       active clock edge time         
+  10.000   0.000                                        pll_i/CLKOUT0.default_gen_clk  
+  11.048   1.048    tCL    RR   80       PLL_L[1]       pll_i/CLKOUT0                  
+  12.755   1.706    tNET   RR   1        R30C43[0][A]   baud_cnt_d_1_s1/CLK            
+  12.697   -0.057   tSu         1        R30C43[0][A]   baud_cnt_d_1_s1                
+
+Path Statistics:
+Clock Skew: -0.032
+Setup Relationship: 10.000
+Logic Level: 6
+Arrival Clock Path delay: (cell: 0.000 0.000%, 
+                     route: 1.738 100.000%)
+Arrival Data Path Delay: (cell: 2.175 49.362%, 
+                    route: 1.887 42.824%, 
+                    tC2Q: 0.344 7.814%)
+Required Clock Path Delay: (cell: 0.000 0.000%, 
+                     route: 1.706 100.000%)
+
+						Path8						
+Path Summary:
+Slack             : 5.505
+Data Arrival Time : 7.192
+Data Required Time: 12.697
+From              : i2s_cnt_7_s0
+To                : baud_cnt_d_13_s1
+Launch Clk        : pll_i/CLKOUT0.default_gen_clk:[R]
+Latch Clk         : pll_i/CLKOUT0.default_gen_clk:[R]
+
+Data Arrival Path:
+   AT     DELAY   TYPE   RF   FANOUT       LOC                    NODE               
+ ======= ======= ====== ==== ======== ============== =============================== 
+  0.000   0.000                                       active clock edge time         
+  0.000   0.000                                       pll_i/CLKOUT0.default_gen_clk  
+  1.048   1.048   tCL    RR   80       PLL_L[1]       pll_i/CLKOUT0                  
+  2.786   1.738   tNET   RR   1        R29C49[0][A]   i2s_cnt_7_s0/CLK               
+  3.131   0.344   tC2Q   RR   2        R29C49[0][A]   i2s_cnt_7_s0/Q                 
+  3.257   0.126   tNET   RR   1        R29C49[2][A]   lrck_edge_s1/I1                
+  3.730   0.474   tINS   RR   1        R29C49[2][A]   lrck_edge_s1/F                 
+  3.872   0.142   tNET   RR   1        R29C48[3][B]   lrck_edge_s0/I2                
+  4.320   0.448   tINS   RR   6        R29C48[3][B]   lrck_edge_s0/F                 
+  4.995   0.675   tNET   RR   1        R27C46[3][B]   n884_s0/I0                     
+  5.368   0.373   tINS   RR   38       R27C46[3][B]   n884_s0/F                      
+  5.702   0.334   tNET   RR   1        R27C44[2][A]   n629_s3/I2                     
+  6.167   0.465   tINS   RR   16       R27C44[2][A]   n629_s3/F                      
+  6.777   0.610   tNET   RR   1        R30C43[1][A]   n616_s1/I0                     
+  7.192   0.415   tINS   RR   1        R30C43[1][A]   n616_s1/F                      
+  7.192   0.000   tNET   RR   1        R30C43[1][A]   baud_cnt_d_13_s1/D             
+
+Data Required Path:
+    AT     DELAY    TYPE   RF   FANOUT       LOC                    NODE               
+ ======== ======== ====== ==== ======== ============== =============================== 
+  10.000   10.000                                       active clock edge time         
+  10.000   0.000                                        pll_i/CLKOUT0.default_gen_clk  
+  11.048   1.048    tCL    RR   80       PLL_L[1]       pll_i/CLKOUT0                  
+  12.755   1.706    tNET   RR   1        R30C43[1][A]   baud_cnt_d_13_s1/CLK           
+  12.697   -0.057   tSu         1        R30C43[1][A]   baud_cnt_d_13_s1               
+
+Path Statistics:
+Clock Skew: -0.032
+Setup Relationship: 10.000
+Logic Level: 6
+Arrival Clock Path delay: (cell: 0.000 0.000%, 
+                     route: 1.738 100.000%)
+Arrival Data Path Delay: (cell: 2.175 49.362%, 
+                    route: 1.887 42.824%, 
+                    tC2Q: 0.344 7.814%)
+Required Clock Path Delay: (cell: 0.000 0.000%, 
+                     route: 1.706 100.000%)
+
+						Path9						
+Path Summary:
+Slack             : 5.523
+Data Arrival Time : 7.190
+Data Required Time: 12.712
+From              : i2s_cnt_7_s0
+To                : baud_cnt_d_6_s1
+Launch Clk        : pll_i/CLKOUT0.default_gen_clk:[R]
+Latch Clk         : pll_i/CLKOUT0.default_gen_clk:[R]
+
+Data Arrival Path:
+   AT     DELAY   TYPE   RF   FANOUT       LOC                    NODE               
+ ======= ======= ====== ==== ======== ============== =============================== 
+  0.000   0.000                                       active clock edge time         
+  0.000   0.000                                       pll_i/CLKOUT0.default_gen_clk  
+  1.048   1.048   tCL    RR   80       PLL_L[1]       pll_i/CLKOUT0                  
+  2.786   1.738   tNET   RR   1        R29C49[0][A]   i2s_cnt_7_s0/CLK               
+  3.131   0.344   tC2Q   RR   2        R29C49[0][A]   i2s_cnt_7_s0/Q                 
+  3.257   0.126   tNET   RR   1        R29C49[2][A]   lrck_edge_s1/I1                
+  3.730   0.474   tINS   RR   1        R29C49[2][A]   lrck_edge_s1/F                 
+  3.872   0.142   tNET   RR   1        R29C48[3][B]   lrck_edge_s0/I2                
+  4.320   0.448   tINS   RR   6        R29C48[3][B]   lrck_edge_s0/F                 
+  4.995   0.675   tNET   RR   1        R27C46[3][B]   n884_s0/I0                     
+  5.368   0.373   tINS   RR   38       R27C46[3][B]   n884_s0/F                      
+  5.702   0.334   tNET   RR   1        R27C44[2][A]   n629_s3/I2                     
+  6.167   0.465   tINS   RR   16       R27C44[2][A]   n629_s3/F                      
+  6.716   0.549   tNET   RR   1        R29C43[0][A]   n623_s1/I2                     
+  7.190   0.474   tINS   RR   1        R29C43[0][A]   n623_s1/F                      
+  7.190   0.000   tNET   RR   1        R29C43[0][A]   baud_cnt_d_6_s1/D              
+
+Data Required Path:
+    AT     DELAY    TYPE   RF   FANOUT       LOC                    NODE               
+ ======== ======== ====== ==== ======== ============== =============================== 
+  10.000   10.000                                       active clock edge time         
+  10.000   0.000                                        pll_i/CLKOUT0.default_gen_clk  
+  11.048   1.048    tCL    RR   80       PLL_L[1]       pll_i/CLKOUT0                  
+  12.769   1.721    tNET   RR   1        R29C43[0][A]   baud_cnt_d_6_s1/CLK            
+  12.712   -0.057   tSu         1        R29C43[0][A]   baud_cnt_d_6_s1                
+
+Path Statistics:
+Clock Skew: -0.017
+Setup Relationship: 10.000
+Logic Level: 6
+Arrival Clock Path delay: (cell: 0.000 0.000%, 
+                     route: 1.738 100.000%)
+Arrival Data Path Delay: (cell: 2.233 50.715%, 
+                    route: 1.826 41.467%, 
+                    tC2Q: 0.344 7.818%)
+Required Clock Path Delay: (cell: 0.000 0.000%, 
+                     route: 1.721 100.000%)
+
+						Path10						
+Path Summary:
+Slack             : 5.529
+Data Arrival Time : 7.185
+Data Required Time: 12.714
+From              : i2s_cnt_7_s0
+To                : baud_cnt_d_14_s1
+Launch Clk        : pll_i/CLKOUT0.default_gen_clk:[R]
+Latch Clk         : pll_i/CLKOUT0.default_gen_clk:[R]
+
+Data Arrival Path:
+   AT     DELAY   TYPE   RF   FANOUT       LOC                    NODE               
+ ======= ======= ====== ==== ======== ============== =============================== 
+  0.000   0.000                                       active clock edge time         
+  0.000   0.000                                       pll_i/CLKOUT0.default_gen_clk  
+  1.048   1.048   tCL    RR   80       PLL_L[1]       pll_i/CLKOUT0                  
+  2.786   1.738   tNET   RR   1        R29C49[0][A]   i2s_cnt_7_s0/CLK               
+  3.131   0.344   tC2Q   RR   2        R29C49[0][A]   i2s_cnt_7_s0/Q                 
+  3.257   0.126   tNET   RR   1        R29C49[2][A]   lrck_edge_s1/I1                
+  3.730   0.474   tINS   RR   1        R29C49[2][A]   lrck_edge_s1/F                 
+  3.872   0.142   tNET   RR   1        R29C48[3][B]   lrck_edge_s0/I2                
+  4.320   0.448   tINS   RR   6        R29C48[3][B]   lrck_edge_s0/F                 
+  4.995   0.675   tNET   RR   1        R27C46[3][B]   n884_s0/I0                     
+  5.368   0.373   tINS   RR   38       R27C46[3][B]   n884_s0/F                      
+  5.702   0.334   tNET   RR   1        R27C44[2][A]   n629_s3/I2                     
+  6.167   0.465   tINS   RR   16       R27C44[2][A]   n629_s3/F                      
+  6.770   0.603   tNET   RR   1        R30C45[0][B]   n615_s1/I2                     
+  7.185   0.415   tINS   RR   1        R30C45[0][B]   n615_s1/F                      
+  7.185   0.000   tNET   RR   1        R30C45[0][B]   baud_cnt_d_14_s1/D             
+
+Data Required Path:
+    AT     DELAY    TYPE   RF   FANOUT       LOC                    NODE               
+ ======== ======== ====== ==== ======== ============== =============================== 
+  10.000   10.000                                       active clock edge time         
+  10.000   0.000                                        pll_i/CLKOUT0.default_gen_clk  
+  11.048   1.048    tCL    RR   80       PLL_L[1]       pll_i/CLKOUT0                  
+  12.771   1.723    tNET   RR   1        R30C45[0][B]   baud_cnt_d_14_s1/CLK           
+  12.714   -0.057   tSu         1        R30C45[0][B]   baud_cnt_d_14_s1               
+
+Path Statistics:
+Clock Skew: -0.015
+Setup Relationship: 10.000
+Logic Level: 6
+Arrival Clock Path delay: (cell: 0.000 0.000%, 
+                     route: 1.738 100.000%)
+Arrival Data Path Delay: (cell: 2.175 49.437%, 
+                    route: 1.880 42.737%, 
+                    tC2Q: 0.344 7.826%)
+Required Clock Path Delay: (cell: 0.000 0.000%, 
+                     route: 1.723 100.000%)
+
+						Path11						
+Path Summary:
+Slack             : 5.529
+Data Arrival Time : 7.185
+Data Required Time: 12.714
+From              : i2s_cnt_7_s0
+To                : baud_cnt_d_15_s1
+Launch Clk        : pll_i/CLKOUT0.default_gen_clk:[R]
+Latch Clk         : pll_i/CLKOUT0.default_gen_clk:[R]
+
+Data Arrival Path:
+   AT     DELAY   TYPE   RF   FANOUT       LOC                    NODE               
+ ======= ======= ====== ==== ======== ============== =============================== 
+  0.000   0.000                                       active clock edge time         
+  0.000   0.000                                       pll_i/CLKOUT0.default_gen_clk  
+  1.048   1.048   tCL    RR   80       PLL_L[1]       pll_i/CLKOUT0                  
+  2.786   1.738   tNET   RR   1        R29C49[0][A]   i2s_cnt_7_s0/CLK               
+  3.131   0.344   tC2Q   RR   2        R29C49[0][A]   i2s_cnt_7_s0/Q                 
+  3.257   0.126   tNET   RR   1        R29C49[2][A]   lrck_edge_s1/I1                
+  3.730   0.474   tINS   RR   1        R29C49[2][A]   lrck_edge_s1/F                 
+  3.872   0.142   tNET   RR   1        R29C48[3][B]   lrck_edge_s0/I2                
+  4.320   0.448   tINS   RR   6        R29C48[3][B]   lrck_edge_s0/F                 
+  4.995   0.675   tNET   RR   1        R27C46[3][B]   n884_s0/I0                     
+  5.368   0.373   tINS   RR   38       R27C46[3][B]   n884_s0/F                      
+  5.702   0.334   tNET   RR   1        R27C44[2][A]   n629_s3/I2                     
+  6.167   0.465   tINS   RR   16       R27C44[2][A]   n629_s3/F                      
+  6.770   0.603   tNET   RR   1        R30C45[0][A]   n614_s1/I2                     
+  7.185   0.415   tINS   RR   1        R30C45[0][A]   n614_s1/F                      
+  7.185   0.000   tNET   RR   1        R30C45[0][A]   baud_cnt_d_15_s1/D             
+
+Data Required Path:
+    AT     DELAY    TYPE   RF   FANOUT       LOC                    NODE               
+ ======== ======== ====== ==== ======== ============== =============================== 
+  10.000   10.000                                       active clock edge time         
+  10.000   0.000                                        pll_i/CLKOUT0.default_gen_clk  
+  11.048   1.048    tCL    RR   80       PLL_L[1]       pll_i/CLKOUT0                  
+  12.771   1.723    tNET   RR   1        R30C45[0][A]   baud_cnt_d_15_s1/CLK           
+  12.714   -0.057   tSu         1        R30C45[0][A]   baud_cnt_d_15_s1               
+
+Path Statistics:
+Clock Skew: -0.015
+Setup Relationship: 10.000
+Logic Level: 6
+Arrival Clock Path delay: (cell: 0.000 0.000%, 
+                     route: 1.738 100.000%)
+Arrival Data Path Delay: (cell: 2.175 49.437%, 
+                    route: 1.880 42.737%, 
+                    tC2Q: 0.344 7.826%)
+Required Clock Path Delay: (cell: 0.000 0.000%, 
+                     route: 1.723 100.000%)
+
+						Path12						
+Path Summary:
+Slack             : 5.531
+Data Arrival Time : 7.190
+Data Required Time: 12.721
+From              : i2s_cnt_7_s0
+To                : baud_cnt_d_5_s1
+Launch Clk        : pll_i/CLKOUT0.default_gen_clk:[R]
+Latch Clk         : pll_i/CLKOUT0.default_gen_clk:[R]
+
+Data Arrival Path:
+   AT     DELAY   TYPE   RF   FANOUT       LOC                    NODE               
+ ======= ======= ====== ==== ======== ============== =============================== 
+  0.000   0.000                                       active clock edge time         
+  0.000   0.000                                       pll_i/CLKOUT0.default_gen_clk  
+  1.048   1.048   tCL    RR   80       PLL_L[1]       pll_i/CLKOUT0                  
+  2.786   1.738   tNET   RR   1        R29C49[0][A]   i2s_cnt_7_s0/CLK               
+  3.131   0.344   tC2Q   RR   2        R29C49[0][A]   i2s_cnt_7_s0/Q                 
+  3.257   0.126   tNET   RR   1        R29C49[2][A]   lrck_edge_s1/I1                
+  3.730   0.474   tINS   RR   1        R29C49[2][A]   lrck_edge_s1/F                 
+  3.872   0.142   tNET   RR   1        R29C48[3][B]   lrck_edge_s0/I2                
+  4.320   0.448   tINS   RR   6        R29C48[3][B]   lrck_edge_s0/F                 
+  4.995   0.675   tNET   RR   1        R27C46[3][B]   n884_s0/I0                     
+  5.368   0.373   tINS   RR   38       R27C46[3][B]   n884_s0/F                      
+  5.702   0.334   tNET   RR   1        R27C44[2][A]   n629_s3/I2                     
+  6.167   0.465   tINS   RR   16       R27C44[2][A]   n629_s3/F                      
+  6.716   0.549   tNET   RR   1        R29C42[0][A]   n624_s3/I0                     
+  7.190   0.474   tINS   RR   1        R29C42[0][A]   n624_s3/F                      
+  7.190   0.000   tNET   RR   1        R29C42[0][A]   baud_cnt_d_5_s1/D              
+
+Data Required Path:
+    AT     DELAY    TYPE   RF   FANOUT       LOC                    NODE               
+ ======== ======== ====== ==== ======== ============== =============================== 
+  10.000   10.000                                       active clock edge time         
+  10.000   0.000                                        pll_i/CLKOUT0.default_gen_clk  
+  11.048   1.048    tCL    RR   80       PLL_L[1]       pll_i/CLKOUT0                  
+  12.778   1.730    tNET   RR   1        R29C42[0][A]   baud_cnt_d_5_s1/CLK            
+  12.721   -0.057   tSu         1        R29C42[0][A]   baud_cnt_d_5_s1                
+
+Path Statistics:
+Clock Skew: -0.008
+Setup Relationship: 10.000
+Logic Level: 6
+Arrival Clock Path delay: (cell: 0.000 0.000%, 
+                     route: 1.738 100.000%)
+Arrival Data Path Delay: (cell: 2.233 50.715%, 
+                    route: 1.826 41.467%, 
+                    tC2Q: 0.344 7.818%)
+Required Clock Path Delay: (cell: 0.000 0.000%, 
+                     route: 1.730 100.000%)
+
+						Path13						
+Path Summary:
+Slack             : 5.602
+Data Arrival Time : 6.917
+Data Required Time: 12.519
+From              : baud_cnt_d_6_s1
+To                : shreg_d_2_s0
+Launch Clk        : pll_i/CLKOUT0.default_gen_clk:[R]
+Latch Clk         : pll_i/CLKOUT0.default_gen_clk:[R]
+
+Data Arrival Path:
+   AT     DELAY   TYPE   RF   FANOUT       LOC                    NODE               
+ ======= ======= ====== ==== ======== ============== =============================== 
+  0.000   0.000                                       active clock edge time         
+  0.000   0.000                                       pll_i/CLKOUT0.default_gen_clk  
+  1.048   1.048   tCL    RR   80       PLL_L[1]       pll_i/CLKOUT0                  
+  2.769   1.721   tNET   RR   1        R29C43[0][A]   baud_cnt_d_6_s1/CLK            
+  3.114   0.344   tC2Q   RR   3        R29C43[0][A]   baud_cnt_d_6_s1/Q              
+  3.242   0.128   tNET   RR   1        R29C43[3][B]   n621_s3/I2                     
+  3.711   0.469   tINS   RR   4        R29C43[3][B]   n621_s3/F                      
+  4.152   0.441   tNET   RR   1        R30C44[3][A]   shreg_d_9_s5/I1                
+  4.600   0.448   tINS   RR   2        R30C44[3][A]   shreg_d_9_s5/F                 
+  4.915   0.315   tNET   RR   1        R29C45[2][B]   shreg_d_9_s9/I0                
+  5.379   0.465   tINS   RR   4        R29C45[2][B]   shreg_d_9_s9/F                 
+  5.973   0.594   tNET   RR   1        R26C44[3][B]   shreg_d_6_s2/I0                
+  6.443   0.469   tINS   RR   8        R26C44[3][B]   shreg_d_6_s2/F                 
+  6.917   0.475   tNET   RR   1        R27C45[0][A]   shreg_d_2_s0/CE                
+
+Data Required Path:
+    AT     DELAY    TYPE   RF   FANOUT       LOC                    NODE               
+ ======== ======== ====== ==== ======== ============== =============================== 
+  10.000   10.000                                       active clock edge time         
+  10.000   0.000                                        pll_i/CLKOUT0.default_gen_clk  
+  11.048   1.048    tCL    RR   80       PLL_L[1]       pll_i/CLKOUT0                  
+  12.799   1.751    tNET   RR   1        R27C45[0][A]   shreg_d_2_s0/CLK               
+  12.519   -0.280   tSu         1        R27C45[0][A]   shreg_d_2_s0                   
+
+Path Statistics:
+Clock Skew: 0.030
+Setup Relationship: 10.000
+Logic Level: 5
+Arrival Clock Path delay: (cell: 0.000 0.000%, 
+                     route: 1.721 100.000%)
+Arrival Data Path Delay: (cell: 1.851 44.616%, 
+                    route: 1.953 47.084%, 
+                    tC2Q: 0.344 8.299%)
+Required Clock Path Delay: (cell: 0.000 0.000%, 
+                     route: 1.751 100.000%)
+
+						Path14						
+Path Summary:
+Slack             : 5.694
+Data Arrival Time : 7.012
+Data Required Time: 12.706
+From              : i2s_cnt_7_s0
+To                : baud_cnt_d_9_s1
+Launch Clk        : pll_i/CLKOUT0.default_gen_clk:[R]
+Latch Clk         : pll_i/CLKOUT0.default_gen_clk:[R]
+
+Data Arrival Path:
+   AT     DELAY   TYPE   RF   FANOUT       LOC                    NODE               
+ ======= ======= ====== ==== ======== ============== =============================== 
+  0.000   0.000                                       active clock edge time         
+  0.000   0.000                                       pll_i/CLKOUT0.default_gen_clk  
+  1.048   1.048   tCL    RR   80       PLL_L[1]       pll_i/CLKOUT0                  
+  2.786   1.738   tNET   RR   1        R29C49[0][A]   i2s_cnt_7_s0/CLK               
+  3.131   0.344   tC2Q   RR   2        R29C49[0][A]   i2s_cnt_7_s0/Q                 
+  3.257   0.126   tNET   RR   1        R29C49[2][A]   lrck_edge_s1/I1                
+  3.730   0.474   tINS   RR   1        R29C49[2][A]   lrck_edge_s1/F                 
+  3.872   0.142   tNET   RR   1        R29C48[3][B]   lrck_edge_s0/I2                
+  4.320   0.448   tINS   RR   6        R29C48[3][B]   lrck_edge_s0/F                 
+  4.995   0.675   tNET   RR   1        R27C46[3][B]   n884_s0/I0                     
+  5.368   0.373   tINS   RR   38       R27C46[3][B]   n884_s0/F                      
+  5.702   0.334   tNET   RR   1        R27C44[2][A]   n629_s3/I2                     
+  6.167   0.465   tINS   RR   16       R27C44[2][A]   n629_s3/F                      
+  6.597   0.430   tNET   RR   1        R30C44[1][A]   n620_s1/I2                     
+  7.012   0.415   tINS   RR   1        R30C44[1][A]   n620_s1/F                      
+  7.012   0.000   tNET   RR   1        R30C44[1][A]   baud_cnt_d_9_s1/D              
+
+Data Required Path:
+    AT     DELAY    TYPE   RF   FANOUT       LOC                    NODE               
+ ======== ======== ====== ==== ======== ============== =============================== 
+  10.000   10.000                                       active clock edge time         
+  10.000   0.000                                        pll_i/CLKOUT0.default_gen_clk  
+  11.048   1.048    tCL    RR   80       PLL_L[1]       pll_i/CLKOUT0                  
+  12.763   1.715    tNET   RR   1        R30C44[1][A]   baud_cnt_d_9_s1/CLK            
+  12.706   -0.057   tSu         1        R30C44[1][A]   baud_cnt_d_9_s1                
+
+Path Statistics:
+Clock Skew: -0.023
+Setup Relationship: 10.000
+Logic Level: 6
+Arrival Clock Path delay: (cell: 0.000 0.000%, 
+                     route: 1.738 100.000%)
+Arrival Data Path Delay: (cell: 2.175 51.464%, 
+                    route: 1.707 40.389%, 
+                    tC2Q: 0.344 8.147%)
+Required Clock Path Delay: (cell: 0.000 0.000%, 
+                     route: 1.715 100.000%)
+
+						Path15						
+Path Summary:
+Slack             : 5.703
+Data Arrival Time : 7.010
+Data Required Time: 12.712
+From              : i2s_cnt_7_s0
+To                : baud_cnt_d_7_s1
+Launch Clk        : pll_i/CLKOUT0.default_gen_clk:[R]
+Latch Clk         : pll_i/CLKOUT0.default_gen_clk:[R]
+
+Data Arrival Path:
+   AT     DELAY   TYPE   RF   FANOUT       LOC                    NODE               
+ ======= ======= ====== ==== ======== ============== =============================== 
+  0.000   0.000                                       active clock edge time         
+  0.000   0.000                                       pll_i/CLKOUT0.default_gen_clk  
+  1.048   1.048   tCL    RR   80       PLL_L[1]       pll_i/CLKOUT0                  
+  2.786   1.738   tNET   RR   1        R29C49[0][A]   i2s_cnt_7_s0/CLK               
+  3.131   0.344   tC2Q   RR   2        R29C49[0][A]   i2s_cnt_7_s0/Q                 
+  3.257   0.126   tNET   RR   1        R29C49[2][A]   lrck_edge_s1/I1                
+  3.730   0.474   tINS   RR   1        R29C49[2][A]   lrck_edge_s1/F                 
+  3.872   0.142   tNET   RR   1        R29C48[3][B]   lrck_edge_s0/I2                
+  4.320   0.448   tINS   RR   6        R29C48[3][B]   lrck_edge_s0/F                 
+  4.995   0.675   tNET   RR   1        R27C46[3][B]   n884_s0/I0                     
+  5.368   0.373   tINS   RR   38       R27C46[3][B]   n884_s0/F                      
+  5.702   0.334   tNET   RR   1        R27C44[2][A]   n629_s3/I2                     
+  6.167   0.465   tINS   RR   16       R27C44[2][A]   n629_s3/F                      
+  6.594   0.427   tNET   RR   1        R29C43[1][A]   n622_s1/I0                     
+  7.010   0.415   tINS   RR   1        R29C43[1][A]   n622_s1/F                      
+  7.010   0.000   tNET   RR   1        R29C43[1][A]   baud_cnt_d_7_s1/D              
+
+Data Required Path:
+    AT     DELAY    TYPE   RF   FANOUT       LOC                    NODE               
+ ======== ======== ====== ==== ======== ============== =============================== 
+  10.000   10.000                                       active clock edge time         
+  10.000   0.000                                        pll_i/CLKOUT0.default_gen_clk  
+  11.048   1.048    tCL    RR   80       PLL_L[1]       pll_i/CLKOUT0                  
+  12.769   1.721    tNET   RR   1        R29C43[1][A]   baud_cnt_d_7_s1/CLK            
+  12.712   -0.057   tSu         1        R29C43[1][A]   baud_cnt_d_7_s1                
+
+Path Statistics:
+Clock Skew: -0.017
+Setup Relationship: 10.000
+Logic Level: 6
+Arrival Clock Path delay: (cell: 0.000 0.000%, 
+                     route: 1.738 100.000%)
+Arrival Data Path Delay: (cell: 2.175 51.492%, 
+                    route: 1.704 40.357%, 
+                    tC2Q: 0.344 8.151%)
+Required Clock Path Delay: (cell: 0.000 0.000%, 
+                     route: 1.721 100.000%)
+
+						Path16						
+Path Summary:
+Slack             : 5.715
+Data Arrival Time : 7.005
+Data Required Time: 12.721
+From              : i2s_cnt_7_s0
+To                : baud_cnt_d_12_s1
+Launch Clk        : pll_i/CLKOUT0.default_gen_clk:[R]
+Latch Clk         : pll_i/CLKOUT0.default_gen_clk:[R]
+
+Data Arrival Path:
+   AT     DELAY   TYPE   RF   FANOUT       LOC                    NODE               
+ ======= ======= ====== ==== ======== ============== =============================== 
+  0.000   0.000                                       active clock edge time         
+  0.000   0.000                                       pll_i/CLKOUT0.default_gen_clk  
+  1.048   1.048   tCL    RR   80       PLL_L[1]       pll_i/CLKOUT0                  
+  2.786   1.738   tNET   RR   1        R29C49[0][A]   i2s_cnt_7_s0/CLK               
+  3.131   0.344   tC2Q   RR   2        R29C49[0][A]   i2s_cnt_7_s0/Q                 
+  3.257   0.126   tNET   RR   1        R29C49[2][A]   lrck_edge_s1/I1                
+  3.730   0.474   tINS   RR   1        R29C49[2][A]   lrck_edge_s1/F                 
+  3.872   0.142   tNET   RR   1        R29C48[3][B]   lrck_edge_s0/I2                
+  4.320   0.448   tINS   RR   6        R29C48[3][B]   lrck_edge_s0/F                 
+  4.995   0.675   tNET   RR   1        R27C46[3][B]   n884_s0/I0                     
+  5.368   0.373   tINS   RR   38       R27C46[3][B]   n884_s0/F                      
+  5.702   0.334   tNET   RR   1        R27C44[2][A]   n629_s3/I2                     
+  6.167   0.465   tINS   RR   16       R27C44[2][A]   n629_s3/F                      
+  6.540   0.373   tNET   RR   1        R29C44[2][B]   n617_s1/I2                     
+  7.005   0.465   tINS   RR   1        R29C44[2][B]   n617_s1/F                      
+  7.005   0.000   tNET   RR   1        R29C44[2][B]   baud_cnt_d_12_s1/D             
+
+Data Required Path:
+    AT     DELAY    TYPE   RF   FANOUT       LOC                    NODE               
+ ======== ======== ====== ==== ======== ============== =============================== 
+  10.000   10.000                                       active clock edge time         
+  10.000   0.000                                        pll_i/CLKOUT0.default_gen_clk  
+  11.048   1.048    tCL    RR   80       PLL_L[1]       pll_i/CLKOUT0                  
+  12.778   1.730    tNET   RR   1        R29C44[2][B]   baud_cnt_d_12_s1/CLK           
+  12.721   -0.057   tSu         1        R29C44[2][B]   baud_cnt_d_12_s1               
+
+Path Statistics:
+Clock Skew: -0.008
+Setup Relationship: 10.000
+Logic Level: 6
+Arrival Clock Path delay: (cell: 0.000 0.000%, 
+                     route: 1.738 100.000%)
+Arrival Data Path Delay: (cell: 2.224 52.720%, 
+                    route: 1.650 39.120%, 
+                    tC2Q: 0.344 8.160%)
+Required Clock Path Delay: (cell: 0.000 0.000%, 
+                     route: 1.730 100.000%)
+
+						Path17						
+Path Summary:
+Slack             : 5.769
+Data Arrival Time : 6.929
+Data Required Time: 12.697
+From              : i2s_cnt_7_s0
+To                : bitc_d_0_s0
+Launch Clk        : pll_i/CLKOUT0.default_gen_clk:[R]
+Latch Clk         : pll_i/CLKOUT0.default_gen_clk:[R]
+
+Data Arrival Path:
+   AT     DELAY   TYPE   RF   FANOUT       LOC                    NODE               
+ ======= ======= ====== ==== ======== ============== =============================== 
+  0.000   0.000                                       active clock edge time         
+  0.000   0.000                                       pll_i/CLKOUT0.default_gen_clk  
+  1.048   1.048   tCL    RR   80       PLL_L[1]       pll_i/CLKOUT0                  
+  2.786   1.738   tNET   RR   1        R29C49[0][A]   i2s_cnt_7_s0/CLK               
+  3.131   0.344   tC2Q   RR   2        R29C49[0][A]   i2s_cnt_7_s0/Q                 
+  3.257   0.126   tNET   RR   1        R29C49[2][A]   lrck_edge_s1/I1                
+  3.730   0.474   tINS   RR   1        R29C49[2][A]   lrck_edge_s1/F                 
+  3.872   0.142   tNET   RR   1        R29C48[3][B]   lrck_edge_s0/I2                
+  4.320   0.448   tINS   RR   6        R29C48[3][B]   lrck_edge_s0/F                 
+  4.995   0.675   tNET   RR   1        R27C46[3][B]   n884_s0/I0                     
+  5.368   0.373   tINS   RR   38       R27C46[3][B]   n884_s0/F                      
+  6.075   0.706   tNET   RR   1        R29C43[3][A]   n633_s1/I0                     
+  6.336   0.261   tINS   RF   1        R29C43[3][A]   n633_s1/F                      
+  6.464   0.128   tNET   FF   1        R30C43[2][A]   n633_s0/I2                     
+  6.929   0.465   tINS   FR   1        R30C43[2][A]   n633_s0/F                      
+  6.929   0.000   tNET   RR   1        R30C43[2][A]   bitc_d_0_s0/D                  
+
+Data Required Path:
+    AT     DELAY    TYPE   RF   FANOUT       LOC                    NODE               
+ ======== ======== ====== ==== ======== ============== =============================== 
+  10.000   10.000                                       active clock edge time         
+  10.000   0.000                                        pll_i/CLKOUT0.default_gen_clk  
+  11.048   1.048    tCL    RR   80       PLL_L[1]       pll_i/CLKOUT0                  
+  12.755   1.706    tNET   RR   1        R30C43[2][A]   bitc_d_0_s0/CLK                
+  12.697   -0.057   tSu         1        R30C43[2][A]   bitc_d_0_s0                    
+
+Path Statistics:
+Clock Skew: -0.032
+Setup Relationship: 10.000
+Logic Level: 6
+Arrival Clock Path delay: (cell: 0.000 0.000%, 
+                     route: 1.738 100.000%)
+Arrival Data Path Delay: (cell: 2.021 48.778%, 
+                    route: 1.778 42.911%, 
+                    tC2Q: 0.344 8.311%)
+Required Clock Path Delay: (cell: 0.000 0.000%, 
+                     route: 1.706 100.000%)
+
+						Path18						
+Path Summary:
+Slack             : 5.873
+Data Arrival Time : 6.833
+Data Required Time: 12.706
+From              : i2s_cnt_7_s0
+To                : baud_cnt_d_2_s1
+Launch Clk        : pll_i/CLKOUT0.default_gen_clk:[R]
+Latch Clk         : pll_i/CLKOUT0.default_gen_clk:[R]
+
+Data Arrival Path:
+   AT     DELAY   TYPE   RF   FANOUT       LOC                    NODE               
+ ======= ======= ====== ==== ======== ============== =============================== 
+  0.000   0.000                                       active clock edge time         
+  0.000   0.000                                       pll_i/CLKOUT0.default_gen_clk  
+  1.048   1.048   tCL    RR   80       PLL_L[1]       pll_i/CLKOUT0                  
+  2.786   1.738   tNET   RR   1        R29C49[0][A]   i2s_cnt_7_s0/CLK               
+  3.131   0.344   tC2Q   RR   2        R29C49[0][A]   i2s_cnt_7_s0/Q                 
+  3.257   0.126   tNET   RR   1        R29C49[2][A]   lrck_edge_s1/I1                
+  3.730   0.474   tINS   RR   1        R29C49[2][A]   lrck_edge_s1/F                 
+  3.872   0.142   tNET   RR   1        R29C48[3][B]   lrck_edge_s0/I2                
+  4.320   0.448   tINS   RR   6        R29C48[3][B]   lrck_edge_s0/F                 
+  4.995   0.675   tNET   RR   1        R27C46[3][B]   n884_s0/I0                     
+  5.368   0.373   tINS   RR   38       R27C46[3][B]   n884_s0/F                      
+  5.702   0.334   tNET   RR   1        R27C44[2][A]   n629_s3/I2                     
+  6.167   0.465   tINS   RR   16       R27C44[2][A]   n629_s3/F                      
+  6.597   0.430   tNET   RR   1        R30C44[2][B]   n627_s3/I0                     
+  6.833   0.236   tINS   RR   1        R30C44[2][B]   n627_s3/F                      
+  6.833   0.000   tNET   RR   1        R30C44[2][B]   baud_cnt_d_2_s1/D              
+
+Data Required Path:
+    AT     DELAY    TYPE   RF   FANOUT       LOC                    NODE               
+ ======== ======== ====== ==== ======== ============== =============================== 
+  10.000   10.000                                       active clock edge time         
+  10.000   0.000                                        pll_i/CLKOUT0.default_gen_clk  
+  11.048   1.048    tCL    RR   80       PLL_L[1]       pll_i/CLKOUT0                  
+  12.763   1.715    tNET   RR   1        R30C44[2][B]   baud_cnt_d_2_s1/CLK            
+  12.706   -0.057   tSu         1        R30C44[2][B]   baud_cnt_d_2_s1                
+
+Path Statistics:
+Clock Skew: -0.023
+Setup Relationship: 10.000
+Logic Level: 6
+Arrival Clock Path delay: (cell: 0.000 0.000%, 
+                     route: 1.738 100.000%)
+Arrival Data Path Delay: (cell: 1.996 49.319%, 
+                    route: 1.707 42.174%, 
+                    tC2Q: 0.344 8.507%)
+Required Clock Path Delay: (cell: 0.000 0.000%, 
+                     route: 1.715 100.000%)
+
+						Path19						
+Path Summary:
+Slack             : 5.885
+Data Arrival Time : 6.634
+Data Required Time: 12.519
+From              : i2s_cnt_7_s0
+To                : dig_cnt_1_s1
+Launch Clk        : pll_i/CLKOUT0.default_gen_clk:[R]
+Latch Clk         : pll_i/CLKOUT0.default_gen_clk:[R]
+
+Data Arrival Path:
+   AT     DELAY   TYPE   RF   FANOUT       LOC                    NODE               
+ ======= ======= ====== ==== ======== ============== =============================== 
+  0.000   0.000                                       active clock edge time         
+  0.000   0.000                                       pll_i/CLKOUT0.default_gen_clk  
+  1.048   1.048   tCL    RR   80       PLL_L[1]       pll_i/CLKOUT0                  
+  2.786   1.738   tNET   RR   1        R29C49[0][A]   i2s_cnt_7_s0/CLK               
+  3.131   0.344   tC2Q   RR   2        R29C49[0][A]   i2s_cnt_7_s0/Q                 
+  3.257   0.126   tNET   RR   1        R29C49[2][A]   lrck_edge_s1/I1                
+  3.730   0.474   tINS   RR   1        R29C49[2][A]   lrck_edge_s1/F                 
+  3.872   0.142   tNET   RR   1        R29C48[3][B]   lrck_edge_s0/I2                
+  4.320   0.448   tINS   RR   6        R29C48[3][B]   lrck_edge_s0/F                 
+  4.995   0.675   tNET   RR   1        R27C46[3][B]   n884_s0/I0                     
+  5.368   0.373   tINS   RR   38       R27C46[3][B]   n884_s0/F                      
+  5.531   0.163   tNET   RR   1        R27C45[3][A]   dig_cnt_2_s4/I2                
+  5.979   0.448   tINS   RR   2        R27C45[3][A]   dig_cnt_2_s4/F                 
+  6.634   0.655   tNET   RR   1        R27C45[2][B]   dig_cnt_1_s1/CE                
+
+Data Required Path:
+    AT     DELAY    TYPE   RF   FANOUT       LOC                    NODE               
+ ======== ======== ====== ==== ======== ============== =============================== 
+  10.000   10.000                                       active clock edge time         
+  10.000   0.000                                        pll_i/CLKOUT0.default_gen_clk  
+  11.048   1.048    tCL    RR   80       PLL_L[1]       pll_i/CLKOUT0                  
+  12.799   1.751    tNET   RR   1        R27C45[2][B]   dig_cnt_1_s1/CLK               
+  12.519   -0.280   tSu         1        R27C45[2][B]   dig_cnt_1_s1                   
+
+Path Statistics:
+Clock Skew: 0.013
+Setup Relationship: 10.000
+Logic Level: 5
+Arrival Clock Path delay: (cell: 0.000 0.000%, 
+                     route: 1.738 100.000%)
+Arrival Data Path Delay: (cell: 1.743 45.292%, 
+                    route: 1.761 45.760%, 
+                    tC2Q: 0.344 8.947%)
+Required Clock Path Delay: (cell: 0.000 0.000%, 
+                     route: 1.751 100.000%)
+
+						Path20						
+Path Summary:
+Slack             : 5.885
+Data Arrival Time : 6.634
+Data Required Time: 12.519
+From              : i2s_cnt_7_s0
+To                : dig_cnt_2_s1
+Launch Clk        : pll_i/CLKOUT0.default_gen_clk:[R]
+Latch Clk         : pll_i/CLKOUT0.default_gen_clk:[R]
+
+Data Arrival Path:
+   AT     DELAY   TYPE   RF   FANOUT       LOC                    NODE               
+ ======= ======= ====== ==== ======== ============== =============================== 
+  0.000   0.000                                       active clock edge time         
+  0.000   0.000                                       pll_i/CLKOUT0.default_gen_clk  
+  1.048   1.048   tCL    RR   80       PLL_L[1]       pll_i/CLKOUT0                  
+  2.786   1.738   tNET   RR   1        R29C49[0][A]   i2s_cnt_7_s0/CLK               
+  3.131   0.344   tC2Q   RR   2        R29C49[0][A]   i2s_cnt_7_s0/Q                 
+  3.257   0.126   tNET   RR   1        R29C49[2][A]   lrck_edge_s1/I1                
+  3.730   0.474   tINS   RR   1        R29C49[2][A]   lrck_edge_s1/F                 
+  3.872   0.142   tNET   RR   1        R29C48[3][B]   lrck_edge_s0/I2                
+  4.320   0.448   tINS   RR   6        R29C48[3][B]   lrck_edge_s0/F                 
+  4.995   0.675   tNET   RR   1        R27C46[3][B]   n884_s0/I0                     
+  5.368   0.373   tINS   RR   38       R27C46[3][B]   n884_s0/F                      
+  5.531   0.163   tNET   RR   1        R27C45[3][A]   dig_cnt_2_s4/I2                
+  5.979   0.448   tINS   RR   2        R27C45[3][A]   dig_cnt_2_s4/F                 
+  6.634   0.655   tNET   RR   1        R27C45[2][A]   dig_cnt_2_s1/CE                
+
+Data Required Path:
+    AT     DELAY    TYPE   RF   FANOUT       LOC                    NODE               
+ ======== ======== ====== ==== ======== ============== =============================== 
+  10.000   10.000                                       active clock edge time         
+  10.000   0.000                                        pll_i/CLKOUT0.default_gen_clk  
+  11.048   1.048    tCL    RR   80       PLL_L[1]       pll_i/CLKOUT0                  
+  12.799   1.751    tNET   RR   1        R27C45[2][A]   dig_cnt_2_s1/CLK               
+  12.519   -0.280   tSu         1        R27C45[2][A]   dig_cnt_2_s1                   
+
+Path Statistics:
+Clock Skew: 0.013
+Setup Relationship: 10.000
+Logic Level: 5
+Arrival Clock Path delay: (cell: 0.000 0.000%, 
+                     route: 1.738 100.000%)
+Arrival Data Path Delay: (cell: 1.743 45.292%, 
+                    route: 1.761 45.760%, 
+                    tC2Q: 0.344 8.947%)
+Required Clock Path Delay: (cell: 0.000 0.000%, 
+                     route: 1.751 100.000%)
+
+						Path21						
+Path Summary:
+Slack             : 5.905
+Data Arrival Time : 6.620
+Data Required Time: 12.526
+From              : baud_cnt_d_6_s1
+To                : shreg_d_0_s0
+Launch Clk        : pll_i/CLKOUT0.default_gen_clk:[R]
+Latch Clk         : pll_i/CLKOUT0.default_gen_clk:[R]
+
+Data Arrival Path:
+   AT     DELAY   TYPE   RF   FANOUT       LOC                    NODE               
+ ======= ======= ====== ==== ======== ============== =============================== 
+  0.000   0.000                                       active clock edge time         
+  0.000   0.000                                       pll_i/CLKOUT0.default_gen_clk  
+  1.048   1.048   tCL    RR   80       PLL_L[1]       pll_i/CLKOUT0                  
+  2.769   1.721   tNET   RR   1        R29C43[0][A]   baud_cnt_d_6_s1/CLK            
+  3.114   0.344   tC2Q   RR   3        R29C43[0][A]   baud_cnt_d_6_s1/Q              
+  3.242   0.128   tNET   RR   1        R29C43[3][B]   n621_s3/I2                     
+  3.711   0.469   tINS   RR   4        R29C43[3][B]   n621_s3/F                      
+  4.152   0.441   tNET   RR   1        R30C44[3][A]   shreg_d_9_s5/I1                
+  4.600   0.448   tINS   RR   2        R30C44[3][A]   shreg_d_9_s5/F                 
+  4.915   0.315   tNET   RR   1        R29C45[2][B]   shreg_d_9_s9/I0                
+  5.379   0.465   tINS   RR   4        R29C45[2][B]   shreg_d_9_s9/F                 
+  5.973   0.594   tNET   RR   1        R26C44[3][B]   shreg_d_6_s2/I0                
+  6.443   0.469   tINS   RR   8        R26C44[3][B]   shreg_d_6_s2/F                 
+  6.620   0.178   tNET   RR   1        R26C45[0][A]   shreg_d_0_s0/CE                
+
+Data Required Path:
+    AT     DELAY    TYPE   RF   FANOUT       LOC                    NODE               
+ ======== ======== ====== ==== ======== ============== =============================== 
+  10.000   10.000                                       active clock edge time         
+  10.000   0.000                                        pll_i/CLKOUT0.default_gen_clk  
+  11.048   1.048    tCL    RR   80       PLL_L[1]       pll_i/CLKOUT0                  
+  12.806   1.758    tNET   RR   1        R26C45[0][A]   shreg_d_0_s0/CLK               
+  12.526   -0.280   tSu         1        R26C45[0][A]   shreg_d_0_s0                   
+
+Path Statistics:
+Clock Skew: 0.036
+Setup Relationship: 10.000
+Logic Level: 5
+Arrival Clock Path delay: (cell: 0.000 0.000%, 
+                     route: 1.721 100.000%)
+Arrival Data Path Delay: (cell: 1.851 48.057%, 
+                    route: 1.656 43.003%, 
+                    tC2Q: 0.344 8.940%)
+Required Clock Path Delay: (cell: 0.000 0.000%, 
+                     route: 1.758 100.000%)
+
+						Path22						
+Path Summary:
+Slack             : 5.905
+Data Arrival Time : 6.620
+Data Required Time: 12.526
+From              : baud_cnt_d_6_s1
+To                : shreg_d_1_s0
+Launch Clk        : pll_i/CLKOUT0.default_gen_clk:[R]
+Latch Clk         : pll_i/CLKOUT0.default_gen_clk:[R]
+
+Data Arrival Path:
+   AT     DELAY   TYPE   RF   FANOUT       LOC                    NODE               
+ ======= ======= ====== ==== ======== ============== =============================== 
+  0.000   0.000                                       active clock edge time         
+  0.000   0.000                                       pll_i/CLKOUT0.default_gen_clk  
+  1.048   1.048   tCL    RR   80       PLL_L[1]       pll_i/CLKOUT0                  
+  2.769   1.721   tNET   RR   1        R29C43[0][A]   baud_cnt_d_6_s1/CLK            
+  3.114   0.344   tC2Q   RR   3        R29C43[0][A]   baud_cnt_d_6_s1/Q              
+  3.242   0.128   tNET   RR   1        R29C43[3][B]   n621_s3/I2                     
+  3.711   0.469   tINS   RR   4        R29C43[3][B]   n621_s3/F                      
+  4.152   0.441   tNET   RR   1        R30C44[3][A]   shreg_d_9_s5/I1                
+  4.600   0.448   tINS   RR   2        R30C44[3][A]   shreg_d_9_s5/F                 
+  4.915   0.315   tNET   RR   1        R29C45[2][B]   shreg_d_9_s9/I0                
+  5.379   0.465   tINS   RR   4        R29C45[2][B]   shreg_d_9_s9/F                 
+  5.973   0.594   tNET   RR   1        R26C44[3][B]   shreg_d_6_s2/I0                
+  6.443   0.469   tINS   RR   8        R26C44[3][B]   shreg_d_6_s2/F                 
+  6.620   0.178   tNET   RR   1        R26C45[0][B]   shreg_d_1_s0/CE                
+
+Data Required Path:
+    AT     DELAY    TYPE   RF   FANOUT       LOC                    NODE               
+ ======== ======== ====== ==== ======== ============== =============================== 
+  10.000   10.000                                       active clock edge time         
+  10.000   0.000                                        pll_i/CLKOUT0.default_gen_clk  
+  11.048   1.048    tCL    RR   80       PLL_L[1]       pll_i/CLKOUT0                  
+  12.806   1.758    tNET   RR   1        R26C45[0][B]   shreg_d_1_s0/CLK               
+  12.526   -0.280   tSu         1        R26C45[0][B]   shreg_d_1_s0                   
+
+Path Statistics:
+Clock Skew: 0.036
+Setup Relationship: 10.000
+Logic Level: 5
+Arrival Clock Path delay: (cell: 0.000 0.000%, 
+                     route: 1.721 100.000%)
+Arrival Data Path Delay: (cell: 1.851 48.057%, 
+                    route: 1.656 43.003%, 
+                    tC2Q: 0.344 8.940%)
+Required Clock Path Delay: (cell: 0.000 0.000%, 
+                     route: 1.758 100.000%)
+
+						Path23						
+Path Summary:
+Slack             : 5.905
+Data Arrival Time : 6.620
+Data Required Time: 12.526
+From              : baud_cnt_d_6_s1
+To                : shreg_d_4_s0
+Launch Clk        : pll_i/CLKOUT0.default_gen_clk:[R]
+Latch Clk         : pll_i/CLKOUT0.default_gen_clk:[R]
+
+Data Arrival Path:
+   AT     DELAY   TYPE   RF   FANOUT       LOC                    NODE               
+ ======= ======= ====== ==== ======== ============== =============================== 
+  0.000   0.000                                       active clock edge time         
+  0.000   0.000                                       pll_i/CLKOUT0.default_gen_clk  
+  1.048   1.048   tCL    RR   80       PLL_L[1]       pll_i/CLKOUT0                  
+  2.769   1.721   tNET   RR   1        R29C43[0][A]   baud_cnt_d_6_s1/CLK            
+  3.114   0.344   tC2Q   RR   3        R29C43[0][A]   baud_cnt_d_6_s1/Q              
+  3.242   0.128   tNET   RR   1        R29C43[3][B]   n621_s3/I2                     
+  3.711   0.469   tINS   RR   4        R29C43[3][B]   n621_s3/F                      
+  4.152   0.441   tNET   RR   1        R30C44[3][A]   shreg_d_9_s5/I1                
+  4.600   0.448   tINS   RR   2        R30C44[3][A]   shreg_d_9_s5/F                 
+  4.915   0.315   tNET   RR   1        R29C45[2][B]   shreg_d_9_s9/I0                
+  5.379   0.465   tINS   RR   4        R29C45[2][B]   shreg_d_9_s9/F                 
+  5.973   0.594   tNET   RR   1        R26C44[3][B]   shreg_d_6_s2/I0                
+  6.443   0.469   tINS   RR   8        R26C44[3][B]   shreg_d_6_s2/F                 
+  6.620   0.178   tNET   RR   1        R26C45[1][B]   shreg_d_4_s0/CE                
+
+Data Required Path:
+    AT     DELAY    TYPE   RF   FANOUT       LOC                    NODE               
+ ======== ======== ====== ==== ======== ============== =============================== 
+  10.000   10.000                                       active clock edge time         
+  10.000   0.000                                        pll_i/CLKOUT0.default_gen_clk  
+  11.048   1.048    tCL    RR   80       PLL_L[1]       pll_i/CLKOUT0                  
+  12.806   1.758    tNET   RR   1        R26C45[1][B]   shreg_d_4_s0/CLK               
+  12.526   -0.280   tSu         1        R26C45[1][B]   shreg_d_4_s0                   
+
+Path Statistics:
+Clock Skew: 0.036
+Setup Relationship: 10.000
+Logic Level: 5
+Arrival Clock Path delay: (cell: 0.000 0.000%, 
+                     route: 1.721 100.000%)
+Arrival Data Path Delay: (cell: 1.851 48.057%, 
+                    route: 1.656 43.003%, 
+                    tC2Q: 0.344 8.940%)
+Required Clock Path Delay: (cell: 0.000 0.000%, 
+                     route: 1.758 100.000%)
+
+						Path24						
+Path Summary:
+Slack             : 5.905
+Data Arrival Time : 6.620
+Data Required Time: 12.526
+From              : baud_cnt_d_6_s1
+To                : shreg_d_5_s0
+Launch Clk        : pll_i/CLKOUT0.default_gen_clk:[R]
+Latch Clk         : pll_i/CLKOUT0.default_gen_clk:[R]
+
+Data Arrival Path:
+   AT     DELAY   TYPE   RF   FANOUT       LOC                    NODE               
+ ======= ======= ====== ==== ======== ============== =============================== 
+  0.000   0.000                                       active clock edge time         
+  0.000   0.000                                       pll_i/CLKOUT0.default_gen_clk  
+  1.048   1.048   tCL    RR   80       PLL_L[1]       pll_i/CLKOUT0                  
+  2.769   1.721   tNET   RR   1        R29C43[0][A]   baud_cnt_d_6_s1/CLK            
+  3.114   0.344   tC2Q   RR   3        R29C43[0][A]   baud_cnt_d_6_s1/Q              
+  3.242   0.128   tNET   RR   1        R29C43[3][B]   n621_s3/I2                     
+  3.711   0.469   tINS   RR   4        R29C43[3][B]   n621_s3/F                      
+  4.152   0.441   tNET   RR   1        R30C44[3][A]   shreg_d_9_s5/I1                
+  4.600   0.448   tINS   RR   2        R30C44[3][A]   shreg_d_9_s5/F                 
+  4.915   0.315   tNET   RR   1        R29C45[2][B]   shreg_d_9_s9/I0                
+  5.379   0.465   tINS   RR   4        R29C45[2][B]   shreg_d_9_s9/F                 
+  5.973   0.594   tNET   RR   1        R26C44[3][B]   shreg_d_6_s2/I0                
+  6.443   0.469   tINS   RR   8        R26C44[3][B]   shreg_d_6_s2/F                 
+  6.620   0.178   tNET   RR   1        R26C45[1][A]   shreg_d_5_s0/CE                
+
+Data Required Path:
+    AT     DELAY    TYPE   RF   FANOUT       LOC                    NODE               
+ ======== ======== ====== ==== ======== ============== =============================== 
+  10.000   10.000                                       active clock edge time         
+  10.000   0.000                                        pll_i/CLKOUT0.default_gen_clk  
+  11.048   1.048    tCL    RR   80       PLL_L[1]       pll_i/CLKOUT0                  
+  12.806   1.758    tNET   RR   1        R26C45[1][A]   shreg_d_5_s0/CLK               
+  12.526   -0.280   tSu         1        R26C45[1][A]   shreg_d_5_s0                   
+
+Path Statistics:
+Clock Skew: 0.036
+Setup Relationship: 10.000
+Logic Level: 5
+Arrival Clock Path delay: (cell: 0.000 0.000%, 
+                     route: 1.721 100.000%)
+Arrival Data Path Delay: (cell: 1.851 48.057%, 
+                    route: 1.656 43.003%, 
+                    tC2Q: 0.344 8.940%)
+Required Clock Path Delay: (cell: 0.000 0.000%, 
+                     route: 1.758 100.000%)
+
+						Path25						
+Path Summary:
+Slack             : 5.925
+Data Arrival Time : 6.787
+Data Required Time: 12.712
+From              : i2s_cnt_7_s0
+To                : bitc_d_1_s0
+Launch Clk        : pll_i/CLKOUT0.default_gen_clk:[R]
+Latch Clk         : pll_i/CLKOUT0.default_gen_clk:[R]
+
+Data Arrival Path:
+   AT     DELAY   TYPE   RF   FANOUT       LOC                    NODE               
+ ======= ======= ====== ==== ======== ============== =============================== 
+  0.000   0.000                                       active clock edge time         
+  0.000   0.000                                       pll_i/CLKOUT0.default_gen_clk  
+  1.048   1.048   tCL    RR   80       PLL_L[1]       pll_i/CLKOUT0                  
+  2.786   1.738   tNET   RR   1        R29C49[0][A]   i2s_cnt_7_s0/CLK               
+  3.131   0.344   tC2Q   RR   2        R29C49[0][A]   i2s_cnt_7_s0/Q                 
+  3.257   0.126   tNET   RR   1        R29C49[2][A]   lrck_edge_s1/I1                
+  3.730   0.474   tINS   RR   1        R29C49[2][A]   lrck_edge_s1/F                 
+  3.872   0.142   tNET   RR   1        R29C48[3][B]   lrck_edge_s0/I2                
+  4.320   0.448   tINS   RR   6        R29C48[3][B]   lrck_edge_s0/F                 
+  4.995   0.675   tNET   RR   1        R27C46[3][B]   n884_s0/I0                     
+  5.368   0.373   tINS   RR   38       R27C46[3][B]   n884_s0/F                      
+  6.075   0.706   tNET   RR   1        R29C43[2][B]   n632_s1/I0                     
+  6.311   0.236   tINS   RR   1        R29C43[2][B]   n632_s1/F                      
+  6.313   0.002   tNET   RR   1        R29C43[2][A]   n632_s0/I0                     
+  6.787   0.474   tINS   RR   1        R29C43[2][A]   n632_s0/F                      
+  6.787   0.000   tNET   RR   1        R29C43[2][A]   bitc_d_1_s0/D                  
+
+Data Required Path:
+    AT     DELAY    TYPE   RF   FANOUT       LOC                    NODE               
+ ======== ======== ====== ==== ======== ============== =============================== 
+  10.000   10.000                                       active clock edge time         
+  10.000   0.000                                        pll_i/CLKOUT0.default_gen_clk  
+  11.048   1.048    tCL    RR   80       PLL_L[1]       pll_i/CLKOUT0                  
+  12.769   1.721    tNET   RR   1        R29C43[2][A]   bitc_d_1_s0/CLK                
+  12.712   -0.057   tSu         1        R29C43[2][A]   bitc_d_1_s0                    
+
+Path Statistics:
+Clock Skew: -0.017
+Setup Relationship: 10.000
+Logic Level: 6
+Arrival Clock Path delay: (cell: 0.000 0.000%, 
+                     route: 1.738 100.000%)
+Arrival Data Path Delay: (cell: 2.005 50.112%, 
+                    route: 1.651 41.282%, 
+                    tC2Q: 0.344 8.605%)
+Required Clock Path Delay: (cell: 0.000 0.000%, 
+                     route: 1.721 100.000%)
+
+3.3.2 Hold Analysis Report
+Report Command:report_timing -hold -max_paths 25 -max_common_paths 1
+						Path1						
+Path Summary:
+Slack             : 0.247
+Data Arrival Time : 1.656
+Data Required Time: 1.408
+From              : baud_cnt_d_1_s1
+To                : baud_cnt_d_1_s1
+Launch Clk        : pll_i/CLKOUT0.default_gen_clk:[R]
+Latch Clk         : pll_i/CLKOUT0.default_gen_clk:[R]
+
+Data Arrival Path:
+   AT     DELAY   TYPE   RF   FANOUT       LOC                    NODE               
+ ======= ======= ====== ==== ======== ============== =============================== 
+  0.000   0.000                                       active clock edge time         
+  0.000   0.000                                       pll_i/CLKOUT0.default_gen_clk  
+  0.776   0.776   tCL    RR   80       PLL_L[1]       pll_i/CLKOUT0                  
+  1.386   0.610   tNET   RR   1        R30C43[0][A]   baud_cnt_d_1_s1/CLK            
+  1.513   0.127   tC2Q   RF   5        R30C43[0][A]   baud_cnt_d_1_s1/Q              
+  1.518   0.005   tNET   FF   1        R30C43[0][A]   n628_s1/I1                     
+  1.656   0.138   tINS   FF   1        R30C43[0][A]   n628_s1/F                      
+  1.656   0.000   tNET   FF   1        R30C43[0][A]   baud_cnt_d_1_s1/D              
+
+Data Required Path:
+   AT     DELAY   TYPE   RF   FANOUT       LOC                    NODE               
+ ======= ======= ====== ==== ======== ============== =============================== 
+  0.000   0.000                                       active clock edge time         
+  0.000   0.000                                       pll_i/CLKOUT0.default_gen_clk  
+  0.776   0.776   tCL    RR   80       PLL_L[1]       pll_i/CLKOUT0                  
+  1.386   0.610   tNET   RR   1        R30C43[0][A]   baud_cnt_d_1_s1/CLK            
+  1.408   0.022   tHld        1        R30C43[0][A]   baud_cnt_d_1_s1                
+
+Path Statistics:
+Clock Skew: 0.000
+Hold Relationship: 0.000
+Logic Level: 2
+Arrival Clock Path delay: (cell: 0.000 0.000%, 
+                     route: 0.610 100.000%)
+Arrival Data Path Delay: (cell: 0.138 51.000%, 
+                    route: 0.005 2.000%, 
+                    tC2Q: 0.127 47.000%)
+Required Clock Path Delay: (cell: 0.000 0.000%, 
+                     route: 0.610 100.000%)
+
+						Path2						
+Path Summary:
+Slack             : 0.247
+Data Arrival Time : 1.664
+Data Required Time: 1.416
+From              : baud_cnt_d_6_s1
+To                : baud_cnt_d_6_s1
+Launch Clk        : pll_i/CLKOUT0.default_gen_clk:[R]
+Latch Clk         : pll_i/CLKOUT0.default_gen_clk:[R]
+
+Data Arrival Path:
+   AT     DELAY   TYPE   RF   FANOUT       LOC                    NODE               
+ ======= ======= ====== ==== ======== ============== =============================== 
+  0.000   0.000                                       active clock edge time         
+  0.000   0.000                                       pll_i/CLKOUT0.default_gen_clk  
+  0.776   0.776   tCL    RR   80       PLL_L[1]       pll_i/CLKOUT0                  
+  1.394   0.618   tNET   RR   1        R29C43[0][A]   baud_cnt_d_6_s1/CLK            
+  1.521   0.127   tC2Q   RF   3        R29C43[0][A]   baud_cnt_d_6_s1/Q              
+  1.526   0.005   tNET   FF   1        R29C43[0][A]   n623_s1/I3                     
+  1.664   0.138   tINS   FF   1        R29C43[0][A]   n623_s1/F                      
+  1.664   0.000   tNET   FF   1        R29C43[0][A]   baud_cnt_d_6_s1/D              
+
+Data Required Path:
+   AT     DELAY   TYPE   RF   FANOUT       LOC                    NODE               
+ ======= ======= ====== ==== ======== ============== =============================== 
+  0.000   0.000                                       active clock edge time         
+  0.000   0.000                                       pll_i/CLKOUT0.default_gen_clk  
+  0.776   0.776   tCL    RR   80       PLL_L[1]       pll_i/CLKOUT0                  
+  1.394   0.618   tNET   RR   1        R29C43[0][A]   baud_cnt_d_6_s1/CLK            
+  1.416   0.022   tHld        1        R29C43[0][A]   baud_cnt_d_6_s1                
+
+Path Statistics:
+Clock Skew: 0.000
+Hold Relationship: 0.000
+Logic Level: 2
+Arrival Clock Path delay: (cell: 0.000 0.000%, 
+                     route: 0.618 100.000%)
+Arrival Data Path Delay: (cell: 0.138 51.000%, 
+                    route: 0.005 2.000%, 
+                    tC2Q: 0.127 47.000%)
+Required Clock Path Delay: (cell: 0.000 0.000%, 
+                     route: 0.618 100.000%)
+
+						Path3						
+Path Summary:
+Slack             : 0.247
+Data Arrival Time : 1.659
+Data Required Time: 1.412
+From              : baud_cnt_d_8_s1
+To                : baud_cnt_d_8_s1
+Launch Clk        : pll_i/CLKOUT0.default_gen_clk:[R]
+Latch Clk         : pll_i/CLKOUT0.default_gen_clk:[R]
+
+Data Arrival Path:
+   AT     DELAY   TYPE   RF   FANOUT       LOC                    NODE               
+ ======= ======= ====== ==== ======== ============== =============================== 
+  0.000   0.000                                       active clock edge time         
+  0.000   0.000                                       pll_i/CLKOUT0.default_gen_clk  
+  0.776   0.776   tCL    RR   80       PLL_L[1]       pll_i/CLKOUT0                  
+  1.389   0.614   tNET   RR   1        R30C42[0][A]   baud_cnt_d_8_s1/CLK            
+  1.516   0.127   tC2Q   RF   4        R30C42[0][A]   baud_cnt_d_8_s1/Q              
+  1.522   0.005   tNET   FF   1        R30C42[0][A]   n621_s4/I1                     
+  1.659   0.138   tINS   FF   1        R30C42[0][A]   n621_s4/F                      
+  1.659   0.000   tNET   FF   1        R30C42[0][A]   baud_cnt_d_8_s1/D              
+
+Data Required Path:
+   AT     DELAY   TYPE   RF   FANOUT       LOC                    NODE               
+ ======= ======= ====== ==== ======== ============== =============================== 
+  0.000   0.000                                       active clock edge time         
+  0.000   0.000                                       pll_i/CLKOUT0.default_gen_clk  
+  0.776   0.776   tCL    RR   80       PLL_L[1]       pll_i/CLKOUT0                  
+  1.389   0.614   tNET   RR   1        R30C42[0][A]   baud_cnt_d_8_s1/CLK            
+  1.412   0.022   tHld        1        R30C42[0][A]   baud_cnt_d_8_s1                
+
+Path Statistics:
+Clock Skew: 0.000
+Hold Relationship: 0.000
+Logic Level: 2
+Arrival Clock Path delay: (cell: 0.000 0.000%, 
+                     route: 0.614 100.000%)
+Arrival Data Path Delay: (cell: 0.138 51.000%, 
+                    route: 0.005 2.000%, 
+                    tC2Q: 0.127 47.000%)
+Required Clock Path Delay: (cell: 0.000 0.000%, 
+                     route: 0.614 100.000%)
+
+						Path4						
+Path Summary:
+Slack             : 0.247
+Data Arrival Time : 1.659
+Data Required Time: 1.412
+From              : baud_cnt_d_9_s1
+To                : baud_cnt_d_9_s1
+Launch Clk        : pll_i/CLKOUT0.default_gen_clk:[R]
+Latch Clk         : pll_i/CLKOUT0.default_gen_clk:[R]
+
+Data Arrival Path:
+   AT     DELAY   TYPE   RF   FANOUT       LOC                    NODE               
+ ======= ======= ====== ==== ======== ============== =============================== 
+  0.000   0.000                                       active clock edge time         
+  0.000   0.000                                       pll_i/CLKOUT0.default_gen_clk  
+  0.776   0.776   tCL    RR   80       PLL_L[1]       pll_i/CLKOUT0                  
+  1.389   0.614   tNET   RR   1        R30C44[1][A]   baud_cnt_d_9_s1/CLK            
+  1.516   0.127   tC2Q   RF   3        R30C44[1][A]   baud_cnt_d_9_s1/Q              
+  1.522   0.005   tNET   FF   1        R30C44[1][A]   n620_s1/I3                     
+  1.659   0.138   tINS   FF   1        R30C44[1][A]   n620_s1/F                      
+  1.659   0.000   tNET   FF   1        R30C44[1][A]   baud_cnt_d_9_s1/D              
+
+Data Required Path:
+   AT     DELAY   TYPE   RF   FANOUT       LOC                    NODE               
+ ======= ======= ====== ==== ======== ============== =============================== 
+  0.000   0.000                                       active clock edge time         
+  0.000   0.000                                       pll_i/CLKOUT0.default_gen_clk  
+  0.776   0.776   tCL    RR   80       PLL_L[1]       pll_i/CLKOUT0                  
+  1.389   0.614   tNET   RR   1        R30C44[1][A]   baud_cnt_d_9_s1/CLK            
+  1.412   0.022   tHld        1        R30C44[1][A]   baud_cnt_d_9_s1                
+
+Path Statistics:
+Clock Skew: 0.000
+Hold Relationship: 0.000
+Logic Level: 2
+Arrival Clock Path delay: (cell: 0.000 0.000%, 
+                     route: 0.614 100.000%)
+Arrival Data Path Delay: (cell: 0.138 51.000%, 
+                    route: 0.005 2.000%, 
+                    tC2Q: 0.127 47.000%)
+Required Clock Path Delay: (cell: 0.000 0.000%, 
+                     route: 0.614 100.000%)
+
+						Path5						
+Path Summary:
+Slack             : 0.247
+Data Arrival Time : 1.656
+Data Required Time: 1.408
+From              : baud_cnt_d_13_s1
+To                : baud_cnt_d_13_s1
+Launch Clk        : pll_i/CLKOUT0.default_gen_clk:[R]
+Latch Clk         : pll_i/CLKOUT0.default_gen_clk:[R]
+
+Data Arrival Path:
+   AT     DELAY   TYPE   RF   FANOUT       LOC                    NODE               
+ ======= ======= ====== ==== ======== ============== =============================== 
+  0.000   0.000                                       active clock edge time         
+  0.000   0.000                                       pll_i/CLKOUT0.default_gen_clk  
+  0.776   0.776   tCL    RR   80       PLL_L[1]       pll_i/CLKOUT0                  
+  1.386   0.610   tNET   RR   1        R30C43[1][A]   baud_cnt_d_13_s1/CLK           
+  1.513   0.127   tC2Q   RF   5        R30C43[1][A]   baud_cnt_d_13_s1/Q             
+  1.518   0.005   tNET   FF   1        R30C43[1][A]   n616_s1/I1                     
+  1.656   0.138   tINS   FF   1        R30C43[1][A]   n616_s1/F                      
+  1.656   0.000   tNET   FF   1        R30C43[1][A]   baud_cnt_d_13_s1/D             
+
+Data Required Path:
+   AT     DELAY   TYPE   RF   FANOUT       LOC                    NODE               
+ ======= ======= ====== ==== ======== ============== =============================== 
+  0.000   0.000                                       active clock edge time         
+  0.000   0.000                                       pll_i/CLKOUT0.default_gen_clk  
+  0.776   0.776   tCL    RR   80       PLL_L[1]       pll_i/CLKOUT0                  
+  1.386   0.610   tNET   RR   1        R30C43[1][A]   baud_cnt_d_13_s1/CLK           
+  1.408   0.022   tHld        1        R30C43[1][A]   baud_cnt_d_13_s1               
+
+Path Statistics:
+Clock Skew: 0.000
+Hold Relationship: 0.000
+Logic Level: 2
+Arrival Clock Path delay: (cell: 0.000 0.000%, 
+                     route: 0.610 100.000%)
+Arrival Data Path Delay: (cell: 0.138 51.000%, 
+                    route: 0.005 2.000%, 
+                    tC2Q: 0.127 47.000%)
+Required Clock Path Delay: (cell: 0.000 0.000%, 
+                     route: 0.610 100.000%)
+
+						Path6						
+Path Summary:
+Slack             : 0.250
+Data Arrival Time : 1.680
+Data Required Time: 1.430
+From              : dump_cnt_0_s0
+To                : dump_cnt_0_s0
+Launch Clk        : pll_i/CLKOUT0.default_gen_clk:[R]
+Latch Clk         : pll_i/CLKOUT0.default_gen_clk:[R]
+
+Data Arrival Path:
+   AT     DELAY   TYPE   RF   FANOUT       LOC                    NODE               
+ ======= ======= ====== ==== ======== ============== =============================== 
+  0.000   0.000                                       active clock edge time         
+  0.000   0.000                                       pll_i/CLKOUT0.default_gen_clk  
+  0.776   0.776   tCL    RR   80       PLL_L[1]       pll_i/CLKOUT0                  
+  1.407   0.632   tNET   RR   1        R26C43[0][A]   dump_cnt_0_s0/CLK              
+  1.534   0.127   tC2Q   RF   3        R26C43[0][A]   dump_cnt_0_s0/Q                
+  1.542   0.008   tNET   FF   1        R26C43[0][A]   n364_s2/I0                     
+  1.680   0.138   tINS   FF   1        R26C43[0][A]   n364_s2/F                      
+  1.680   0.000   tNET   FF   1        R26C43[0][A]   dump_cnt_0_s0/D                
+
+Data Required Path:
+   AT     DELAY   TYPE   RF   FANOUT       LOC                    NODE               
+ ======= ======= ====== ==== ======== ============== =============================== 
+  0.000   0.000                                       active clock edge time         
+  0.000   0.000                                       pll_i/CLKOUT0.default_gen_clk  
+  0.776   0.776   tCL    RR   80       PLL_L[1]       pll_i/CLKOUT0                  
+  1.407   0.632   tNET   RR   1        R26C43[0][A]   dump_cnt_0_s0/CLK              
+  1.430   0.022   tHld        1        R26C43[0][A]   dump_cnt_0_s0                  
+
+Path Statistics:
+Clock Skew: 0.000
+Hold Relationship: 0.000
+Logic Level: 2
+Arrival Clock Path delay: (cell: 0.000 0.000%, 
+                     route: 0.632 100.000%)
+Arrival Data Path Delay: (cell: 0.138 50.495%, 
+                    route: 0.008 2.970%, 
+                    tC2Q: 0.127 46.535%)
+Required Clock Path Delay: (cell: 0.000 0.000%, 
+                     route: 0.632 100.000%)
+
+						Path7						
+Path Summary:
+Slack             : 0.253
+Data Arrival Time : 1.606
+Data Required Time: 1.353
+From              : i2s_cnt_9_s0
+To                : lrck_r_s0
+Launch Clk        : pll_i/CLKOUT0.default_gen_clk:[R]
+Latch Clk         : pll_i/CLKOUT0.default_gen_clk:[R]
+
+Data Arrival Path:
+   AT     DELAY   TYPE   RF   FANOUT       LOC                    NODE               
+ ======= ======= ====== ==== ======== ============== =============================== 
+  0.000   0.000                                       active clock edge time         
+  0.000   0.000                                       pll_i/CLKOUT0.default_gen_clk  
+  0.776   0.776   tCL    RR   80       PLL_L[1]       pll_i/CLKOUT0                  
+  1.401   0.625   tNET   RR   1        R29C49[1][A]   i2s_cnt_9_s0/CLK               
+  1.531   0.130   tC2Q   RR   3        R29C49[1][A]   i2s_cnt_9_s0/Q                 
+  1.606   0.076   tNET   RR   1        R29C49[1][B]   lrck_r_s0/D                    
+
+Data Required Path:
+   AT     DELAY    TYPE   RF   FANOUT       LOC                    NODE               
+ ======= ======== ====== ==== ======== ============== =============================== 
+  0.000   0.000                                        active clock edge time         
+  0.000   0.000                                        pll_i/CLKOUT0.default_gen_clk  
+  0.776   0.776    tCL    RR   80       PLL_L[1]       pll_i/CLKOUT0                  
+  1.401   0.625    tNET   RR   1        R29C49[1][B]   lrck_r_s0/CLK                  
+  1.353   -0.048   tHld        1        R29C49[1][B]   lrck_r_s0                      
+
+Path Statistics:
+Clock Skew: 0.000
+Hold Relationship: 0.000
+Logic Level: 1
+Arrival Clock Path delay: (cell: 0.000 0.000%, 
+                     route: 0.625 100.000%)
+Arrival Data Path Delay: (cell: 0.000 0.000%, 
+                    route: 0.076 36.842%, 
+                    tC2Q: 0.130 63.158%)
+Required Clock Path Delay: (cell: 0.000 0.000%, 
+                     route: 0.625 100.000%)
+
+						Path8						
+Path Summary:
+Slack             : 0.258
+Data Arrival Time : 1.691
+Data Required Time: 1.433
+From              : baud_busy_s0
+To                : baud_busy_s0
+Launch Clk        : pll_i/CLKOUT0.default_gen_clk:[R]
+Latch Clk         : pll_i/CLKOUT0.default_gen_clk:[R]
+
+Data Arrival Path:
+   AT     DELAY   TYPE   RF   FANOUT       LOC                    NODE               
+ ======= ======= ====== ==== ======== ============== =============================== 
+  0.000   0.000                                       active clock edge time         
+  0.000   0.000                                       pll_i/CLKOUT0.default_gen_clk  
+  0.776   0.776   tCL    RR   80       PLL_L[1]       pll_i/CLKOUT0                  
+  1.410   0.635   tNET   RR   1        R27C45[1][A]   baud_busy_s0/CLK               
+  1.540   0.130   tC2Q   RR   15       R27C45[1][A]   baud_busy_s0/Q                 
+  1.553   0.013   tNET   RR   1        R27C45[1][A]   n634_s0/I3                     
+  1.691   0.138   tINS   RF   1        R27C45[1][A]   n634_s0/F                      
+  1.691   0.000   tNET   FF   1        R27C45[1][A]   baud_busy_s0/D                 
+
+Data Required Path:
+   AT     DELAY   TYPE   RF   FANOUT       LOC                    NODE               
+ ======= ======= ====== ==== ======== ============== =============================== 
+  0.000   0.000                                       active clock edge time         
+  0.000   0.000                                       pll_i/CLKOUT0.default_gen_clk  
+  0.776   0.776   tCL    RR   80       PLL_L[1]       pll_i/CLKOUT0                  
+  1.410   0.635   tNET   RR   1        R27C45[1][A]   baud_busy_s0/CLK               
+  1.433   0.022   tHld        1        R27C45[1][A]   baud_busy_s0                   
+
+Path Statistics:
+Clock Skew: 0.000
+Hold Relationship: 0.000
+Logic Level: 2
+Arrival Clock Path delay: (cell: 0.000 0.000%, 
+                     route: 0.635 100.000%)
+Arrival Data Path Delay: (cell: 0.138 49.038%, 
+                    route: 0.013 4.808%, 
+                    tC2Q: 0.130 46.154%)
+Required Clock Path Delay: (cell: 0.000 0.000%, 
+                     route: 0.635 100.000%)
+
+						Path9						
+Path Summary:
+Slack             : 0.295
+Data Arrival Time : 1.704
+Data Required Time: 1.408
+From              : bitc_d_0_s0
+To                : bitc_d_0_s0
+Launch Clk        : pll_i/CLKOUT0.default_gen_clk:[R]
+Latch Clk         : pll_i/CLKOUT0.default_gen_clk:[R]
+
+Data Arrival Path:
+   AT     DELAY   TYPE   RF   FANOUT       LOC                    NODE               
+ ======= ======= ====== ==== ======== ============== =============================== 
+  0.000   0.000                                       active clock edge time         
+  0.000   0.000                                       pll_i/CLKOUT0.default_gen_clk  
+  0.776   0.776   tCL    RR   80       PLL_L[1]       pll_i/CLKOUT0                  
+  1.386   0.610   tNET   RR   1        R30C43[2][A]   bitc_d_0_s0/CLK                
+  1.513   0.127   tC2Q   RF   6        R30C43[2][A]   bitc_d_0_s0/Q                  
+  1.518   0.005   tNET   FF   1        R30C43[2][A]   n633_s0/I1                     
+  1.704   0.185   tINS   FF   1        R30C43[2][A]   n633_s0/F                      
+  1.704   0.000   tNET   FF   1        R30C43[2][A]   bitc_d_0_s0/D                  
+
+Data Required Path:
+   AT     DELAY   TYPE   RF   FANOUT       LOC                    NODE               
+ ======= ======= ====== ==== ======== ============== =============================== 
+  0.000   0.000                                       active clock edge time         
+  0.000   0.000                                       pll_i/CLKOUT0.default_gen_clk  
+  0.776   0.776   tCL    RR   80       PLL_L[1]       pll_i/CLKOUT0                  
+  1.386   0.610   tNET   RR   1        R30C43[2][A]   bitc_d_0_s0/CLK                
+  1.408   0.022   tHld        1        R30C43[2][A]   bitc_d_0_s0                    
+
+Path Statistics:
+Clock Skew: 0.000
+Hold Relationship: 0.000
+Logic Level: 2
+Arrival Clock Path delay: (cell: 0.000 0.000%, 
+                     route: 0.610 100.000%)
+Arrival Data Path Delay: (cell: 0.185 58.357%, 
+                    route: 0.005 1.700%, 
+                    tC2Q: 0.127 39.943%)
+Required Clock Path Delay: (cell: 0.000 0.000%, 
+                     route: 0.610 100.000%)
+
+						Path10						
+Path Summary:
+Slack             : 0.298
+Data Arrival Time : 1.731
+Data Required Time: 1.433
+From              : dig_cnt_2_s1
+To                : dig_cnt_2_s1
+Launch Clk        : pll_i/CLKOUT0.default_gen_clk:[R]
+Latch Clk         : pll_i/CLKOUT0.default_gen_clk:[R]
+
+Data Arrival Path:
+   AT     DELAY   TYPE   RF   FANOUT       LOC                    NODE               
+ ======= ======= ====== ==== ======== ============== =============================== 
+  0.000   0.000                                       active clock edge time         
+  0.000   0.000                                       pll_i/CLKOUT0.default_gen_clk  
+  0.776   0.776   tCL    RR   80       PLL_L[1]       pll_i/CLKOUT0                  
+  1.410   0.635   tNET   RR   1        R27C45[2][A]   dig_cnt_2_s1/CLK               
+  1.537   0.127   tC2Q   RF   12       R27C45[2][A]   dig_cnt_2_s1/Q                 
+  1.545   0.008   tNET   FF   1        R27C45[2][A]   n471_s2/I1                     
+  1.731   0.185   tINS   FF   1        R27C45[2][A]   n471_s2/F                      
+  1.731   0.000   tNET   FF   1        R27C45[2][A]   dig_cnt_2_s1/D                 
+
+Data Required Path:
+   AT     DELAY   TYPE   RF   FANOUT       LOC                    NODE               
+ ======= ======= ====== ==== ======== ============== =============================== 
+  0.000   0.000                                       active clock edge time         
+  0.000   0.000                                       pll_i/CLKOUT0.default_gen_clk  
+  0.776   0.776   tCL    RR   80       PLL_L[1]       pll_i/CLKOUT0                  
+  1.410   0.635   tNET   RR   1        R27C45[2][A]   dig_cnt_2_s1/CLK               
+  1.433   0.022   tHld        1        R27C45[2][A]   dig_cnt_2_s1                   
+
+Path Statistics:
+Clock Skew: 0.000
+Hold Relationship: 0.000
+Logic Level: 2
+Arrival Clock Path delay: (cell: 0.000 0.000%, 
+                     route: 0.635 100.000%)
+Arrival Data Path Delay: (cell: 0.185 57.865%, 
+                    route: 0.008 2.528%, 
+                    tC2Q: 0.127 39.607%)
+Required Clock Path Delay: (cell: 0.000 0.000%, 
+                     route: 0.635 100.000%)
+
+						Path11						
+Path Summary:
+Slack             : 0.298
+Data Arrival Time : 1.714
+Data Required Time: 1.416
+From              : bitc_d_1_s0
+To                : bitc_d_1_s0
+Launch Clk        : pll_i/CLKOUT0.default_gen_clk:[R]
+Latch Clk         : pll_i/CLKOUT0.default_gen_clk:[R]
+
+Data Arrival Path:
+   AT     DELAY   TYPE   RF   FANOUT       LOC                    NODE               
+ ======= ======= ====== ==== ======== ============== =============================== 
+  0.000   0.000                                       active clock edge time         
+  0.000   0.000                                       pll_i/CLKOUT0.default_gen_clk  
+  0.776   0.776   tCL    RR   80       PLL_L[1]       pll_i/CLKOUT0                  
+  1.394   0.618   tNET   RR   1        R29C43[2][A]   bitc_d_1_s0/CLK                
+  1.521   0.127   tC2Q   RF   5        R29C43[2][A]   bitc_d_1_s0/Q                  
+  1.529   0.008   tNET   FF   1        R29C43[2][A]   n632_s0/I3                     
+  1.714   0.185   tINS   FF   1        R29C43[2][A]   n632_s0/F                      
+  1.714   0.000   tNET   FF   1        R29C43[2][A]   bitc_d_1_s0/D                  
+
+Data Required Path:
+   AT     DELAY   TYPE   RF   FANOUT       LOC                    NODE               
+ ======= ======= ====== ==== ======== ============== =============================== 
+  0.000   0.000                                       active clock edge time         
+  0.000   0.000                                       pll_i/CLKOUT0.default_gen_clk  
+  0.776   0.776   tCL    RR   80       PLL_L[1]       pll_i/CLKOUT0                  
+  1.394   0.618   tNET   RR   1        R29C43[2][A]   bitc_d_1_s0/CLK                
+  1.416   0.022   tHld        1        R29C43[2][A]   bitc_d_1_s0                    
+
+Path Statistics:
+Clock Skew: 0.000
+Hold Relationship: 0.000
+Logic Level: 2
+Arrival Clock Path delay: (cell: 0.000 0.000%, 
+                     route: 0.618 100.000%)
+Arrival Data Path Delay: (cell: 0.185 57.865%, 
+                    route: 0.008 2.528%, 
+                    tC2Q: 0.127 39.607%)
+Required Clock Path Delay: (cell: 0.000 0.000%, 
+                     route: 0.618 100.000%)
+
+						Path12						
+Path Summary:
+Slack             : 0.301
+Data Arrival Time : 1.739
+Data Required Time: 1.437
+From              : shreg_d_1_s0
+To                : shreg_d_0_s0
+Launch Clk        : pll_i/CLKOUT0.default_gen_clk:[R]
+Latch Clk         : pll_i/CLKOUT0.default_gen_clk:[R]
+
+Data Arrival Path:
+   AT     DELAY   TYPE   RF   FANOUT       LOC                    NODE               
+ ======= ======= ====== ==== ======== ============== =============================== 
+  0.000   0.000                                       active clock edge time         
+  0.000   0.000                                       pll_i/CLKOUT0.default_gen_clk  
+  0.776   0.776   tCL    RR   80       PLL_L[1]       pll_i/CLKOUT0                  
+  1.415   0.639   tNET   RR   1        R26C45[0][B]   shreg_d_1_s0/CLK               
+  1.542   0.127   tC2Q   RF   1        R26C45[0][B]   shreg_d_1_s0/Q                 
+  1.601   0.059   tNET   FF   1        R26C45[0][A]   n563_s0/I0                     
+  1.739   0.138   tINS   FF   1        R26C45[0][A]   n563_s0/F                      
+  1.739   0.000   tNET   FF   1        R26C45[0][A]   shreg_d_0_s0/D                 
+
+Data Required Path:
+   AT     DELAY   TYPE   RF   FANOUT       LOC                    NODE               
+ ======= ======= ====== ==== ======== ============== =============================== 
+  0.000   0.000                                       active clock edge time         
+  0.000   0.000                                       pll_i/CLKOUT0.default_gen_clk  
+  0.776   0.776   tCL    RR   80       PLL_L[1]       pll_i/CLKOUT0                  
+  1.415   0.639   tNET   RR   1        R26C45[0][A]   shreg_d_0_s0/CLK               
+  1.437   0.022   tHld        1        R26C45[0][A]   shreg_d_0_s0                   
+
+Path Statistics:
+Clock Skew: 0.000
+Hold Relationship: 0.000
+Logic Level: 2
+Arrival Clock Path delay: (cell: 0.000 0.000%, 
+                     route: 0.639 100.000%)
+Arrival Data Path Delay: (cell: 0.138 42.500%, 
+                    route: 0.059 18.333%, 
+                    tC2Q: 0.127 39.167%)
+Required Clock Path Delay: (cell: 0.000 0.000%, 
+                     route: 0.639 100.000%)
+
+						Path13						
+Path Summary:
+Slack             : 0.301
+Data Arrival Time : 1.735
+Data Required Time: 1.434
+From              : shreg_d_7_s0
+To                : shreg_d_6_s0
+Launch Clk        : pll_i/CLKOUT0.default_gen_clk:[R]
+Latch Clk         : pll_i/CLKOUT0.default_gen_clk:[R]
+
+Data Arrival Path:
+   AT     DELAY   TYPE   RF   FANOUT       LOC                    NODE               
+ ======= ======= ====== ==== ======== ============== =============================== 
+  0.000   0.000                                       active clock edge time         
+  0.000   0.000                                       pll_i/CLKOUT0.default_gen_clk  
+  0.776   0.776   tCL    RR   80       PLL_L[1]       pll_i/CLKOUT0                  
+  1.411   0.635   tNET   RR   1        R26C44[1][B]   shreg_d_7_s0/CLK               
+  1.538   0.127   tC2Q   RF   1        R26C44[1][B]   shreg_d_7_s0/Q                 
+  1.597   0.059   tNET   FF   1        R26C44[0][B]   n557_s0/I1                     
+  1.735   0.138   tINS   FF   1        R26C44[0][B]   n557_s0/F                      
+  1.735   0.000   tNET   FF   1        R26C44[0][B]   shreg_d_6_s0/D                 
+
+Data Required Path:
+   AT     DELAY   TYPE   RF   FANOUT       LOC                    NODE               
+ ======= ======= ====== ==== ======== ============== =============================== 
+  0.000   0.000                                       active clock edge time         
+  0.000   0.000                                       pll_i/CLKOUT0.default_gen_clk  
+  0.776   0.776   tCL    RR   80       PLL_L[1]       pll_i/CLKOUT0                  
+  1.411   0.635   tNET   RR   1        R26C44[0][B]   shreg_d_6_s0/CLK               
+  1.434   0.022   tHld        1        R26C44[0][B]   shreg_d_6_s0                   
+
+Path Statistics:
+Clock Skew: 0.000
+Hold Relationship: 0.000
+Logic Level: 2
+Arrival Clock Path delay: (cell: 0.000 0.000%, 
+                     route: 0.635 100.000%)
+Arrival Data Path Delay: (cell: 0.138 42.500%, 
+                    route: 0.059 18.333%, 
+                    tC2Q: 0.127 39.167%)
+Required Clock Path Delay: (cell: 0.000 0.000%, 
+                     route: 0.635 100.000%)
+
+						Path14						
+Path Summary:
+Slack             : 0.301
+Data Arrival Time : 1.735
+Data Required Time: 1.434
+From              : shreg_d_8_s0
+To                : shreg_d_7_s0
+Launch Clk        : pll_i/CLKOUT0.default_gen_clk:[R]
+Latch Clk         : pll_i/CLKOUT0.default_gen_clk:[R]
+
+Data Arrival Path:
+   AT     DELAY   TYPE   RF   FANOUT       LOC                    NODE               
+ ======= ======= ====== ==== ======== ============== =============================== 
+  0.000   0.000                                       active clock edge time         
+  0.000   0.000                                       pll_i/CLKOUT0.default_gen_clk  
+  0.776   0.776   tCL    RR   80       PLL_L[1]       pll_i/CLKOUT0                  
+  1.411   0.635   tNET   RR   1        R26C44[3][A]   shreg_d_8_s0/CLK               
+  1.538   0.127   tC2Q   RF   1        R26C44[3][A]   shreg_d_8_s0/Q                 
+  1.735   0.197   tNET   FF   1        R26C44[1][B]   shreg_d_7_s0/D                 
+
+Data Required Path:
+   AT     DELAY   TYPE   RF   FANOUT       LOC                    NODE               
+ ======= ======= ====== ==== ======== ============== =============================== 
+  0.000   0.000                                       active clock edge time         
+  0.000   0.000                                       pll_i/CLKOUT0.default_gen_clk  
+  0.776   0.776   tCL    RR   80       PLL_L[1]       pll_i/CLKOUT0                  
+  1.411   0.635   tNET   RR   1        R26C44[1][B]   shreg_d_7_s0/CLK               
+  1.434   0.022   tHld        1        R26C44[1][B]   shreg_d_7_s0                   
+
+Path Statistics:
+Clock Skew: 0.000
+Hold Relationship: 0.000
+Logic Level: 1
+Arrival Clock Path delay: (cell: 0.000 0.000%, 
+                     route: 0.635 100.000%)
+Arrival Data Path Delay: (cell: 0.000 0.000%, 
+                    route: 0.197 60.833%, 
+                    tC2Q: 0.127 39.167%)
+Required Clock Path Delay: (cell: 0.000 0.000%, 
+                     route: 0.635 100.000%)
+
+						Path15						
+Path Summary:
+Slack             : 0.307
+Data Arrival Time : 1.719
+Data Required Time: 1.412
+From              : phase_30_s0
+To                : phase_30_s0
+Launch Clk        : pll_i/CLKOUT0.default_gen_clk:[R]
+Latch Clk         : pll_i/CLKOUT0.default_gen_clk:[R]
+
+Data Arrival Path:
+   AT     DELAY   TYPE   RF   FANOUT       LOC                    NODE               
+ ======= ======= ====== ==== ======== ============== =============================== 
+  0.000   0.000                                       active clock edge time         
+  0.000   0.000                                       pll_i/CLKOUT0.default_gen_clk  
+  0.776   0.776   tCL    RR   80       PLL_L[1]       pll_i/CLKOUT0                  
+  1.389   0.614   tNET   RR   1        R30C48[0][B]   phase_30_s0/CLK                
+  1.516   0.127   tC2Q   RF   4        R30C48[0][B]   phase_30_s0/Q                  
+  1.581   0.065   tNET   FF   1        R30C48[0][B]   n92_s2/I0                      
+  1.719   0.138   tINS   FF   1        R30C48[0][B]   n92_s2/F                       
+  1.719   0.000   tNET   FF   1        R30C48[0][B]   phase_30_s0/D                  
+
+Data Required Path:
+   AT     DELAY   TYPE   RF   FANOUT       LOC                    NODE               
+ ======= ======= ====== ==== ======== ============== =============================== 
+  0.000   0.000                                       active clock edge time         
+  0.000   0.000                                       pll_i/CLKOUT0.default_gen_clk  
+  0.776   0.776   tCL    RR   80       PLL_L[1]       pll_i/CLKOUT0                  
+  1.389   0.614   tNET   RR   1        R30C48[0][B]   phase_30_s0/CLK                
+  1.412   0.022   tHld        1        R30C48[0][B]   phase_30_s0                    
+
+Path Statistics:
+Clock Skew: 0.000
+Hold Relationship: 0.000
+Logic Level: 2
+Arrival Clock Path delay: (cell: 0.000 0.000%, 
+                     route: 0.614 100.000%)
+Arrival Data Path Delay: (cell: 0.138 41.803%, 
+                    route: 0.065 19.672%, 
+                    tC2Q: 0.127 38.525%)
+Required Clock Path Delay: (cell: 0.000 0.000%, 
+                     route: 0.614 100.000%)
+
+						Path16						
+Path Summary:
+Slack             : 0.307
+Data Arrival Time : 1.719
+Data Required Time: 1.412
+From              : phase_30_s0
+To                : phase_31_s0
+Launch Clk        : pll_i/CLKOUT0.default_gen_clk:[R]
+Latch Clk         : pll_i/CLKOUT0.default_gen_clk:[R]
+
+Data Arrival Path:
+   AT     DELAY   TYPE   RF   FANOUT       LOC                    NODE               
+ ======= ======= ====== ==== ======== ============== =============================== 
+  0.000   0.000                                       active clock edge time         
+  0.000   0.000                                       pll_i/CLKOUT0.default_gen_clk  
+  0.776   0.776   tCL    RR   80       PLL_L[1]       pll_i/CLKOUT0                  
+  1.389   0.614   tNET   RR   1        R30C48[0][B]   phase_30_s0/CLK                
+  1.516   0.127   tC2Q   RF   4        R30C48[0][B]   phase_30_s0/Q                  
+  1.581   0.065   tNET   FF   1        R30C48[0][A]   n91_s3/I0                      
+  1.719   0.138   tINS   FF   1        R30C48[0][A]   n91_s3/F                       
+  1.719   0.000   tNET   FF   1        R30C48[0][A]   phase_31_s0/D                  
+
+Data Required Path:
+   AT     DELAY   TYPE   RF   FANOUT       LOC                    NODE               
+ ======= ======= ====== ==== ======== ============== =============================== 
+  0.000   0.000                                       active clock edge time         
+  0.000   0.000                                       pll_i/CLKOUT0.default_gen_clk  
+  0.776   0.776   tCL    RR   80       PLL_L[1]       pll_i/CLKOUT0                  
+  1.389   0.614   tNET   RR   1        R30C48[0][A]   phase_31_s0/CLK                
+  1.412   0.022   tHld        1        R30C48[0][A]   phase_31_s0                    
+
+Path Statistics:
+Clock Skew: 0.000
+Hold Relationship: 0.000
+Logic Level: 2
+Arrival Clock Path delay: (cell: 0.000 0.000%, 
+                     route: 0.614 100.000%)
+Arrival Data Path Delay: (cell: 0.138 41.803%, 
+                    route: 0.065 19.672%, 
+                    tC2Q: 0.127 38.525%)
+Required Clock Path Delay: (cell: 0.000 0.000%, 
+                     route: 0.614 100.000%)
+
+						Path17						
+Path Summary:
+Slack             : 0.316
+Data Arrival Time : 1.741
+Data Required Time: 1.425
+From              : bitc_d_3_s0
+To                : bitc_d_3_s0
+Launch Clk        : pll_i/CLKOUT0.default_gen_clk:[R]
+Latch Clk         : pll_i/CLKOUT0.default_gen_clk:[R]
+
+Data Arrival Path:
+   AT     DELAY   TYPE   RF   FANOUT       LOC                    NODE               
+ ======= ======= ====== ==== ======== ============== =============================== 
+  0.000   0.000                                       active clock edge time         
+  0.000   0.000                                       pll_i/CLKOUT0.default_gen_clk  
+  0.776   0.776   tCL    RR   80       PLL_L[1]       pll_i/CLKOUT0                  
+  1.413   0.638   tNET   RR   1        R27C46[3][A]   bitc_d_3_s0/CLK                
+  1.540   0.127   tC2Q   RF   4        R27C46[3][A]   bitc_d_3_s0/Q                  
+  1.608   0.067   tNET   FF   1        R27C46[3][A]   n630_s0/I1                     
+  1.741   0.133   tINS   FR   1        R27C46[3][A]   n630_s0/F                      
+  1.741   0.000   tNET   RR   1        R27C46[3][A]   bitc_d_3_s0/D                  
+
+Data Required Path:
+   AT     DELAY   TYPE   RF   FANOUT       LOC                    NODE               
+ ======= ======= ====== ==== ======== ============== =============================== 
+  0.000   0.000                                       active clock edge time         
+  0.000   0.000                                       pll_i/CLKOUT0.default_gen_clk  
+  0.776   0.776   tCL    RR   80       PLL_L[1]       pll_i/CLKOUT0                  
+  1.413   0.638   tNET   RR   1        R27C46[3][A]   bitc_d_3_s0/CLK                
+  1.425   0.012   tHld        1        R27C46[3][A]   bitc_d_3_s0                    
+
+Path Statistics:
+Clock Skew: 0.000
+Hold Relationship: 0.000
+Logic Level: 2
+Arrival Clock Path delay: (cell: 0.000 0.000%, 
+                     route: 0.638 100.000%)
+Arrival Data Path Delay: (cell: 0.133 40.659%, 
+                    route: 0.067 20.604%, 
+                    tC2Q: 0.127 38.736%)
+Required Clock Path Delay: (cell: 0.000 0.000%, 
+                     route: 0.638 100.000%)
+
+						Path18						
+Path Summary:
+Slack             : 0.333
+Data Arrival Time : 1.757
+Data Required Time: 1.424
+From              : bitc_d_2_s0
+To                : bitc_d_2_s0
+Launch Clk        : pll_i/CLKOUT0.default_gen_clk:[R]
+Latch Clk         : pll_i/CLKOUT0.default_gen_clk:[R]
+
+Data Arrival Path:
+   AT     DELAY   TYPE   RF   FANOUT       LOC                    NODE               
+ ======= ======= ====== ==== ======== ============== =============================== 
+  0.000   0.000                                       active clock edge time         
+  0.000   0.000                                       pll_i/CLKOUT0.default_gen_clk  
+  0.776   0.776   tCL    RR   80       PLL_L[1]       pll_i/CLKOUT0                  
+  1.401   0.625   tNET   RR   1        R29C45[1][B]   bitc_d_2_s0/CLK                
+  1.528   0.127   tC2Q   RF   4        R29C45[1][B]   bitc_d_2_s0/Q                  
+  1.533   0.005   tNET   FF   1        R29C45[1][B]   n631_s0/I2                     
+  1.757   0.223   tINS   FF   1        R29C45[1][B]   n631_s0/F                      
+  1.757   0.000   tNET   FF   1        R29C45[1][B]   bitc_d_2_s0/D                  
+
+Data Required Path:
+   AT     DELAY   TYPE   RF   FANOUT       LOC                    NODE               
+ ======= ======= ====== ==== ======== ============== =============================== 
+  0.000   0.000                                       active clock edge time         
+  0.000   0.000                                       pll_i/CLKOUT0.default_gen_clk  
+  0.776   0.776   tCL    RR   80       PLL_L[1]       pll_i/CLKOUT0                  
+  1.401   0.625   tNET   RR   1        R29C45[1][B]   bitc_d_2_s0/CLK                
+  1.424   0.022   tHld        1        R29C45[1][B]   bitc_d_2_s0                    
+
+Path Statistics:
+Clock Skew: 0.000
+Hold Relationship: 0.000
+Logic Level: 2
+Arrival Clock Path delay: (cell: 0.000 0.000%, 
+                     route: 0.625 100.000%)
+Arrival Data Path Delay: (cell: 0.223 62.785%, 
+                    route: 0.005 1.519%, 
+                    tC2Q: 0.127 35.696%)
+Required Clock Path Delay: (cell: 0.000 0.000%, 
+                     route: 0.625 100.000%)
+
+						Path19						
+Path Summary:
+Slack             : 0.333
+Data Arrival Time : 1.749
+Data Required Time: 1.416
+From              : baud_cnt_d_13_s1
+To                : baud_cnt_d_14_s1
+Launch Clk        : pll_i/CLKOUT0.default_gen_clk:[R]
+Latch Clk         : pll_i/CLKOUT0.default_gen_clk:[R]
+
+Data Arrival Path:
+   AT     DELAY   TYPE   RF   FANOUT       LOC                    NODE               
+ ======= ======= ====== ==== ======== ============== =============================== 
+  0.000   0.000                                       active clock edge time         
+  0.000   0.000                                       pll_i/CLKOUT0.default_gen_clk  
+  0.776   0.776   tCL    RR   80       PLL_L[1]       pll_i/CLKOUT0                  
+  1.386   0.610   tNET   RR   1        R30C43[1][A]   baud_cnt_d_13_s1/CLK           
+  1.516   0.130   tC2Q   RR   5        R30C43[1][A]   baud_cnt_d_13_s1/Q             
+  1.611   0.095   tNET   RR   1        R30C45[0][B]   n615_s1/I0                     
+  1.749   0.138   tINS   RF   1        R30C45[0][B]   n615_s1/F                      
+  1.749   0.000   tNET   FF   1        R30C45[0][B]   baud_cnt_d_14_s1/D             
+
+Data Required Path:
+   AT     DELAY   TYPE   RF   FANOUT       LOC                    NODE               
+ ======= ======= ====== ==== ======== ============== =============================== 
+  0.000   0.000                                       active clock edge time         
+  0.000   0.000                                       pll_i/CLKOUT0.default_gen_clk  
+  0.776   0.776   tCL    RR   80       PLL_L[1]       pll_i/CLKOUT0                  
+  1.393   0.617   tNET   RR   1        R30C45[0][B]   baud_cnt_d_14_s1/CLK           
+  1.416   0.022   tHld        1        R30C45[0][B]   baud_cnt_d_14_s1               
+
+Path Statistics:
+Clock Skew: 0.007
+Hold Relationship: 0.000
+Logic Level: 2
+Arrival Clock Path delay: (cell: 0.000 0.000%, 
+                     route: 0.610 100.000%)
+Arrival Data Path Delay: (cell: 0.138 37.965%, 
+                    route: 0.095 26.303%, 
+                    tC2Q: 0.130 35.732%)
+Required Clock Path Delay: (cell: 0.000 0.000%, 
+                     route: 0.617 100.000%)
+
+						Path20						
+Path Summary:
+Slack             : 0.335
+Data Arrival Time : 1.758
+Data Required Time: 1.423
+From              : shreg_d_9_s0
+To                : shreg_d_8_s0
+Launch Clk        : pll_i/CLKOUT0.default_gen_clk:[R]
+Latch Clk         : pll_i/CLKOUT0.default_gen_clk:[R]
+
+Data Arrival Path:
+   AT     DELAY   TYPE   RF   FANOUT       LOC                    NODE               
+ ======= ======= ====== ==== ======== ============== =============================== 
+  0.000   0.000                                       active clock edge time         
+  0.000   0.000                                       pll_i/CLKOUT0.default_gen_clk  
+  0.776   0.776   tCL    RR   80       PLL_L[1]       pll_i/CLKOUT0                  
+  1.411   0.635   tNET   RR   1        R26C44[1][A]   shreg_d_9_s0/CLK               
+  1.541   0.130   tC2Q   RR   1        R26C44[1][A]   shreg_d_9_s0/Q                 
+  1.758   0.217   tNET   RR   1        R26C44[3][A]   shreg_d_8_s0/D                 
+
+Data Required Path:
+   AT     DELAY   TYPE   RF   FANOUT       LOC                    NODE               
+ ======= ======= ====== ==== ======== ============== =============================== 
+  0.000   0.000                                       active clock edge time         
+  0.000   0.000                                       pll_i/CLKOUT0.default_gen_clk  
+  0.776   0.776   tCL    RR   80       PLL_L[1]       pll_i/CLKOUT0                  
+  1.411   0.635   tNET   RR   1        R26C44[3][A]   shreg_d_8_s0/CLK               
+  1.423   0.012   tHld        1        R26C44[3][A]   shreg_d_8_s0                   
+
+Path Statistics:
+Clock Skew: 0.000
+Hold Relationship: 0.000
+Logic Level: 1
+Arrival Clock Path delay: (cell: 0.000 0.000%, 
+                     route: 0.635 100.000%)
+Arrival Data Path Delay: (cell: 0.000 0.000%, 
+                    route: 0.217 62.597%, 
+                    tC2Q: 0.130 37.403%)
+Required Clock Path Delay: (cell: 0.000 0.000%, 
+                     route: 0.635 100.000%)
+
+						Path21						
+Path Summary:
+Slack             : 0.339
+Data Arrival Time : 1.759
+Data Required Time: 1.420
+From              : baud_cnt_d_12_s1
+To                : baud_cnt_d_12_s1
+Launch Clk        : pll_i/CLKOUT0.default_gen_clk:[R]
+Latch Clk         : pll_i/CLKOUT0.default_gen_clk:[R]
+
+Data Arrival Path:
+   AT     DELAY   TYPE   RF   FANOUT       LOC                    NODE               
+ ======= ======= ====== ==== ======== ============== =============================== 
+  0.000   0.000                                       active clock edge time         
+  0.000   0.000                                       pll_i/CLKOUT0.default_gen_clk  
+  0.776   0.776   tCL    RR   80       PLL_L[1]       pll_i/CLKOUT0                  
+  1.398   0.622   tNET   RR   1        R29C44[2][B]   baud_cnt_d_12_s1/CLK           
+  1.524   0.127   tC2Q   RF   3        R29C44[2][B]   baud_cnt_d_12_s1/Q             
+  1.530   0.005   tNET   FF   1        R29C44[2][B]   n617_s1/I3                     
+  1.759   0.229   tINS   FF   1        R29C44[2][B]   n617_s1/F                      
+  1.759   0.000   tNET   FF   1        R29C44[2][B]   baud_cnt_d_12_s1/D             
+
+Data Required Path:
+   AT     DELAY   TYPE   RF   FANOUT       LOC                    NODE               
+ ======= ======= ====== ==== ======== ============== =============================== 
+  0.000   0.000                                       active clock edge time         
+  0.000   0.000                                       pll_i/CLKOUT0.default_gen_clk  
+  0.776   0.776   tCL    RR   80       PLL_L[1]       pll_i/CLKOUT0                  
+  1.398   0.622   tNET   RR   1        R29C44[2][B]   baud_cnt_d_12_s1/CLK           
+  1.420   0.022   tHld        1        R29C44[2][B]   baud_cnt_d_12_s1               
+
+Path Statistics:
+Clock Skew: 0.000
+Hold Relationship: 0.000
+Logic Level: 2
+Arrival Clock Path delay: (cell: 0.000 0.000%, 
+                     route: 0.622 100.000%)
+Arrival Data Path Delay: (cell: 0.229 63.433%, 
+                    route: 0.005 1.493%, 
+                    tC2Q: 0.127 35.075%)
+Required Clock Path Delay: (cell: 0.000 0.000%, 
+                     route: 0.622 100.000%)
+
+						Path22						
+Path Summary:
+Slack             : 0.339
+Data Arrival Time : 1.762
+Data Required Time: 1.423
+From              : sample_reg_18_s0
+To                : latched_18_s0
+Launch Clk        : pll_i/CLKOUT0.default_gen_clk:[R]
+Latch Clk         : pll_i/CLKOUT0.default_gen_clk:[R]
+
+Data Arrival Path:
+   AT     DELAY   TYPE   RF   FANOUT       LOC                    NODE               
+ ======= ======= ====== ==== ======== ============== =============================== 
+  0.000   0.000                                       active clock edge time         
+  0.000   0.000                                       pll_i/CLKOUT0.default_gen_clk  
+  0.776   0.776   tCL    RR   80       PLL_L[1]       pll_i/CLKOUT0                  
+  1.415   0.639   tNET   RR   1        R26C49[0][A]   sample_reg_18_s0/CLK           
+  1.544   0.130   tC2Q   RR   2        R26C49[0][A]   sample_reg_18_s0/Q             
+  1.762   0.218   tNET   RR   1        R26C48[2][B]   latched_18_s0/D                
+
+Data Required Path:
+   AT     DELAY   TYPE   RF   FANOUT       LOC                    NODE               
+ ======= ======= ====== ==== ======== ============== =============================== 
+  0.000   0.000                                       active clock edge time         
+  0.000   0.000                                       pll_i/CLKOUT0.default_gen_clk  
+  0.776   0.776   tCL    RR   80       PLL_L[1]       pll_i/CLKOUT0                  
+  1.411   0.635   tNET   RR   1        R26C48[2][B]   latched_18_s0/CLK              
+  1.423   0.012   tHld        1        R26C48[2][B]   latched_18_s0                  
+
+Path Statistics:
+Clock Skew: -0.004
+Hold Relationship: 0.000
+Logic Level: 1
+Arrival Clock Path delay: (cell: 0.000 0.000%, 
+                     route: 0.639 100.000%)
+Arrival Data Path Delay: (cell: 0.000 0.000%, 
+                    route: 0.218 62.694%, 
+                    tC2Q: 0.130 37.306%)
+Required Clock Path Delay: (cell: 0.000 0.000%, 
+                     route: 0.635 100.000%)
+
+						Path23						
+Path Summary:
+Slack             : 0.355
+Data Arrival Time : 1.767
+Data Required Time: 1.413
+From              : i2s_cnt_9_s0
+To                : i2s_cnt_9_s0
+Launch Clk        : pll_i/CLKOUT0.default_gen_clk:[R]
+Latch Clk         : pll_i/CLKOUT0.default_gen_clk:[R]
+
+Data Arrival Path:
+   AT     DELAY   TYPE   RF   FANOUT       LOC                    NODE               
+ ======= ======= ====== ==== ======== ============== =============================== 
+  0.000   0.000                                       active clock edge time         
+  0.000   0.000                                       pll_i/CLKOUT0.default_gen_clk  
+  0.776   0.776   tCL    RR   80       PLL_L[1]       pll_i/CLKOUT0                  
+  1.401   0.625   tNET   RR   1        R29C49[1][A]   i2s_cnt_9_s0/CLK               
+  1.528   0.127   tC2Q   RF   3        R29C49[1][A]   i2s_cnt_9_s0/Q                 
+  1.533   0.005   tNET   FF   2        R29C49[1][A]   n80_s/I1                       
+  1.767   0.234   tINS   FR   1        R29C49[1][A]   n80_s/SUM                      
+  1.767   0.000   tNET   RR   1        R29C49[1][A]   i2s_cnt_9_s0/D                 
+
+Data Required Path:
+   AT     DELAY   TYPE   RF   FANOUT       LOC                    NODE               
+ ======= ======= ====== ==== ======== ============== =============================== 
+  0.000   0.000                                       active clock edge time         
+  0.000   0.000                                       pll_i/CLKOUT0.default_gen_clk  
+  0.776   0.776   tCL    RR   80       PLL_L[1]       pll_i/CLKOUT0                  
+  1.401   0.625   tNET   RR   1        R29C49[1][A]   i2s_cnt_9_s0/CLK               
+  1.413   0.012   tHld        1        R29C49[1][A]   i2s_cnt_9_s0                   
+
+Path Statistics:
+Clock Skew: 0.000
+Hold Relationship: 0.000
+Logic Level: 2
+Arrival Clock Path delay: (cell: 0.000 0.000%, 
+                     route: 0.625 100.000%)
+Arrival Data Path Delay: (cell: 0.234 63.882%, 
+                    route: 0.005 1.474%, 
+                    tC2Q: 0.127 34.644%)
+Required Clock Path Delay: (cell: 0.000 0.000%, 
+                     route: 0.625 100.000%)
+
+						Path24						
+Path Summary:
+Slack             : 0.355
+Data Arrival Time : 1.769
+Data Required Time: 1.415
+From              : dump_cnt_3_s0
+To                : dump_cnt_3_s0
+Launch Clk        : pll_i/CLKOUT0.default_gen_clk:[R]
+Latch Clk         : pll_i/CLKOUT0.default_gen_clk:[R]
+
+Data Arrival Path:
+   AT     DELAY   TYPE   RF   FANOUT       LOC                    NODE               
+ ======= ======= ====== ==== ======== ============== =============================== 
+  0.000   0.000                                       active clock edge time         
+  0.000   0.000                                       pll_i/CLKOUT0.default_gen_clk  
+  0.776   0.776   tCL    RR   80       PLL_L[1]       pll_i/CLKOUT0                  
+  1.403   0.627   tNET   RR   1        R27C43[1][A]   dump_cnt_3_s0/CLK              
+  1.530   0.127   tC2Q   RF   2        R27C43[1][A]   dump_cnt_3_s0/Q                
+  1.535   0.005   tNET   FF   2        R27C43[1][A]   n361_s/I1                      
+  1.769   0.234   tINS   FR   1        R27C43[1][A]   n361_s/SUM                     
+  1.769   0.000   tNET   RR   1        R27C43[1][A]   dump_cnt_3_s0/D                
+
+Data Required Path:
+   AT     DELAY   TYPE   RF   FANOUT       LOC                    NODE               
+ ======= ======= ====== ==== ======== ============== =============================== 
+  0.000   0.000                                       active clock edge time         
+  0.000   0.000                                       pll_i/CLKOUT0.default_gen_clk  
+  0.776   0.776   tCL    RR   80       PLL_L[1]       pll_i/CLKOUT0                  
+  1.403   0.627   tNET   RR   1        R27C43[1][A]   dump_cnt_3_s0/CLK              
+  1.415   0.012   tHld        1        R27C43[1][A]   dump_cnt_3_s0                  
+
+Path Statistics:
+Clock Skew: 0.000
+Hold Relationship: 0.000
+Logic Level: 2
+Arrival Clock Path delay: (cell: 0.000 0.000%, 
+                     route: 0.627 100.000%)
+Arrival Data Path Delay: (cell: 0.234 63.882%, 
+                    route: 0.005 1.474%, 
+                    tC2Q: 0.127 34.644%)
+Required Clock Path Delay: (cell: 0.000 0.000%, 
+                     route: 0.627 100.000%)
+
+						Path25						
+Path Summary:
+Slack             : 0.355
+Data Arrival Time : 1.773
+Data Required Time: 1.418
+From              : dump_cnt_7_s0
+To                : dump_cnt_7_s0
+Launch Clk        : pll_i/CLKOUT0.default_gen_clk:[R]
+Latch Clk         : pll_i/CLKOUT0.default_gen_clk:[R]
+
+Data Arrival Path:
+   AT     DELAY   TYPE   RF   FANOUT       LOC                    NODE               
+ ======= ======= ====== ==== ======== ============== =============================== 
+  0.000   0.000                                       active clock edge time         
+  0.000   0.000                                       pll_i/CLKOUT0.default_gen_clk  
+  0.776   0.776   tCL    RR   80       PLL_L[1]       pll_i/CLKOUT0                  
+  1.407   0.631   tNET   RR   1        R27C44[0][A]   dump_cnt_7_s0/CLK              
+  1.533   0.127   tC2Q   RF   2        R27C44[0][A]   dump_cnt_7_s0/Q                
+  1.539   0.005   tNET   FF   2        R27C44[0][A]   n357_s/I1                      
+  1.773   0.234   tINS   FR   1        R27C44[0][A]   n357_s/SUM                     
+  1.773   0.000   tNET   RR   1        R27C44[0][A]   dump_cnt_7_s0/D                
+
+Data Required Path:
+   AT     DELAY   TYPE   RF   FANOUT       LOC                    NODE               
+ ======= ======= ====== ==== ======== ============== =============================== 
+  0.000   0.000                                       active clock edge time         
+  0.000   0.000                                       pll_i/CLKOUT0.default_gen_clk  
+  0.776   0.776   tCL    RR   80       PLL_L[1]       pll_i/CLKOUT0                  
+  1.407   0.631   tNET   RR   1        R27C44[0][A]   dump_cnt_7_s0/CLK              
+  1.418   0.012   tHld        1        R27C44[0][A]   dump_cnt_7_s0                  
+
+Path Statistics:
+Clock Skew: 0.000
+Hold Relationship: 0.000
+Logic Level: 2
+Arrival Clock Path delay: (cell: 0.000 0.000%, 
+                     route: 0.631 100.000%)
+Arrival Data Path Delay: (cell: 0.234 63.882%, 
+                    route: 0.005 1.474%, 
+                    tC2Q: 0.127 34.644%)
+Required Clock Path Delay: (cell: 0.000 0.000%, 
+                     route: 0.631 100.000%)
+
+3.3.3 Recovery Analysis Report
+Report Command:report_timing -recovery -max_paths 25 -max_common_paths 1
+No recovery paths to report!
+3.3.4 Removal Analysis Report
+Report Command:report_timing -removal -max_paths 25 -max_common_paths 1
+No removal paths to report!
+3.4 Minimum Pulse Width Report
+Report Command:report_min_pulse_width -nworst 10 -detail
+
+								MPW1
+MPW Summary:
+Slack:          2.721
+Actual Width:   3.621
+Required Width: 0.900
+Type:           Low Pulse Width
+Clock:          pll_i/CLKOUT0.default_gen_clk
+Objects:        sample_reg_6_s1
+
+Late clock Path:
+   AT     DELAY   TYPE   RF               NODE               
+ ======= ======= ====== ==== =============================== 
+  5.000   0.000               active clock edge time         
+  5.000   0.000               pll_i/CLKOUT0.default_gen_clk  
+  6.048   1.048   tCL    FF   pll_i/CLKOUT0                  
+  7.781   1.733   tNET   FF   sample_reg_6_s1/CLK            
+
+Early clock Path:
+    AT     DELAY   TYPE   RF               NODE               
+ ======== ======= ====== ==== =============================== 
+  10.000   0.000               active clock edge time         
+  10.000   0.000               pll_i/CLKOUT0.default_gen_clk  
+  10.776   0.776   tCL    RR   pll_i/CLKOUT0                  
+  11.402   0.626   tNET   RR   sample_reg_6_s1/CLK            
+
+								MPW2
+MPW Summary:
+Slack:          2.722
+Actual Width:   3.622
+Required Width: 0.900
+Type:           High Pulse Width
+Clock:          pll_i/CLKOUT0.default_gen_clk
+Objects:        sample_reg_6_s1
+
+Late clock Path:
+   AT     DELAY   TYPE   RF               NODE               
+ ======= ======= ====== ==== =============================== 
+  0.000   0.000               active clock edge time         
+  0.000   0.000               pll_i/CLKOUT0.default_gen_clk  
+  1.048   1.048   tCL    RR   pll_i/CLKOUT0                  
+  2.784   1.736   tNET   RR   sample_reg_6_s1/CLK            
+
+Early clock Path:
+   AT     DELAY   TYPE   RF               NODE               
+ ======= ======= ====== ==== =============================== 
+  5.000   0.000               active clock edge time         
+  5.000   0.000               pll_i/CLKOUT0.default_gen_clk  
+  5.776   0.776   tCL    FF   pll_i/CLKOUT0                  
+  6.406   0.631   tNET   FF   sample_reg_6_s1/CLK            
+
+								MPW3
+MPW Summary:
+Slack:          3.384
+Actual Width:   3.609
+Required Width: 0.225
+Type:           Low Pulse Width
+Clock:          pll_i/CLKOUT0.default_gen_clk
+Objects:        dump_busy_s0
+
+Late clock Path:
+   AT     DELAY   TYPE   RF               NODE               
+ ======= ======= ====== ==== =============================== 
+  5.000   0.000               active clock edge time         
+  5.000   0.000               pll_i/CLKOUT0.default_gen_clk  
+  6.048   1.048   tCL    FF   pll_i/CLKOUT0                  
+  7.804   1.756   tNET   FF   dump_busy_s0/CLK               
+
+Early clock Path:
+    AT     DELAY   TYPE   RF               NODE               
+ ======== ======= ====== ==== =============================== 
+  10.000   0.000               active clock edge time         
+  10.000   0.000               pll_i/CLKOUT0.default_gen_clk  
+  10.776   0.776   tCL    RR   pll_i/CLKOUT0                  
+  11.413   0.638   tNET   RR   dump_busy_s0/CLK               
+
+								MPW4
+MPW Summary:
+Slack:          3.384
+Actual Width:   3.609
+Required Width: 0.225
+Type:           Low Pulse Width
+Clock:          pll_i/CLKOUT0.default_gen_clk
+Objects:        bitc_d_3_s0
+
+Late clock Path:
+   AT     DELAY   TYPE   RF               NODE               
+ ======= ======= ====== ==== =============================== 
+  5.000   0.000               active clock edge time         
+  5.000   0.000               pll_i/CLKOUT0.default_gen_clk  
+  6.048   1.048   tCL    FF   pll_i/CLKOUT0                  
+  7.804   1.756   tNET   FF   bitc_d_3_s0/CLK                
+
+Early clock Path:
+    AT     DELAY   TYPE   RF               NODE               
+ ======== ======= ====== ==== =============================== 
+  10.000   0.000               active clock edge time         
+  10.000   0.000               pll_i/CLKOUT0.default_gen_clk  
+  10.776   0.776   tCL    RR   pll_i/CLKOUT0                  
+  11.413   0.638   tNET   RR   bitc_d_3_s0/CLK                
+
+								MPW5
+MPW Summary:
+Slack:          3.385
+Actual Width:   3.610
+Required Width: 0.225
+Type:           High Pulse Width
+Clock:          pll_i/CLKOUT0.default_gen_clk
+Objects:        bitc_d_3_s0
+
+Late clock Path:
+   AT     DELAY   TYPE   RF               NODE               
+ ======= ======= ====== ==== =============================== 
+  0.000   0.000               active clock edge time         
+  0.000   0.000               pll_i/CLKOUT0.default_gen_clk  
+  1.048   1.048   tCL    RR   pll_i/CLKOUT0                  
+  2.808   1.760   tNET   RR   bitc_d_3_s0/CLK                
+
+Early clock Path:
+   AT     DELAY   TYPE   RF               NODE               
+ ======= ======= ====== ==== =============================== 
+  5.000   0.000               active clock edge time         
+  5.000   0.000               pll_i/CLKOUT0.default_gen_clk  
+  5.776   0.776   tCL    FF   pll_i/CLKOUT0                  
+  6.417   0.642   tNET   FF   bitc_d_3_s0/CLK                
+
+								MPW6
+MPW Summary:
+Slack:          3.385
+Actual Width:   3.610
+Required Width: 0.225
+Type:           High Pulse Width
+Clock:          pll_i/CLKOUT0.default_gen_clk
+Objects:        dump_busy_s0
+
+Late clock Path:
+   AT     DELAY   TYPE   RF               NODE               
+ ======= ======= ====== ==== =============================== 
+  0.000   0.000               active clock edge time         
+  0.000   0.000               pll_i/CLKOUT0.default_gen_clk  
+  1.048   1.048   tCL    RR   pll_i/CLKOUT0                  
+  2.808   1.760   tNET   RR   dump_busy_s0/CLK               
+
+Early clock Path:
+   AT     DELAY   TYPE   RF               NODE               
+ ======= ======= ====== ==== =============================== 
+  5.000   0.000               active clock edge time         
+  5.000   0.000               pll_i/CLKOUT0.default_gen_clk  
+  5.776   0.776   tCL    FF   pll_i/CLKOUT0                  
+  6.417   0.642   tNET   FF   dump_busy_s0/CLK               
+
+								MPW7
+MPW Summary:
+Slack:          3.386
+Actual Width:   3.611
+Required Width: 0.225
+Type:           Low Pulse Width
+Clock:          pll_i/CLKOUT0.default_gen_clk
+Objects:        bck_r_s0
+
+Late clock Path:
+   AT     DELAY   TYPE   RF               NODE               
+ ======= ======= ====== ==== =============================== 
+  5.000   0.000               active clock edge time         
+  5.000   0.000               pll_i/CLKOUT0.default_gen_clk  
+  6.048   1.048   tCL    FF   pll_i/CLKOUT0                  
+  7.811   1.762   tNET   FF   bck_r_s0/CLK                   
+
+Early clock Path:
+    AT     DELAY   TYPE   RF               NODE               
+ ======== ======= ====== ==== =============================== 
+  10.000   0.000               active clock edge time         
+  10.000   0.000               pll_i/CLKOUT0.default_gen_clk  
+  10.776   0.776   tCL    RR   pll_i/CLKOUT0                  
+  11.422   0.646   tNET   RR   bck_r_s0/CLK                   
+
+								MPW8
+MPW Summary:
+Slack:          3.387
+Actual Width:   3.612
+Required Width: 0.225
+Type:           Low Pulse Width
+Clock:          pll_i/CLKOUT0.default_gen_clk
+Objects:        sample_reg_18_s0
+
+Late clock Path:
+   AT     DELAY   TYPE   RF               NODE               
+ ======= ======= ====== ==== =============================== 
+  5.000   0.000               active clock edge time         
+  5.000   0.000               pll_i/CLKOUT0.default_gen_clk  
+  6.048   1.048   tCL    FF   pll_i/CLKOUT0                  
+  7.802   1.754   tNET   FF   sample_reg_18_s0/CLK           
+
+Early clock Path:
+    AT     DELAY   TYPE   RF               NODE               
+ ======== ======= ====== ==== =============================== 
+  10.000   0.000               active clock edge time         
+  10.000   0.000               pll_i/CLKOUT0.default_gen_clk  
+  10.776   0.776   tCL    RR   pll_i/CLKOUT0                  
+  11.415   0.639   tNET   RR   sample_reg_18_s0/CLK           
+
+								MPW9
+MPW Summary:
+Slack:          3.387
+Actual Width:   3.612
+Required Width: 0.225
+Type:           Low Pulse Width
+Clock:          pll_i/CLKOUT0.default_gen_clk
+Objects:        shreg_d_1_s0
+
+Late clock Path:
+   AT     DELAY   TYPE   RF               NODE               
+ ======= ======= ====== ==== =============================== 
+  5.000   0.000               active clock edge time         
+  5.000   0.000               pll_i/CLKOUT0.default_gen_clk  
+  6.048   1.048   tCL    FF   pll_i/CLKOUT0                  
+  7.802   1.754   tNET   FF   shreg_d_1_s0/CLK               
+
+Early clock Path:
+    AT     DELAY   TYPE   RF               NODE               
+ ======== ======= ====== ==== =============================== 
+  10.000   0.000               active clock edge time         
+  10.000   0.000               pll_i/CLKOUT0.default_gen_clk  
+  10.776   0.776   tCL    RR   pll_i/CLKOUT0                  
+  11.415   0.639   tNET   RR   shreg_d_1_s0/CLK               
+
+								MPW10
+MPW Summary:
+Slack:          3.387
+Actual Width:   3.612
+Required Width: 0.225
+Type:           Low Pulse Width
+Clock:          pll_i/CLKOUT0.default_gen_clk
+Objects:        shreg_d_0_s0
+
+Late clock Path:
+   AT     DELAY   TYPE   RF               NODE               
+ ======= ======= ====== ==== =============================== 
+  5.000   0.000               active clock edge time         
+  5.000   0.000               pll_i/CLKOUT0.default_gen_clk  
+  6.048   1.048   tCL    FF   pll_i/CLKOUT0                  
+  7.802   1.754   tNET   FF   shreg_d_0_s0/CLK               
+
+Early clock Path:
+    AT     DELAY   TYPE   RF               NODE               
+ ======== ======= ====== ==== =============================== 
+  10.000   0.000               active clock edge time         
+  10.000   0.000               pll_i/CLKOUT0.default_gen_clk  
+  10.776   0.776   tCL    RR   pll_i/CLKOUT0                  
+  11.415   0.639   tNET   RR   shreg_d_0_s0/CLK               
+
+3.5 High Fanout Nets Report
+Report Command:report_high_fanout_nets -max_nets 10
+  FANOUT       NET NAME       WORST SLACK   MAX DELAY  
+ ======== ================== ============= =========== 
+  80       clk100             5.208         1.765      
+  38       n884_3             5.325         0.951      
+  19       baud_cnt_d_15_10   6.355         0.897      
+  16       n629_8             5.325         0.731      
+  15       baud_busy          7.014         0.453      
+  14       dig_cnt[0]         6.497         0.534      
+  12       dig_cnt[2]         6.341         0.605      
+  12       dump_busy          7.355         0.534      
+  11       dig_cnt[1]         6.205         0.808      
+  10       n100               7.053         0.406      
+
+3.6 Route Congestions Report
+Report Command:report_route_congestion -max_grids 10
+  GRID LOC   ROUTE CONGESTIONS  
+ ========== =================== 
+  R27C46     0.333              
+  R27C45     0.292              
+  R27C47     0.264              
+  R26C47     0.222              
+  R29C43     0.208              
+  R29C44     0.208              
+  R30C44     0.208              
+  R27C44     0.208              
+  R27C48     0.208              
+  R29C48     0.208              
+
+3.7 Timing Exceptions Report
+3.7.1 Setup Analysis Report
+Report Command:report_exceptions -setup -max_paths 5 -max_common_paths 1
+No timing exceptions to report!
+
+3.7.2 Hold Analysis Report
+Report Command:report_exceptions -hold -max_paths 5 -max_common_paths 1
+No timing exceptions to report!
+
+3.7.3 Recovery Analysis Report
+Report Command:report_exceptions -recovery -max_paths 5 -max_common_paths 1
+No timing exceptions to report!
+
+3.7.4 Removal Analysis Report
+Report Command:report_exceptions -removal -max_paths 5 -max_common_paths 1
+No timing exceptions to report!
+
+3.8 Timing Constraints Report
+  SDC Command Type    State                                 Detail Command                               
+ ================== ========= ========================================================================== 
+  TC_CLOCK           Actived   create_clock -name sys_clk -period 20 -waveform {0 10} [get_ports {clk}]  
+

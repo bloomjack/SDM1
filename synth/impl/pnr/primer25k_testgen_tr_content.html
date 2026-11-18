@@ -1,0 +1,6621 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html>
+<head>
+<title>Timing Analysis Report</title>
+<style type="text/css">
+@import url(../temp/style.css);
+body { font-family: Verdana, Arial, sans-serif; font-size: 12px; }
+div#content { width: 100%; margin: }
+hr { margin-top: 30px; margin-bottom: 30px; }
+h1, h3 { text-align: center; }
+h1 {margin-top: 50px; }
+table, th, td {white-space:pre; border: 1px solid #aaa; }
+table { border-collapse:collapse; margin-top: 10px; margin-bottom: 20px; width: 100%; }
+th, td { padding: 5px 5px 5px 5px; }
+th { color: #fff; font-weight: bold; background-color: #0084ff; }
+table.summary_table td.label { width: 24%; min-width: 200px; background-color: #dee8f4; }
+table.detail_table th.label {  min-width: 8%; width: 8%; }
+</style>
+</head>
+<body>
+<div id="content">
+<h1><a name="Message">Timing Messages</a></h1>
+<table class="summary_table">
+<tr>
+<td class="label">Report Title</td>
+<td>Timing Analysis Report</td>
+</tr>
+<tr>
+<td class="label">Design File</td>
+<td>D:\Gowin\Gowin_V1.9.12.04_x64\IDE\data\examples\primer25k_sdm\synth\impl\gwsynthesis\primer25k_testgen.vg</td>
+</tr>
+<tr>
+<td class="label">Physical Constraints File</td>
+<td>D:\Gowin\Gowin_V1.9.12.04_x64\IDE\data\examples\primer25k_sdm\synth\testgen.cst</td>
+</tr>
+<tr>
+<td class="label">Timing Constraint File</td>
+<td>D:\Gowin\Gowin_V1.9.12.04_x64\IDE\data\examples\primer25k_sdm\synth\testgen.sdc</td>
+</tr>
+<tr>
+<td class="label">Tool Version</td>
+<td>V1.9.12.04 (64-bit)</td>
+</tr>
+<tr>
+<td class="label">Part Number</td>
+<td>GW5A-LV25MG121NC1/I0</td>
+</tr>
+<tr>
+<td class="label">Device</td>
+<td>GW5A-25</td>
+</tr>
+<tr>
+<td class="label">Device Version</td>
+<td>B</td>
+</tr>
+<tr>
+<td class="label">Created Time</td>
+<td>Sun Nov 15 02:07:28 2026
+</td>
+</tr>
+<tr>
+<td class="label">Legal Announcement</td>
+<td>Copyright (C)2014-2026 Gowin Semiconductor Corporation. All rights reserved.</td>
+</tr>
+</table>
+<h1><a name="Summary">Timing Summaries</a></h1>
+<h2><a name="STA_Tool_Run_Summary">STA Tool Run Summary:</a></h2>
+<table class="summary_table">
+<tr>
+<td class="label">Setup Delay Model</td>
+<td>Slow 0.873V 0C C1/I0</td>
+</tr>
+<tr>
+<td class="label">Hold Delay Model</td>
+<td>Fast 0.927V 85C C1/I0</td>
+</tr>
+<tr>
+<td class="label">Numbers of Paths Analyzed</td>
+<td>19</td>
+</tr>
+<tr>
+<td class="label">Numbers of Endpoints Analyzed</td>
+<td>38</td>
+</tr>
+<tr>
+<td class="label">Numbers of Falling Endpoints</td>
+<td>0</td>
+</tr>
+<tr>
+<td class="label">Numbers of Setup Violated Endpoints</td>
+<td>0</td>
+</tr>
+<tr>
+<td class="label">Numbers of Hold Violated Endpoints</td>
+<td>0</td>
+</tr>
+</table>
+<h2><a name="Clock_Report">Clock Summary:</a></h2>
+<table class="detail_table">
+<tr>
+<th class="label">NO.</th>
+<th class="label">Clock Name</th>
+<th class="label">Type</th>
+<th class="label">Period</th>
+<th class="label">Frequency(MHz)</th>
+<th class="label">Rise</th>
+<th class="label">Fall</th>
+<th class="label">Source</th>
+<th class="label">Master</th>
+<th class="label">Objects</th>
+</tr>
+<tr>
+<td>1</td>
+<td>sys_clk</td>
+<td>Base</td>
+<td>20.000</td>
+<td>50.000
+<td>0.000</td>
+<td>10.000</td>
+<td></td>
+<td></td>
+<td>clk </td>
+</tr>
+</table>
+<h2><a name="Max_Frequency_Report">Max Frequency Summary:</a></h2>
+<table>
+<tr>
+<th>NO.</th>
+<th>Clock Name</th>
+<th>Constraint</th>
+<th>Actual Fmax</th>
+<th>Logic Level</th>
+<th>Entity</th>
+</tr>
+<tr>
+<td>1</td>
+<td>sys_clk</td>
+<td>50.000(MHz)</td>
+<td>413.918(MHz)</td>
+<td>3</td>
+<td>TOP</td>
+</tr>
+</table>
+<h2><a name="Total_Negative_Slack_Report">Total Negative Slack Summary:</a></h2>
+<table class="detail_table">
+<tr>
+<th class="label">Clock Name</th>
+<th class="label">Analysis Type</th>
+<th class="label">Endpoints TNS</th>
+<th class="label">Number of Endpoints</th>
+</tr>
+<tr>
+<td>sys_clk</td>
+<td>Setup</td>
+<td>0.000</td>
+<td>0</td>
+</tr>
+<tr>
+<td>sys_clk</td>
+<td>Hold</td>
+<td>0.000</td>
+<td>0</td>
+</tr>
+</table>
+<h1><a name="Detail">Timing Details</a></h1>
+<h2><a name="All_Path_Slack_Table">Path Slacks Table:</a></h2>
+<h3><a name="Setup_Slack_Table">Setup Paths Table</a></h3>
+<h4>Report Command:report_timing -setup -max_paths 25 -max_common_paths 1</h4>
+<table class="detail_table">
+<tr>
+<th class="label">Path Number</th>
+<th class="label">Path Slack</th>
+<th class="label">From Node</th>
+<th class="label">To Node</th>
+<th class="label">From Clock</th>
+<th class="label">To Clock</th>
+<th class="label">Relation</th>
+<th class="label">Clock Skew</th>
+<th class="label">Data Delay</th>
+</tr>
+<tr>
+<td>1</td>
+<td>17.584</td>
+<td>phase_26_s0/Q</td>
+<td>phase_30_s0/D</td>
+<td>sys_clk:[R]</td>
+<td>sys_clk:[R]</td>
+<td>20.000</td>
+<td>-0.008</td>
+<td>2.367</td>
+</tr>
+<tr>
+<td>2</td>
+<td>17.586</td>
+<td>phase_26_s0/Q</td>
+<td>phase_31_s0/D</td>
+<td>sys_clk:[R]</td>
+<td>sys_clk:[R]</td>
+<td>20.000</td>
+<td>-0.008</td>
+<td>2.365</td>
+</tr>
+<tr>
+<td>3</td>
+<td>17.666</td>
+<td>phase_26_s0/Q</td>
+<td>phase_28_s0/D</td>
+<td>sys_clk:[R]</td>
+<td>sys_clk:[R]</td>
+<td>20.000</td>
+<td>0.000</td>
+<td>2.277</td>
+</tr>
+<tr>
+<td>4</td>
+<td>17.676</td>
+<td>phase_26_s0/Q</td>
+<td>phase_29_s0/D</td>
+<td>sys_clk:[R]</td>
+<td>sys_clk:[R]</td>
+<td>20.000</td>
+<td>-0.008</td>
+<td>2.275</td>
+</tr>
+<tr>
+<td>5</td>
+<td>17.758</td>
+<td>phase_26_s0/Q</td>
+<td>phase_27_s0/D</td>
+<td>sys_clk:[R]</td>
+<td>sys_clk:[R]</td>
+<td>20.000</td>
+<td>0.000</td>
+<td>2.185</td>
+</tr>
+<tr>
+<td>6</td>
+<td>17.907</td>
+<td>phase_26_s0/Q</td>
+<td>phase_26_s0/D</td>
+<td>sys_clk:[R]</td>
+<td>sys_clk:[R]</td>
+<td>20.000</td>
+<td>0.000</td>
+<td>2.035</td>
+</tr>
+<tr>
+<td>7</td>
+<td>18.687</td>
+<td>phase_23_s0/Q</td>
+<td>phase_24_s0/D</td>
+<td>sys_clk:[R]</td>
+<td>sys_clk:[R]</td>
+<td>20.000</td>
+<td>0.000</td>
+<td>1.255</td>
+</tr>
+<tr>
+<td>8</td>
+<td>18.689</td>
+<td>phase_23_s0/Q</td>
+<td>phase_25_s0/D</td>
+<td>sys_clk:[R]</td>
+<td>sys_clk:[R]</td>
+<td>20.000</td>
+<td>0.000</td>
+<td>1.253</td>
+</tr>
+<tr>
+<td>9</td>
+<td>18.803</td>
+<td>phase_23_s0/Q</td>
+<td>phase_23_s0/D</td>
+<td>sys_clk:[R]</td>
+<td>sys_clk:[R]</td>
+<td>20.000</td>
+<td>0.000</td>
+<td>1.140</td>
+</tr>
+<tr>
+<td>10</td>
+<td>19.020</td>
+<td>phase_22_s0/Q</td>
+<td>phase_22_s0/D</td>
+<td>sys_clk:[R]</td>
+<td>sys_clk:[R]</td>
+<td>20.000</td>
+<td>0.000</td>
+<td>0.923</td>
+</tr>
+</table>
+<h3><a name="Hold_Slack_Table">Hold Paths Table</a></h3>
+<h4>Report Command:report_timing -hold -max_paths 25 -max_common_paths 1</h4>
+<table class="detail_table">
+<tr>
+<th class="label">Path Number</th>
+<th class="label">Path Slack</th>
+<th class="label">From Node</th>
+<th class="label">To Node</th>
+<th class="label">From Clock</th>
+<th class="label">To Clock</th>
+<th class="label">Relation</th>
+<th class="label">Clock Skew</th>
+<th class="label">Data Delay</th>
+</tr>
+<tr>
+<td>1</td>
+<td>0.355</td>
+<td>phase_29_s0/Q</td>
+<td>phase_29_s0/D</td>
+<td>sys_clk:[R]</td>
+<td>sys_clk:[R]</td>
+<td>0.000</td>
+<td>0.000</td>
+<td>0.366</td>
+</tr>
+<tr>
+<td>2</td>
+<td>0.357</td>
+<td>phase_31_s0/Q</td>
+<td>phase_31_s0/D</td>
+<td>sys_clk:[R]</td>
+<td>sys_clk:[R]</td>
+<td>0.000</td>
+<td>0.000</td>
+<td>0.369</td>
+</tr>
+<tr>
+<td>3</td>
+<td>0.365</td>
+<td>phase_25_s0/Q</td>
+<td>phase_25_s0/D</td>
+<td>sys_clk:[R]</td>
+<td>sys_clk:[R]</td>
+<td>0.000</td>
+<td>0.000</td>
+<td>0.377</td>
+</tr>
+<tr>
+<td>4</td>
+<td>0.402</td>
+<td>phase_29_s0/Q</td>
+<td>phase_30_s0/D</td>
+<td>sys_clk:[R]</td>
+<td>sys_clk:[R]</td>
+<td>0.000</td>
+<td>0.000</td>
+<td>0.425</td>
+</tr>
+<tr>
+<td>5</td>
+<td>0.407</td>
+<td>phase_23_s0/Q</td>
+<td>phase_23_s0/D</td>
+<td>sys_clk:[R]</td>
+<td>sys_clk:[R]</td>
+<td>0.000</td>
+<td>0.000</td>
+<td>0.429</td>
+</tr>
+<tr>
+<td>6</td>
+<td>0.409</td>
+<td>phase_25_s0/Q</td>
+<td>phase_27_s0/D</td>
+<td>sys_clk:[R]</td>
+<td>sys_clk:[R]</td>
+<td>0.000</td>
+<td>0.000</td>
+<td>0.431</td>
+</tr>
+<tr>
+<td>7</td>
+<td>0.413</td>
+<td>phase_25_s0/Q</td>
+<td>phase_26_s0/D</td>
+<td>sys_clk:[R]</td>
+<td>sys_clk:[R]</td>
+<td>0.000</td>
+<td>0.000</td>
+<td>0.436</td>
+</tr>
+<tr>
+<td>8</td>
+<td>0.414</td>
+<td>phase_28_s0/Q</td>
+<td>phase_28_s0/D</td>
+<td>sys_clk:[R]</td>
+<td>sys_clk:[R]</td>
+<td>0.000</td>
+<td>0.000</td>
+<td>0.426</td>
+</tr>
+<tr>
+<td>9</td>
+<td>0.417</td>
+<td>phase_24_s0/Q</td>
+<td>phase_24_s0/D</td>
+<td>sys_clk:[R]</td>
+<td>sys_clk:[R]</td>
+<td>0.000</td>
+<td>0.000</td>
+<td>0.428</td>
+</tr>
+<tr>
+<td>10</td>
+<td>0.426</td>
+<td>phase_22_s0/Q</td>
+<td>phase_22_s0/D</td>
+<td>sys_clk:[R]</td>
+<td>sys_clk:[R]</td>
+<td>0.000</td>
+<td>0.000</td>
+<td>0.437</td>
+</tr>
+</table>
+<h3><a name="Recovery_Slack_Table">Recovery Paths Table</a></h3>
+<h4>Report Command:report_timing -recovery -max_paths 25 -max_common_paths 1</h4>
+<h4>Nothing to report!</h4>
+<h3><a name="Removal_Slack_Table">Removal Paths Table</a></h3>
+<h4>Report Command:report_timing -removal -max_paths 25 -max_common_paths 1</h4>
+<h4>Nothing to report!</h4>
+<h2><a name="MIN_PULSE_WIDTH_TABLE">Minimum Pulse Width Table:</a></h2>
+<table class="detail_table">
+<tr>
+<th class="label">Number</th>
+<th class="label">Slack</th>
+<th class="label">Actual Width</th>
+<th class="label">Required Width</th>
+<th class="label">Type</th>
+<th class="label">Clock</th>
+<th class="label">Objects</th>
+</tr>
+<h4>Report Command:report_min_pulse_width -nworst 10 -detail</h4>
+<tr>
+<td>1</td>
+<td>8.228</td>
+<td>8.453</td>
+<td>0.225</td>
+<td>Low Pulse Width</td>
+<td>sys_clk</td>
+<td>phase_30_s0</td>
+</tr>
+<tr>
+<td>2</td>
+<td>8.228</td>
+<td>8.453</td>
+<td>0.225</td>
+<td>Low Pulse Width</td>
+<td>sys_clk</td>
+<td>phase_29_s0</td>
+</tr>
+<tr>
+<td>3</td>
+<td>8.228</td>
+<td>8.453</td>
+<td>0.225</td>
+<td>Low Pulse Width</td>
+<td>sys_clk</td>
+<td>phase_31_s0</td>
+</tr>
+<tr>
+<td>4</td>
+<td>8.233</td>
+<td>8.458</td>
+<td>0.225</td>
+<td>Low Pulse Width</td>
+<td>sys_clk</td>
+<td>phase_28_s0</td>
+</tr>
+<tr>
+<td>5</td>
+<td>8.233</td>
+<td>8.458</td>
+<td>0.225</td>
+<td>Low Pulse Width</td>
+<td>sys_clk</td>
+<td>phase_24_s0</td>
+</tr>
+<tr>
+<td>6</td>
+<td>8.233</td>
+<td>8.458</td>
+<td>0.225</td>
+<td>Low Pulse Width</td>
+<td>sys_clk</td>
+<td>phase_25_s0</td>
+</tr>
+<tr>
+<td>7</td>
+<td>8.233</td>
+<td>8.458</td>
+<td>0.225</td>
+<td>Low Pulse Width</td>
+<td>sys_clk</td>
+<td>phase_26_s0</td>
+</tr>
+<tr>
+<td>8</td>
+<td>8.233</td>
+<td>8.458</td>
+<td>0.225</td>
+<td>Low Pulse Width</td>
+<td>sys_clk</td>
+<td>phase_27_s0</td>
+</tr>
+<tr>
+<td>9</td>
+<td>8.233</td>
+<td>8.458</td>
+<td>0.225</td>
+<td>Low Pulse Width</td>
+<td>sys_clk</td>
+<td>phase_22_s0</td>
+</tr>
+<tr>
+<td>10</td>
+<td>8.233</td>
+<td>8.458</td>
+<td>0.225</td>
+<td>Low Pulse Width</td>
+<td>sys_clk</td>
+<td>phase_23_s0</td>
+</tr>
+</table>
+<h2><a name="Timing_Report_by_Analysis_Type">Timing Report By Analysis Type:</a></h2>
+<h3><a name="Setup_Analysis">Setup Analysis Report</a></h3>
+<h4>Report Command:report_timing -setup -max_paths 25 -max_common_paths 1</h4>
+<h3>Path1</h3>
+<p><b>Path Summary:</b></p>
+<table class="summary_table">
+<tr>
+<td class="label">Slack</td>
+<td>17.584</td>
+</tr>
+<tr>
+<td class="label">Data Arrival Time</td>
+<td>5.149</td>
+</tr>
+<tr>
+<td class="label">Data Required Time</td>
+<td>22.733</td>
+</tr>
+<tr>
+<td class="label">From</td>
+<td>phase_26_s0</td>
+</tr>
+<tr>
+<td class="label">To</td>
+<td>phase_30_s0</td>
+</tr>
+<tr>
+<td class="label">Launch Clk</td>
+<td>sys_clk:[R]</td>
+</tr>
+<tr>
+<td class="label">Latch Clk</td>
+<td>sys_clk:[R]</td>
+</tr>
+</table>
+<p><b>Data Arrival Path:</b></p>
+<table class="detail_table">
+<tr>
+<th class="label">AT</th>
+<th class="label">DELAY</th>
+<th class="label">TYPE</th>
+<th class="label">RF</th>
+<th class="label">FANOUT</th>
+<th class="label">LOC</th>
+<th>NODE</th>
+</tr>
+<tr>
+<td>0.000</td>
+<td>0.000</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td>active clock edge time</td>
+</tr>
+<tr>
+<td>0.000</td>
+<td>0.000</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td>sys_clk</td>
+</tr>
+<tr>
+<td>0.000</td>
+<td>0.000</td>
+<td>tCL</td>
+<td>RR</td>
+<td>1</td>
+<td>IOB12[A]</td>
+<td>clk_ibuf/I</td>
+</tr>
+<tr>
+<td>1.046</td>
+<td>1.046</td>
+<td>tINS</td>
+<td>RR</td>
+<td>10</td>
+<td>IOB12[A]</td>
+<td>clk_ibuf/O</td>
+</tr>
+<tr>
+<td>2.782</td>
+<td>1.736</td>
+<td>tNET</td>
+<td>RR</td>
+<td>1</td>
+<td>R27C51[1][B]</td>
+<td>phase_26_s0/CLK</td>
+</tr>
+<tr>
+<td>3.127</td>
+<td>0.344</td>
+<td>tC2Q</td>
+<td>RR</td>
+<td>257</td>
+<td>R27C51[1][B]</td>
+<td style=" font-weight:bold;">phase_26_s0/Q</td>
+</tr>
+<tr>
+<td>4.305</td>
+<td>1.178</td>
+<td>tNET</td>
+<td>RR</td>
+<td>2</td>
+<td>R27C51[1][B]</td>
+<td>n11_s/I1</td>
+</tr>
+<tr>
+<td>4.748</td>
+<td>0.443</td>
+<td>tINS</td>
+<td>RR</td>
+<td>1</td>
+<td>R27C51[1][B]</td>
+<td style=" background: #97FFFF;">n11_s/COUT</td>
+</tr>
+<tr>
+<td>4.748</td>
+<td>0.000</td>
+<td>tNET</td>
+<td>RR</td>
+<td>2</td>
+<td>R27C51[2][A]</td>
+<td>n10_s/CIN</td>
+</tr>
+<tr>
+<td>4.793</td>
+<td>0.045</td>
+<td>tINS</td>
+<td>RR</td>
+<td>1</td>
+<td>R27C51[2][A]</td>
+<td style=" background: #97FFFF;">n10_s/COUT</td>
+</tr>
+<tr>
+<td>4.793</td>
+<td>0.000</td>
+<td>tNET</td>
+<td>RR</td>
+<td>2</td>
+<td>R27C51[2][B]</td>
+<td>n9_s/CIN</td>
+</tr>
+<tr>
+<td>4.838</td>
+<td>0.045</td>
+<td>tINS</td>
+<td>RR</td>
+<td>1</td>
+<td>R27C51[2][B]</td>
+<td style=" background: #97FFFF;">n9_s/COUT</td>
+</tr>
+<tr>
+<td>4.838</td>
+<td>0.000</td>
+<td>tNET</td>
+<td>RR</td>
+<td>2</td>
+<td>R27C52[0][A]</td>
+<td>n8_s/CIN</td>
+</tr>
+<tr>
+<td>4.883</td>
+<td>0.045</td>
+<td>tINS</td>
+<td>RR</td>
+<td>1</td>
+<td>R27C52[0][A]</td>
+<td style=" background: #97FFFF;">n8_s/COUT</td>
+</tr>
+<tr>
+<td>4.883</td>
+<td>0.000</td>
+<td>tNET</td>
+<td>RR</td>
+<td>2</td>
+<td>R27C52[0][B]</td>
+<td>n7_s/CIN</td>
+</tr>
+<tr>
+<td>5.149</td>
+<td>0.267</td>
+<td>tINS</td>
+<td>RR</td>
+<td>1</td>
+<td>R27C52[0][B]</td>
+<td style=" background: #97FFFF;">n7_s/SUM</td>
+</tr>
+<tr>
+<td>5.149</td>
+<td>0.000</td>
+<td>tNET</td>
+<td>RR</td>
+<td>1</td>
+<td>R27C52[0][B]</td>
+<td style=" font-weight:bold;">phase_30_s0/D</td>
+</tr>
+</table>
+<p><b>Data Required Path:</b></p>
+<table class="detail_table">
+<tr>
+<th class="label">AT</th>
+<th class="label">DELAY</th>
+<th class="label">TYPE</th>
+<th class="label">RF</th>
+<th class="label">FANOUT</th>
+<th class="label">LOC</th>
+<th>NODE</th>
+</tr>
+<tr>
+<td>20.000</td>
+<td>20.000</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td>active clock edge time</td>
+</tr>
+<tr>
+<td>20.000</td>
+<td>0.000</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td>sys_clk</td>
+</tr>
+<tr>
+<td>20.000</td>
+<td>0.000</td>
+<td>tCL</td>
+<td>RR</td>
+<td>1</td>
+<td>IOB12[A]</td>
+<td>clk_ibuf/I</td>
+</tr>
+<tr>
+<td>21.046</td>
+<td>1.046</td>
+<td>tINS</td>
+<td>RR</td>
+<td>10</td>
+<td>IOB12[A]</td>
+<td>clk_ibuf/O</td>
+</tr>
+<tr>
+<td>22.791</td>
+<td>1.745</td>
+<td>tNET</td>
+<td>RR</td>
+<td>1</td>
+<td>R27C52[0][B]</td>
+<td>phase_30_s0/CLK</td>
+</tr>
+<tr>
+<td>22.733</td>
+<td>-0.057</td>
+<td>tSu</td>
+<td></td>
+<td>1</td>
+<td>R27C52[0][B]</td>
+<td>phase_30_s0</td>
+</tr>
+</table>
+<p><b>Path Statistics:</b></p>
+<table class="summary_table">
+<tr>
+<td class="label">Clock Skew</td>
+<td>0.008</td>
+</tr>
+<tr>
+<td class="label">Setup Relationship </td>
+<td>20.000</td>
+</tr>
+<tr>
+<td class="label">Logic Level</td>
+<td>3</td>
+</tr>
+<tr>
+<td class="label">Arrival Clock Path Delay</td>
+<td>cell: 1.046, 37.593%; route: 1.736, 62.407%</td>
+</tr>
+<tr>
+<td class="label">Arrival Data Path Delay</td>
+<td>cell: 0.845, 35.694%; route: 1.178, 49.762%; tC2Q: 0.344, 14.544%</td>
+</tr>
+<tr>
+<td class="label">Required Clock Path Delay</td>
+<td>cell: 1.046, 37.479%; route: 1.745, 62.521%</td>
+</tr>
+</table>
+<h3>Path2</h3>
+<p><b>Path Summary:</b></p>
+<table class="summary_table">
+<tr>
+<td class="label">Slack</td>
+<td>17.586</td>
+</tr>
+<tr>
+<td class="label">Data Arrival Time</td>
+<td>5.147</td>
+</tr>
+<tr>
+<td class="label">Data Required Time</td>
+<td>22.733</td>
+</tr>
+<tr>
+<td class="label">From</td>
+<td>phase_26_s0</td>
+</tr>
+<tr>
+<td class="label">To</td>
+<td>phase_31_s0</td>
+</tr>
+<tr>
+<td class="label">Launch Clk</td>
+<td>sys_clk:[R]</td>
+</tr>
+<tr>
+<td class="label">Latch Clk</td>
+<td>sys_clk:[R]</td>
+</tr>
+</table>
+<p><b>Data Arrival Path:</b></p>
+<table class="detail_table">
+<tr>
+<th class="label">AT</th>
+<th class="label">DELAY</th>
+<th class="label">TYPE</th>
+<th class="label">RF</th>
+<th class="label">FANOUT</th>
+<th class="label">LOC</th>
+<th>NODE</th>
+</tr>
+<tr>
+<td>0.000</td>
+<td>0.000</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td>active clock edge time</td>
+</tr>
+<tr>
+<td>0.000</td>
+<td>0.000</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td>sys_clk</td>
+</tr>
+<tr>
+<td>0.000</td>
+<td>0.000</td>
+<td>tCL</td>
+<td>RR</td>
+<td>1</td>
+<td>IOB12[A]</td>
+<td>clk_ibuf/I</td>
+</tr>
+<tr>
+<td>1.046</td>
+<td>1.046</td>
+<td>tINS</td>
+<td>RR</td>
+<td>10</td>
+<td>IOB12[A]</td>
+<td>clk_ibuf/O</td>
+</tr>
+<tr>
+<td>2.782</td>
+<td>1.736</td>
+<td>tNET</td>
+<td>RR</td>
+<td>1</td>
+<td>R27C51[1][B]</td>
+<td>phase_26_s0/CLK</td>
+</tr>
+<tr>
+<td>3.127</td>
+<td>0.344</td>
+<td>tC2Q</td>
+<td>RR</td>
+<td>257</td>
+<td>R27C51[1][B]</td>
+<td style=" font-weight:bold;">phase_26_s0/Q</td>
+</tr>
+<tr>
+<td>4.305</td>
+<td>1.178</td>
+<td>tNET</td>
+<td>RR</td>
+<td>2</td>
+<td>R27C51[1][B]</td>
+<td>n11_s/I1</td>
+</tr>
+<tr>
+<td>4.748</td>
+<td>0.443</td>
+<td>tINS</td>
+<td>RR</td>
+<td>1</td>
+<td>R27C51[1][B]</td>
+<td style=" background: #97FFFF;">n11_s/COUT</td>
+</tr>
+<tr>
+<td>4.748</td>
+<td>0.000</td>
+<td>tNET</td>
+<td>RR</td>
+<td>2</td>
+<td>R27C51[2][A]</td>
+<td>n10_s/CIN</td>
+</tr>
+<tr>
+<td>4.793</td>
+<td>0.045</td>
+<td>tINS</td>
+<td>RR</td>
+<td>1</td>
+<td>R27C51[2][A]</td>
+<td style=" background: #97FFFF;">n10_s/COUT</td>
+</tr>
+<tr>
+<td>4.793</td>
+<td>0.000</td>
+<td>tNET</td>
+<td>RR</td>
+<td>2</td>
+<td>R27C51[2][B]</td>
+<td>n9_s/CIN</td>
+</tr>
+<tr>
+<td>4.838</td>
+<td>0.045</td>
+<td>tINS</td>
+<td>RR</td>
+<td>1</td>
+<td>R27C51[2][B]</td>
+<td style=" background: #97FFFF;">n9_s/COUT</td>
+</tr>
+<tr>
+<td>4.838</td>
+<td>0.000</td>
+<td>tNET</td>
+<td>RR</td>
+<td>2</td>
+<td>R27C52[0][A]</td>
+<td>n8_s/CIN</td>
+</tr>
+<tr>
+<td>4.883</td>
+<td>0.045</td>
+<td>tINS</td>
+<td>RR</td>
+<td>1</td>
+<td>R27C52[0][A]</td>
+<td style=" background: #97FFFF;">n8_s/COUT</td>
+</tr>
+<tr>
+<td>4.883</td>
+<td>0.000</td>
+<td>tNET</td>
+<td>RR</td>
+<td>2</td>
+<td>R27C52[0][B]</td>
+<td>n7_s/CIN</td>
+</tr>
+<tr>
+<td>4.928</td>
+<td>0.045</td>
+<td>tINS</td>
+<td>RR</td>
+<td>1</td>
+<td>R27C52[0][B]</td>
+<td style=" background: #97FFFF;">n7_s/COUT</td>
+</tr>
+<tr>
+<td>4.928</td>
+<td>0.000</td>
+<td>tNET</td>
+<td>RR</td>
+<td>2</td>
+<td>R27C52[1][A]</td>
+<td>n6_s/CIN</td>
+</tr>
+<tr>
+<td>5.147</td>
+<td>0.219</td>
+<td>tINS</td>
+<td>RR</td>
+<td>1</td>
+<td>R27C52[1][A]</td>
+<td style=" background: #97FFFF;">n6_s/SUM</td>
+</tr>
+<tr>
+<td>5.147</td>
+<td>0.000</td>
+<td>tNET</td>
+<td>RR</td>
+<td>1</td>
+<td>R27C52[1][A]</td>
+<td style=" font-weight:bold;">phase_31_s0/D</td>
+</tr>
+</table>
+<p><b>Data Required Path:</b></p>
+<table class="detail_table">
+<tr>
+<th class="label">AT</th>
+<th class="label">DELAY</th>
+<th class="label">TYPE</th>
+<th class="label">RF</th>
+<th class="label">FANOUT</th>
+<th class="label">LOC</th>
+<th>NODE</th>
+</tr>
+<tr>
+<td>20.000</td>
+<td>20.000</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td>active clock edge time</td>
+</tr>
+<tr>
+<td>20.000</td>
+<td>0.000</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td>sys_clk</td>
+</tr>
+<tr>
+<td>20.000</td>
+<td>0.000</td>
+<td>tCL</td>
+<td>RR</td>
+<td>1</td>
+<td>IOB12[A]</td>
+<td>clk_ibuf/I</td>
+</tr>
+<tr>
+<td>21.046</td>
+<td>1.046</td>
+<td>tINS</td>
+<td>RR</td>
+<td>10</td>
+<td>IOB12[A]</td>
+<td>clk_ibuf/O</td>
+</tr>
+<tr>
+<td>22.791</td>
+<td>1.745</td>
+<td>tNET</td>
+<td>RR</td>
+<td>1</td>
+<td>R27C52[1][A]</td>
+<td>phase_31_s0/CLK</td>
+</tr>
+<tr>
+<td>22.733</td>
+<td>-0.057</td>
+<td>tSu</td>
+<td></td>
+<td>1</td>
+<td>R27C52[1][A]</td>
+<td>phase_31_s0</td>
+</tr>
+</table>
+<p><b>Path Statistics:</b></p>
+<table class="summary_table">
+<tr>
+<td class="label">Clock Skew</td>
+<td>0.008</td>
+</tr>
+<tr>
+<td class="label">Setup Relationship </td>
+<td>20.000</td>
+</tr>
+<tr>
+<td class="label">Logic Level</td>
+<td>3</td>
+</tr>
+<tr>
+<td class="label">Arrival Clock Path Delay</td>
+<td>cell: 1.046, 37.593%; route: 1.736, 62.407%</td>
+</tr>
+<tr>
+<td class="label">Arrival Data Path Delay</td>
+<td>cell: 0.843, 35.633%; route: 1.178, 49.810%; tC2Q: 0.344, 14.558%</td>
+</tr>
+<tr>
+<td class="label">Required Clock Path Delay</td>
+<td>cell: 1.046, 37.479%; route: 1.745, 62.521%</td>
+</tr>
+</table>
+<h3>Path3</h3>
+<p><b>Path Summary:</b></p>
+<table class="summary_table">
+<tr>
+<td class="label">Slack</td>
+<td>17.666</td>
+</tr>
+<tr>
+<td class="label">Data Arrival Time</td>
+<td>5.059</td>
+</tr>
+<tr>
+<td class="label">Data Required Time</td>
+<td>22.725</td>
+</tr>
+<tr>
+<td class="label">From</td>
+<td>phase_26_s0</td>
+</tr>
+<tr>
+<td class="label">To</td>
+<td>phase_28_s0</td>
+</tr>
+<tr>
+<td class="label">Launch Clk</td>
+<td>sys_clk:[R]</td>
+</tr>
+<tr>
+<td class="label">Latch Clk</td>
+<td>sys_clk:[R]</td>
+</tr>
+</table>
+<p><b>Data Arrival Path:</b></p>
+<table class="detail_table">
+<tr>
+<th class="label">AT</th>
+<th class="label">DELAY</th>
+<th class="label">TYPE</th>
+<th class="label">RF</th>
+<th class="label">FANOUT</th>
+<th class="label">LOC</th>
+<th>NODE</th>
+</tr>
+<tr>
+<td>0.000</td>
+<td>0.000</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td>active clock edge time</td>
+</tr>
+<tr>
+<td>0.000</td>
+<td>0.000</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td>sys_clk</td>
+</tr>
+<tr>
+<td>0.000</td>
+<td>0.000</td>
+<td>tCL</td>
+<td>RR</td>
+<td>1</td>
+<td>IOB12[A]</td>
+<td>clk_ibuf/I</td>
+</tr>
+<tr>
+<td>1.046</td>
+<td>1.046</td>
+<td>tINS</td>
+<td>RR</td>
+<td>10</td>
+<td>IOB12[A]</td>
+<td>clk_ibuf/O</td>
+</tr>
+<tr>
+<td>2.782</td>
+<td>1.736</td>
+<td>tNET</td>
+<td>RR</td>
+<td>1</td>
+<td>R27C51[1][B]</td>
+<td>phase_26_s0/CLK</td>
+</tr>
+<tr>
+<td>3.127</td>
+<td>0.344</td>
+<td>tC2Q</td>
+<td>RR</td>
+<td>257</td>
+<td>R27C51[1][B]</td>
+<td style=" font-weight:bold;">phase_26_s0/Q</td>
+</tr>
+<tr>
+<td>4.305</td>
+<td>1.178</td>
+<td>tNET</td>
+<td>RR</td>
+<td>2</td>
+<td>R27C51[1][B]</td>
+<td>n11_s/I1</td>
+</tr>
+<tr>
+<td>4.748</td>
+<td>0.443</td>
+<td>tINS</td>
+<td>RR</td>
+<td>1</td>
+<td>R27C51[1][B]</td>
+<td style=" background: #97FFFF;">n11_s/COUT</td>
+</tr>
+<tr>
+<td>4.748</td>
+<td>0.000</td>
+<td>tNET</td>
+<td>RR</td>
+<td>2</td>
+<td>R27C51[2][A]</td>
+<td>n10_s/CIN</td>
+</tr>
+<tr>
+<td>4.793</td>
+<td>0.045</td>
+<td>tINS</td>
+<td>RR</td>
+<td>1</td>
+<td>R27C51[2][A]</td>
+<td style=" background: #97FFFF;">n10_s/COUT</td>
+</tr>
+<tr>
+<td>4.793</td>
+<td>0.000</td>
+<td>tNET</td>
+<td>RR</td>
+<td>2</td>
+<td>R27C51[2][B]</td>
+<td>n9_s/CIN</td>
+</tr>
+<tr>
+<td>5.059</td>
+<td>0.267</td>
+<td>tINS</td>
+<td>RR</td>
+<td>1</td>
+<td>R27C51[2][B]</td>
+<td style=" background: #97FFFF;">n9_s/SUM</td>
+</tr>
+<tr>
+<td>5.059</td>
+<td>0.000</td>
+<td>tNET</td>
+<td>RR</td>
+<td>1</td>
+<td>R27C51[2][B]</td>
+<td style=" font-weight:bold;">phase_28_s0/D</td>
+</tr>
+</table>
+<p><b>Data Required Path:</b></p>
+<table class="detail_table">
+<tr>
+<th class="label">AT</th>
+<th class="label">DELAY</th>
+<th class="label">TYPE</th>
+<th class="label">RF</th>
+<th class="label">FANOUT</th>
+<th class="label">LOC</th>
+<th>NODE</th>
+</tr>
+<tr>
+<td>20.000</td>
+<td>20.000</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td>active clock edge time</td>
+</tr>
+<tr>
+<td>20.000</td>
+<td>0.000</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td>sys_clk</td>
+</tr>
+<tr>
+<td>20.000</td>
+<td>0.000</td>
+<td>tCL</td>
+<td>RR</td>
+<td>1</td>
+<td>IOB12[A]</td>
+<td>clk_ibuf/I</td>
+</tr>
+<tr>
+<td>21.046</td>
+<td>1.046</td>
+<td>tINS</td>
+<td>RR</td>
+<td>10</td>
+<td>IOB12[A]</td>
+<td>clk_ibuf/O</td>
+</tr>
+<tr>
+<td>22.782</td>
+<td>1.736</td>
+<td>tNET</td>
+<td>RR</td>
+<td>1</td>
+<td>R27C51[2][B]</td>
+<td>phase_28_s0/CLK</td>
+</tr>
+<tr>
+<td>22.725</td>
+<td>-0.057</td>
+<td>tSu</td>
+<td></td>
+<td>1</td>
+<td>R27C51[2][B]</td>
+<td>phase_28_s0</td>
+</tr>
+</table>
+<p><b>Path Statistics:</b></p>
+<table class="summary_table">
+<tr>
+<td class="label">Clock Skew</td>
+<td>0.000</td>
+</tr>
+<tr>
+<td class="label">Setup Relationship </td>
+<td>20.000</td>
+</tr>
+<tr>
+<td class="label">Logic Level</td>
+<td>3</td>
+</tr>
+<tr>
+<td class="label">Arrival Clock Path Delay</td>
+<td>cell: 1.046, 37.593%; route: 1.736, 62.407%</td>
+</tr>
+<tr>
+<td class="label">Arrival Data Path Delay</td>
+<td>cell: 0.755, 33.152%; route: 1.178, 51.729%; tC2Q: 0.344, 15.119%</td>
+</tr>
+<tr>
+<td class="label">Required Clock Path Delay</td>
+<td>cell: 1.046, 37.593%; route: 1.736, 62.407%</td>
+</tr>
+</table>
+<h3>Path4</h3>
+<p><b>Path Summary:</b></p>
+<table class="summary_table">
+<tr>
+<td class="label">Slack</td>
+<td>17.676</td>
+</tr>
+<tr>
+<td class="label">Data Arrival Time</td>
+<td>5.057</td>
+</tr>
+<tr>
+<td class="label">Data Required Time</td>
+<td>22.733</td>
+</tr>
+<tr>
+<td class="label">From</td>
+<td>phase_26_s0</td>
+</tr>
+<tr>
+<td class="label">To</td>
+<td>phase_29_s0</td>
+</tr>
+<tr>
+<td class="label">Launch Clk</td>
+<td>sys_clk:[R]</td>
+</tr>
+<tr>
+<td class="label">Latch Clk</td>
+<td>sys_clk:[R]</td>
+</tr>
+</table>
+<p><b>Data Arrival Path:</b></p>
+<table class="detail_table">
+<tr>
+<th class="label">AT</th>
+<th class="label">DELAY</th>
+<th class="label">TYPE</th>
+<th class="label">RF</th>
+<th class="label">FANOUT</th>
+<th class="label">LOC</th>
+<th>NODE</th>
+</tr>
+<tr>
+<td>0.000</td>
+<td>0.000</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td>active clock edge time</td>
+</tr>
+<tr>
+<td>0.000</td>
+<td>0.000</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td>sys_clk</td>
+</tr>
+<tr>
+<td>0.000</td>
+<td>0.000</td>
+<td>tCL</td>
+<td>RR</td>
+<td>1</td>
+<td>IOB12[A]</td>
+<td>clk_ibuf/I</td>
+</tr>
+<tr>
+<td>1.046</td>
+<td>1.046</td>
+<td>tINS</td>
+<td>RR</td>
+<td>10</td>
+<td>IOB12[A]</td>
+<td>clk_ibuf/O</td>
+</tr>
+<tr>
+<td>2.782</td>
+<td>1.736</td>
+<td>tNET</td>
+<td>RR</td>
+<td>1</td>
+<td>R27C51[1][B]</td>
+<td>phase_26_s0/CLK</td>
+</tr>
+<tr>
+<td>3.127</td>
+<td>0.344</td>
+<td>tC2Q</td>
+<td>RR</td>
+<td>257</td>
+<td>R27C51[1][B]</td>
+<td style=" font-weight:bold;">phase_26_s0/Q</td>
+</tr>
+<tr>
+<td>4.305</td>
+<td>1.178</td>
+<td>tNET</td>
+<td>RR</td>
+<td>2</td>
+<td>R27C51[1][B]</td>
+<td>n11_s/I1</td>
+</tr>
+<tr>
+<td>4.748</td>
+<td>0.443</td>
+<td>tINS</td>
+<td>RR</td>
+<td>1</td>
+<td>R27C51[1][B]</td>
+<td style=" background: #97FFFF;">n11_s/COUT</td>
+</tr>
+<tr>
+<td>4.748</td>
+<td>0.000</td>
+<td>tNET</td>
+<td>RR</td>
+<td>2</td>
+<td>R27C51[2][A]</td>
+<td>n10_s/CIN</td>
+</tr>
+<tr>
+<td>4.793</td>
+<td>0.045</td>
+<td>tINS</td>
+<td>RR</td>
+<td>1</td>
+<td>R27C51[2][A]</td>
+<td style=" background: #97FFFF;">n10_s/COUT</td>
+</tr>
+<tr>
+<td>4.793</td>
+<td>0.000</td>
+<td>tNET</td>
+<td>RR</td>
+<td>2</td>
+<td>R27C51[2][B]</td>
+<td>n9_s/CIN</td>
+</tr>
+<tr>
+<td>4.838</td>
+<td>0.045</td>
+<td>tINS</td>
+<td>RR</td>
+<td>1</td>
+<td>R27C51[2][B]</td>
+<td style=" background: #97FFFF;">n9_s/COUT</td>
+</tr>
+<tr>
+<td>4.838</td>
+<td>0.000</td>
+<td>tNET</td>
+<td>RR</td>
+<td>2</td>
+<td>R27C52[0][A]</td>
+<td>n8_s/CIN</td>
+</tr>
+<tr>
+<td>5.057</td>
+<td>0.219</td>
+<td>tINS</td>
+<td>RR</td>
+<td>1</td>
+<td>R27C52[0][A]</td>
+<td style=" background: #97FFFF;">n8_s/SUM</td>
+</tr>
+<tr>
+<td>5.057</td>
+<td>0.000</td>
+<td>tNET</td>
+<td>RR</td>
+<td>1</td>
+<td>R27C52[0][A]</td>
+<td style=" font-weight:bold;">phase_29_s0/D</td>
+</tr>
+</table>
+<p><b>Data Required Path:</b></p>
+<table class="detail_table">
+<tr>
+<th class="label">AT</th>
+<th class="label">DELAY</th>
+<th class="label">TYPE</th>
+<th class="label">RF</th>
+<th class="label">FANOUT</th>
+<th class="label">LOC</th>
+<th>NODE</th>
+</tr>
+<tr>
+<td>20.000</td>
+<td>20.000</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td>active clock edge time</td>
+</tr>
+<tr>
+<td>20.000</td>
+<td>0.000</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td>sys_clk</td>
+</tr>
+<tr>
+<td>20.000</td>
+<td>0.000</td>
+<td>tCL</td>
+<td>RR</td>
+<td>1</td>
+<td>IOB12[A]</td>
+<td>clk_ibuf/I</td>
+</tr>
+<tr>
+<td>21.046</td>
+<td>1.046</td>
+<td>tINS</td>
+<td>RR</td>
+<td>10</td>
+<td>IOB12[A]</td>
+<td>clk_ibuf/O</td>
+</tr>
+<tr>
+<td>22.791</td>
+<td>1.745</td>
+<td>tNET</td>
+<td>RR</td>
+<td>1</td>
+<td>R27C52[0][A]</td>
+<td>phase_29_s0/CLK</td>
+</tr>
+<tr>
+<td>22.733</td>
+<td>-0.057</td>
+<td>tSu</td>
+<td></td>
+<td>1</td>
+<td>R27C52[0][A]</td>
+<td>phase_29_s0</td>
+</tr>
+</table>
+<p><b>Path Statistics:</b></p>
+<table class="summary_table">
+<tr>
+<td class="label">Clock Skew</td>
+<td>0.008</td>
+</tr>
+<tr>
+<td class="label">Setup Relationship </td>
+<td>20.000</td>
+</tr>
+<tr>
+<td class="label">Logic Level</td>
+<td>3</td>
+</tr>
+<tr>
+<td class="label">Arrival Clock Path Delay</td>
+<td>cell: 1.046, 37.593%; route: 1.736, 62.407%</td>
+</tr>
+<tr>
+<td class="label">Arrival Data Path Delay</td>
+<td>cell: 0.753, 33.086%; route: 1.178, 51.780%; tC2Q: 0.344, 15.134%</td>
+</tr>
+<tr>
+<td class="label">Required Clock Path Delay</td>
+<td>cell: 1.046, 37.479%; route: 1.745, 62.521%</td>
+</tr>
+</table>
+<h3>Path5</h3>
+<p><b>Path Summary:</b></p>
+<table class="summary_table">
+<tr>
+<td class="label">Slack</td>
+<td>17.758</td>
+</tr>
+<tr>
+<td class="label">Data Arrival Time</td>
+<td>4.967</td>
+</tr>
+<tr>
+<td class="label">Data Required Time</td>
+<td>22.725</td>
+</tr>
+<tr>
+<td class="label">From</td>
+<td>phase_26_s0</td>
+</tr>
+<tr>
+<td class="label">To</td>
+<td>phase_27_s0</td>
+</tr>
+<tr>
+<td class="label">Launch Clk</td>
+<td>sys_clk:[R]</td>
+</tr>
+<tr>
+<td class="label">Latch Clk</td>
+<td>sys_clk:[R]</td>
+</tr>
+</table>
+<p><b>Data Arrival Path:</b></p>
+<table class="detail_table">
+<tr>
+<th class="label">AT</th>
+<th class="label">DELAY</th>
+<th class="label">TYPE</th>
+<th class="label">RF</th>
+<th class="label">FANOUT</th>
+<th class="label">LOC</th>
+<th>NODE</th>
+</tr>
+<tr>
+<td>0.000</td>
+<td>0.000</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td>active clock edge time</td>
+</tr>
+<tr>
+<td>0.000</td>
+<td>0.000</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td>sys_clk</td>
+</tr>
+<tr>
+<td>0.000</td>
+<td>0.000</td>
+<td>tCL</td>
+<td>RR</td>
+<td>1</td>
+<td>IOB12[A]</td>
+<td>clk_ibuf/I</td>
+</tr>
+<tr>
+<td>1.046</td>
+<td>1.046</td>
+<td>tINS</td>
+<td>RR</td>
+<td>10</td>
+<td>IOB12[A]</td>
+<td>clk_ibuf/O</td>
+</tr>
+<tr>
+<td>2.782</td>
+<td>1.736</td>
+<td>tNET</td>
+<td>RR</td>
+<td>1</td>
+<td>R27C51[1][B]</td>
+<td>phase_26_s0/CLK</td>
+</tr>
+<tr>
+<td>3.127</td>
+<td>0.344</td>
+<td>tC2Q</td>
+<td>RR</td>
+<td>257</td>
+<td>R27C51[1][B]</td>
+<td style=" font-weight:bold;">phase_26_s0/Q</td>
+</tr>
+<tr>
+<td>4.305</td>
+<td>1.178</td>
+<td>tNET</td>
+<td>RR</td>
+<td>2</td>
+<td>R27C51[1][B]</td>
+<td>n11_s/I1</td>
+</tr>
+<tr>
+<td>4.748</td>
+<td>0.443</td>
+<td>tINS</td>
+<td>RR</td>
+<td>1</td>
+<td>R27C51[1][B]</td>
+<td style=" background: #97FFFF;">n11_s/COUT</td>
+</tr>
+<tr>
+<td>4.748</td>
+<td>0.000</td>
+<td>tNET</td>
+<td>RR</td>
+<td>2</td>
+<td>R27C51[2][A]</td>
+<td>n10_s/CIN</td>
+</tr>
+<tr>
+<td>4.967</td>
+<td>0.219</td>
+<td>tINS</td>
+<td>RR</td>
+<td>1</td>
+<td>R27C51[2][A]</td>
+<td style=" background: #97FFFF;">n10_s/SUM</td>
+</tr>
+<tr>
+<td>4.967</td>
+<td>0.000</td>
+<td>tNET</td>
+<td>RR</td>
+<td>1</td>
+<td>R27C51[2][A]</td>
+<td style=" font-weight:bold;">phase_27_s0/D</td>
+</tr>
+</table>
+<p><b>Data Required Path:</b></p>
+<table class="detail_table">
+<tr>
+<th class="label">AT</th>
+<th class="label">DELAY</th>
+<th class="label">TYPE</th>
+<th class="label">RF</th>
+<th class="label">FANOUT</th>
+<th class="label">LOC</th>
+<th>NODE</th>
+</tr>
+<tr>
+<td>20.000</td>
+<td>20.000</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td>active clock edge time</td>
+</tr>
+<tr>
+<td>20.000</td>
+<td>0.000</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td>sys_clk</td>
+</tr>
+<tr>
+<td>20.000</td>
+<td>0.000</td>
+<td>tCL</td>
+<td>RR</td>
+<td>1</td>
+<td>IOB12[A]</td>
+<td>clk_ibuf/I</td>
+</tr>
+<tr>
+<td>21.046</td>
+<td>1.046</td>
+<td>tINS</td>
+<td>RR</td>
+<td>10</td>
+<td>IOB12[A]</td>
+<td>clk_ibuf/O</td>
+</tr>
+<tr>
+<td>22.782</td>
+<td>1.736</td>
+<td>tNET</td>
+<td>RR</td>
+<td>1</td>
+<td>R27C51[2][A]</td>
+<td>phase_27_s0/CLK</td>
+</tr>
+<tr>
+<td>22.725</td>
+<td>-0.057</td>
+<td>tSu</td>
+<td></td>
+<td>1</td>
+<td>R27C51[2][A]</td>
+<td>phase_27_s0</td>
+</tr>
+</table>
+<p><b>Path Statistics:</b></p>
+<table class="summary_table">
+<tr>
+<td class="label">Clock Skew</td>
+<td>0.000</td>
+</tr>
+<tr>
+<td class="label">Setup Relationship </td>
+<td>20.000</td>
+</tr>
+<tr>
+<td class="label">Logic Level</td>
+<td>3</td>
+</tr>
+<tr>
+<td class="label">Arrival Clock Path Delay</td>
+<td>cell: 1.046, 37.593%; route: 1.736, 62.407%</td>
+</tr>
+<tr>
+<td class="label">Arrival Data Path Delay</td>
+<td>cell: 0.663, 30.330%; route: 1.178, 53.913%; tC2Q: 0.344, 15.757%</td>
+</tr>
+<tr>
+<td class="label">Required Clock Path Delay</td>
+<td>cell: 1.046, 37.593%; route: 1.736, 62.407%</td>
+</tr>
+</table>
+<h3>Path6</h3>
+<p><b>Path Summary:</b></p>
+<table class="summary_table">
+<tr>
+<td class="label">Slack</td>
+<td>17.907</td>
+</tr>
+<tr>
+<td class="label">Data Arrival Time</td>
+<td>4.818</td>
+</tr>
+<tr>
+<td class="label">Data Required Time</td>
+<td>22.725</td>
+</tr>
+<tr>
+<td class="label">From</td>
+<td>phase_26_s0</td>
+</tr>
+<tr>
+<td class="label">To</td>
+<td>phase_26_s0</td>
+</tr>
+<tr>
+<td class="label">Launch Clk</td>
+<td>sys_clk:[R]</td>
+</tr>
+<tr>
+<td class="label">Latch Clk</td>
+<td>sys_clk:[R]</td>
+</tr>
+</table>
+<p><b>Data Arrival Path:</b></p>
+<table class="detail_table">
+<tr>
+<th class="label">AT</th>
+<th class="label">DELAY</th>
+<th class="label">TYPE</th>
+<th class="label">RF</th>
+<th class="label">FANOUT</th>
+<th class="label">LOC</th>
+<th>NODE</th>
+</tr>
+<tr>
+<td>0.000</td>
+<td>0.000</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td>active clock edge time</td>
+</tr>
+<tr>
+<td>0.000</td>
+<td>0.000</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td>sys_clk</td>
+</tr>
+<tr>
+<td>0.000</td>
+<td>0.000</td>
+<td>tCL</td>
+<td>RR</td>
+<td>1</td>
+<td>IOB12[A]</td>
+<td>clk_ibuf/I</td>
+</tr>
+<tr>
+<td>1.046</td>
+<td>1.046</td>
+<td>tINS</td>
+<td>RR</td>
+<td>10</td>
+<td>IOB12[A]</td>
+<td>clk_ibuf/O</td>
+</tr>
+<tr>
+<td>2.782</td>
+<td>1.736</td>
+<td>tNET</td>
+<td>RR</td>
+<td>1</td>
+<td>R27C51[1][B]</td>
+<td>phase_26_s0/CLK</td>
+</tr>
+<tr>
+<td>3.127</td>
+<td>0.344</td>
+<td>tC2Q</td>
+<td>RR</td>
+<td>257</td>
+<td>R27C51[1][B]</td>
+<td style=" font-weight:bold;">phase_26_s0/Q</td>
+</tr>
+<tr>
+<td>4.305</td>
+<td>1.178</td>
+<td>tNET</td>
+<td>RR</td>
+<td>2</td>
+<td>R27C51[1][B]</td>
+<td>n11_s/I1</td>
+</tr>
+<tr>
+<td>4.818</td>
+<td>0.513</td>
+<td>tINS</td>
+<td>RR</td>
+<td>1</td>
+<td>R27C51[1][B]</td>
+<td style=" background: #97FFFF;">n11_s/SUM</td>
+</tr>
+<tr>
+<td>4.818</td>
+<td>0.000</td>
+<td>tNET</td>
+<td>RR</td>
+<td>1</td>
+<td>R27C51[1][B]</td>
+<td style=" font-weight:bold;">phase_26_s0/D</td>
+</tr>
+</table>
+<p><b>Data Required Path:</b></p>
+<table class="detail_table">
+<tr>
+<th class="label">AT</th>
+<th class="label">DELAY</th>
+<th class="label">TYPE</th>
+<th class="label">RF</th>
+<th class="label">FANOUT</th>
+<th class="label">LOC</th>
+<th>NODE</th>
+</tr>
+<tr>
+<td>20.000</td>
+<td>20.000</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td>active clock edge time</td>
+</tr>
+<tr>
+<td>20.000</td>
+<td>0.000</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td>sys_clk</td>
+</tr>
+<tr>
+<td>20.000</td>
+<td>0.000</td>
+<td>tCL</td>
+<td>RR</td>
+<td>1</td>
+<td>IOB12[A]</td>
+<td>clk_ibuf/I</td>
+</tr>
+<tr>
+<td>21.046</td>
+<td>1.046</td>
+<td>tINS</td>
+<td>RR</td>
+<td>10</td>
+<td>IOB12[A]</td>
+<td>clk_ibuf/O</td>
+</tr>
+<tr>
+<td>22.782</td>
+<td>1.736</td>
+<td>tNET</td>
+<td>RR</td>
+<td>1</td>
+<td>R27C51[1][B]</td>
+<td>phase_26_s0/CLK</td>
+</tr>
+<tr>
+<td>22.725</td>
+<td>-0.057</td>
+<td>tSu</td>
+<td></td>
+<td>1</td>
+<td>R27C51[1][B]</td>
+<td>phase_26_s0</td>
+</tr>
+</table>
+<p><b>Path Statistics:</b></p>
+<table class="summary_table">
+<tr>
+<td class="label">Clock Skew</td>
+<td>0.000</td>
+</tr>
+<tr>
+<td class="label">Setup Relationship </td>
+<td>20.000</td>
+</tr>
+<tr>
+<td class="label">Logic Level</td>
+<td>2</td>
+</tr>
+<tr>
+<td class="label">Arrival Clock Path Delay</td>
+<td>cell: 1.046, 37.593%; route: 1.736, 62.407%</td>
+</tr>
+<tr>
+<td class="label">Arrival Data Path Delay</td>
+<td>cell: 0.513, 25.207%; route: 1.178, 57.877%; tC2Q: 0.344, 16.915%</td>
+</tr>
+<tr>
+<td class="label">Required Clock Path Delay</td>
+<td>cell: 1.046, 37.593%; route: 1.736, 62.407%</td>
+</tr>
+</table>
+<h3>Path7</h3>
+<p><b>Path Summary:</b></p>
+<table class="summary_table">
+<tr>
+<td class="label">Slack</td>
+<td>18.687</td>
+</tr>
+<tr>
+<td class="label">Data Arrival Time</td>
+<td>4.038</td>
+</tr>
+<tr>
+<td class="label">Data Required Time</td>
+<td>22.725</td>
+</tr>
+<tr>
+<td class="label">From</td>
+<td>phase_23_s0</td>
+</tr>
+<tr>
+<td class="label">To</td>
+<td>phase_24_s0</td>
+</tr>
+<tr>
+<td class="label">Launch Clk</td>
+<td>sys_clk:[R]</td>
+</tr>
+<tr>
+<td class="label">Latch Clk</td>
+<td>sys_clk:[R]</td>
+</tr>
+</table>
+<p><b>Data Arrival Path:</b></p>
+<table class="detail_table">
+<tr>
+<th class="label">AT</th>
+<th class="label">DELAY</th>
+<th class="label">TYPE</th>
+<th class="label">RF</th>
+<th class="label">FANOUT</th>
+<th class="label">LOC</th>
+<th>NODE</th>
+</tr>
+<tr>
+<td>0.000</td>
+<td>0.000</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td>active clock edge time</td>
+</tr>
+<tr>
+<td>0.000</td>
+<td>0.000</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td>sys_clk</td>
+</tr>
+<tr>
+<td>0.000</td>
+<td>0.000</td>
+<td>tCL</td>
+<td>RR</td>
+<td>1</td>
+<td>IOB12[A]</td>
+<td>clk_ibuf/I</td>
+</tr>
+<tr>
+<td>1.046</td>
+<td>1.046</td>
+<td>tINS</td>
+<td>RR</td>
+<td>10</td>
+<td>IOB12[A]</td>
+<td>clk_ibuf/O</td>
+</tr>
+<tr>
+<td>2.782</td>
+<td>1.736</td>
+<td>tNET</td>
+<td>RR</td>
+<td>1</td>
+<td>R27C51[0][A]</td>
+<td>phase_23_s0/CLK</td>
+</tr>
+<tr>
+<td>3.127</td>
+<td>0.344</td>
+<td>tC2Q</td>
+<td>RR</td>
+<td>513</td>
+<td>R27C51[0][A]</td>
+<td style=" font-weight:bold;">phase_23_s0/Q</td>
+</tr>
+<tr>
+<td>3.265</td>
+<td>0.138</td>
+<td>tNET</td>
+<td>RR</td>
+<td>2</td>
+<td>R27C51[0][A]</td>
+<td>n14_s/I0</td>
+</tr>
+<tr>
+<td>3.771</td>
+<td>0.506</td>
+<td>tINS</td>
+<td>RF</td>
+<td>1</td>
+<td>R27C51[0][A]</td>
+<td style=" background: #97FFFF;">n14_s/COUT</td>
+</tr>
+<tr>
+<td>3.771</td>
+<td>0.000</td>
+<td>tNET</td>
+<td>FF</td>
+<td>2</td>
+<td>R27C51[0][B]</td>
+<td>n13_s/CIN</td>
+</tr>
+<tr>
+<td>4.038</td>
+<td>0.267</td>
+<td>tINS</td>
+<td>FR</td>
+<td>1</td>
+<td>R27C51[0][B]</td>
+<td style=" background: #97FFFF;">n13_s/SUM</td>
+</tr>
+<tr>
+<td>4.038</td>
+<td>0.000</td>
+<td>tNET</td>
+<td>RR</td>
+<td>1</td>
+<td>R27C51[0][B]</td>
+<td style=" font-weight:bold;">phase_24_s0/D</td>
+</tr>
+</table>
+<p><b>Data Required Path:</b></p>
+<table class="detail_table">
+<tr>
+<th class="label">AT</th>
+<th class="label">DELAY</th>
+<th class="label">TYPE</th>
+<th class="label">RF</th>
+<th class="label">FANOUT</th>
+<th class="label">LOC</th>
+<th>NODE</th>
+</tr>
+<tr>
+<td>20.000</td>
+<td>20.000</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td>active clock edge time</td>
+</tr>
+<tr>
+<td>20.000</td>
+<td>0.000</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td>sys_clk</td>
+</tr>
+<tr>
+<td>20.000</td>
+<td>0.000</td>
+<td>tCL</td>
+<td>RR</td>
+<td>1</td>
+<td>IOB12[A]</td>
+<td>clk_ibuf/I</td>
+</tr>
+<tr>
+<td>21.046</td>
+<td>1.046</td>
+<td>tINS</td>
+<td>RR</td>
+<td>10</td>
+<td>IOB12[A]</td>
+<td>clk_ibuf/O</td>
+</tr>
+<tr>
+<td>22.782</td>
+<td>1.736</td>
+<td>tNET</td>
+<td>RR</td>
+<td>1</td>
+<td>R27C51[0][B]</td>
+<td>phase_24_s0/CLK</td>
+</tr>
+<tr>
+<td>22.725</td>
+<td>-0.057</td>
+<td>tSu</td>
+<td></td>
+<td>1</td>
+<td>R27C51[0][B]</td>
+<td>phase_24_s0</td>
+</tr>
+</table>
+<p><b>Path Statistics:</b></p>
+<table class="summary_table">
+<tr>
+<td class="label">Clock Skew</td>
+<td>0.000</td>
+</tr>
+<tr>
+<td class="label">Setup Relationship </td>
+<td>20.000</td>
+</tr>
+<tr>
+<td class="label">Logic Level</td>
+<td>3</td>
+</tr>
+<tr>
+<td class="label">Arrival Clock Path Delay</td>
+<td>cell: 1.046, 37.593%; route: 1.736, 62.407%</td>
+</tr>
+<tr>
+<td class="label">Arrival Data Path Delay</td>
+<td>cell: 0.773, 61.559%; route: 0.138, 11.022%; tC2Q: 0.344, 27.419%</td>
+</tr>
+<tr>
+<td class="label">Required Clock Path Delay</td>
+<td>cell: 1.046, 37.593%; route: 1.736, 62.407%</td>
+</tr>
+</table>
+<h3>Path8</h3>
+<p><b>Path Summary:</b></p>
+<table class="summary_table">
+<tr>
+<td class="label">Slack</td>
+<td>18.689</td>
+</tr>
+<tr>
+<td class="label">Data Arrival Time</td>
+<td>4.036</td>
+</tr>
+<tr>
+<td class="label">Data Required Time</td>
+<td>22.725</td>
+</tr>
+<tr>
+<td class="label">From</td>
+<td>phase_23_s0</td>
+</tr>
+<tr>
+<td class="label">To</td>
+<td>phase_25_s0</td>
+</tr>
+<tr>
+<td class="label">Launch Clk</td>
+<td>sys_clk:[R]</td>
+</tr>
+<tr>
+<td class="label">Latch Clk</td>
+<td>sys_clk:[R]</td>
+</tr>
+</table>
+<p><b>Data Arrival Path:</b></p>
+<table class="detail_table">
+<tr>
+<th class="label">AT</th>
+<th class="label">DELAY</th>
+<th class="label">TYPE</th>
+<th class="label">RF</th>
+<th class="label">FANOUT</th>
+<th class="label">LOC</th>
+<th>NODE</th>
+</tr>
+<tr>
+<td>0.000</td>
+<td>0.000</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td>active clock edge time</td>
+</tr>
+<tr>
+<td>0.000</td>
+<td>0.000</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td>sys_clk</td>
+</tr>
+<tr>
+<td>0.000</td>
+<td>0.000</td>
+<td>tCL</td>
+<td>RR</td>
+<td>1</td>
+<td>IOB12[A]</td>
+<td>clk_ibuf/I</td>
+</tr>
+<tr>
+<td>1.046</td>
+<td>1.046</td>
+<td>tINS</td>
+<td>RR</td>
+<td>10</td>
+<td>IOB12[A]</td>
+<td>clk_ibuf/O</td>
+</tr>
+<tr>
+<td>2.782</td>
+<td>1.736</td>
+<td>tNET</td>
+<td>RR</td>
+<td>1</td>
+<td>R27C51[0][A]</td>
+<td>phase_23_s0/CLK</td>
+</tr>
+<tr>
+<td>3.127</td>
+<td>0.344</td>
+<td>tC2Q</td>
+<td>RR</td>
+<td>513</td>
+<td>R27C51[0][A]</td>
+<td style=" font-weight:bold;">phase_23_s0/Q</td>
+</tr>
+<tr>
+<td>3.265</td>
+<td>0.138</td>
+<td>tNET</td>
+<td>RR</td>
+<td>2</td>
+<td>R27C51[0][A]</td>
+<td>n14_s/I0</td>
+</tr>
+<tr>
+<td>3.771</td>
+<td>0.506</td>
+<td>tINS</td>
+<td>RF</td>
+<td>1</td>
+<td>R27C51[0][A]</td>
+<td style=" background: #97FFFF;">n14_s/COUT</td>
+</tr>
+<tr>
+<td>3.771</td>
+<td>0.000</td>
+<td>tNET</td>
+<td>FF</td>
+<td>2</td>
+<td>R27C51[0][B]</td>
+<td>n13_s/CIN</td>
+</tr>
+<tr>
+<td>3.816</td>
+<td>0.045</td>
+<td>tINS</td>
+<td>FR</td>
+<td>1</td>
+<td>R27C51[0][B]</td>
+<td style=" background: #97FFFF;">n13_s/COUT</td>
+</tr>
+<tr>
+<td>3.816</td>
+<td>0.000</td>
+<td>tNET</td>
+<td>RR</td>
+<td>2</td>
+<td>R27C51[1][A]</td>
+<td>n12_s/CIN</td>
+</tr>
+<tr>
+<td>4.036</td>
+<td>0.219</td>
+<td>tINS</td>
+<td>RR</td>
+<td>1</td>
+<td>R27C51[1][A]</td>
+<td style=" background: #97FFFF;">n12_s/SUM</td>
+</tr>
+<tr>
+<td>4.036</td>
+<td>0.000</td>
+<td>tNET</td>
+<td>RR</td>
+<td>1</td>
+<td>R27C51[1][A]</td>
+<td style=" font-weight:bold;">phase_25_s0/D</td>
+</tr>
+</table>
+<p><b>Data Required Path:</b></p>
+<table class="detail_table">
+<tr>
+<th class="label">AT</th>
+<th class="label">DELAY</th>
+<th class="label">TYPE</th>
+<th class="label">RF</th>
+<th class="label">FANOUT</th>
+<th class="label">LOC</th>
+<th>NODE</th>
+</tr>
+<tr>
+<td>20.000</td>
+<td>20.000</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td>active clock edge time</td>
+</tr>
+<tr>
+<td>20.000</td>
+<td>0.000</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td>sys_clk</td>
+</tr>
+<tr>
+<td>20.000</td>
+<td>0.000</td>
+<td>tCL</td>
+<td>RR</td>
+<td>1</td>
+<td>IOB12[A]</td>
+<td>clk_ibuf/I</td>
+</tr>
+<tr>
+<td>21.046</td>
+<td>1.046</td>
+<td>tINS</td>
+<td>RR</td>
+<td>10</td>
+<td>IOB12[A]</td>
+<td>clk_ibuf/O</td>
+</tr>
+<tr>
+<td>22.782</td>
+<td>1.736</td>
+<td>tNET</td>
+<td>RR</td>
+<td>1</td>
+<td>R27C51[1][A]</td>
+<td>phase_25_s0/CLK</td>
+</tr>
+<tr>
+<td>22.725</td>
+<td>-0.057</td>
+<td>tSu</td>
+<td></td>
+<td>1</td>
+<td>R27C51[1][A]</td>
+<td>phase_25_s0</td>
+</tr>
+</table>
+<p><b>Path Statistics:</b></p>
+<table class="summary_table">
+<tr>
+<td class="label">Clock Skew</td>
+<td>0.000</td>
+</tr>
+<tr>
+<td class="label">Setup Relationship </td>
+<td>20.000</td>
+</tr>
+<tr>
+<td class="label">Logic Level</td>
+<td>3</td>
+</tr>
+<tr>
+<td class="label">Arrival Clock Path Delay</td>
+<td>cell: 1.046, 37.593%; route: 1.736, 62.407%</td>
+</tr>
+<tr>
+<td class="label">Arrival Data Path Delay</td>
+<td>cell: 0.771, 61.490%; route: 0.138, 11.041%; tC2Q: 0.344, 27.469%</td>
+</tr>
+<tr>
+<td class="label">Required Clock Path Delay</td>
+<td>cell: 1.046, 37.593%; route: 1.736, 62.407%</td>
+</tr>
+</table>
+<h3>Path9</h3>
+<p><b>Path Summary:</b></p>
+<table class="summary_table">
+<tr>
+<td class="label">Slack</td>
+<td>18.803</td>
+</tr>
+<tr>
+<td class="label">Data Arrival Time</td>
+<td>3.922</td>
+</tr>
+<tr>
+<td class="label">Data Required Time</td>
+<td>22.725</td>
+</tr>
+<tr>
+<td class="label">From</td>
+<td>phase_23_s0</td>
+</tr>
+<tr>
+<td class="label">To</td>
+<td>phase_23_s0</td>
+</tr>
+<tr>
+<td class="label">Launch Clk</td>
+<td>sys_clk:[R]</td>
+</tr>
+<tr>
+<td class="label">Latch Clk</td>
+<td>sys_clk:[R]</td>
+</tr>
+</table>
+<p><b>Data Arrival Path:</b></p>
+<table class="detail_table">
+<tr>
+<th class="label">AT</th>
+<th class="label">DELAY</th>
+<th class="label">TYPE</th>
+<th class="label">RF</th>
+<th class="label">FANOUT</th>
+<th class="label">LOC</th>
+<th>NODE</th>
+</tr>
+<tr>
+<td>0.000</td>
+<td>0.000</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td>active clock edge time</td>
+</tr>
+<tr>
+<td>0.000</td>
+<td>0.000</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td>sys_clk</td>
+</tr>
+<tr>
+<td>0.000</td>
+<td>0.000</td>
+<td>tCL</td>
+<td>RR</td>
+<td>1</td>
+<td>IOB12[A]</td>
+<td>clk_ibuf/I</td>
+</tr>
+<tr>
+<td>1.046</td>
+<td>1.046</td>
+<td>tINS</td>
+<td>RR</td>
+<td>10</td>
+<td>IOB12[A]</td>
+<td>clk_ibuf/O</td>
+</tr>
+<tr>
+<td>2.782</td>
+<td>1.736</td>
+<td>tNET</td>
+<td>RR</td>
+<td>1</td>
+<td>R27C51[0][A]</td>
+<td>phase_23_s0/CLK</td>
+</tr>
+<tr>
+<td>3.127</td>
+<td>0.344</td>
+<td>tC2Q</td>
+<td>RR</td>
+<td>513</td>
+<td>R27C51[0][A]</td>
+<td style=" font-weight:bold;">phase_23_s0/Q</td>
+</tr>
+<tr>
+<td>3.265</td>
+<td>0.138</td>
+<td>tNET</td>
+<td>RR</td>
+<td>2</td>
+<td>R27C51[0][A]</td>
+<td>n14_s/I0</td>
+</tr>
+<tr>
+<td>3.922</td>
+<td>0.657</td>
+<td>tINS</td>
+<td>RR</td>
+<td>1</td>
+<td>R27C51[0][A]</td>
+<td style=" background: #97FFFF;">n14_s/SUM</td>
+</tr>
+<tr>
+<td>3.922</td>
+<td>0.000</td>
+<td>tNET</td>
+<td>RR</td>
+<td>1</td>
+<td>R27C51[0][A]</td>
+<td style=" font-weight:bold;">phase_23_s0/D</td>
+</tr>
+</table>
+<p><b>Data Required Path:</b></p>
+<table class="detail_table">
+<tr>
+<th class="label">AT</th>
+<th class="label">DELAY</th>
+<th class="label">TYPE</th>
+<th class="label">RF</th>
+<th class="label">FANOUT</th>
+<th class="label">LOC</th>
+<th>NODE</th>
+</tr>
+<tr>
+<td>20.000</td>
+<td>20.000</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td>active clock edge time</td>
+</tr>
+<tr>
+<td>20.000</td>
+<td>0.000</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td>sys_clk</td>
+</tr>
+<tr>
+<td>20.000</td>
+<td>0.000</td>
+<td>tCL</td>
+<td>RR</td>
+<td>1</td>
+<td>IOB12[A]</td>
+<td>clk_ibuf/I</td>
+</tr>
+<tr>
+<td>21.046</td>
+<td>1.046</td>
+<td>tINS</td>
+<td>RR</td>
+<td>10</td>
+<td>IOB12[A]</td>
+<td>clk_ibuf/O</td>
+</tr>
+<tr>
+<td>22.782</td>
+<td>1.736</td>
+<td>tNET</td>
+<td>RR</td>
+<td>1</td>
+<td>R27C51[0][A]</td>
+<td>phase_23_s0/CLK</td>
+</tr>
+<tr>
+<td>22.725</td>
+<td>-0.057</td>
+<td>tSu</td>
+<td></td>
+<td>1</td>
+<td>R27C51[0][A]</td>
+<td>phase_23_s0</td>
+</tr>
+</table>
+<p><b>Path Statistics:</b></p>
+<table class="summary_table">
+<tr>
+<td class="label">Clock Skew</td>
+<td>0.000</td>
+</tr>
+<tr>
+<td class="label">Setup Relationship </td>
+<td>20.000</td>
+</tr>
+<tr>
+<td class="label">Logic Level</td>
+<td>2</td>
+</tr>
+<tr>
+<td class="label">Arrival Clock Path Delay</td>
+<td>cell: 1.046, 37.593%; route: 1.736, 62.407%</td>
+</tr>
+<tr>
+<td class="label">Arrival Data Path Delay</td>
+<td>cell: 0.657, 57.651%; route: 0.138, 12.142%; tC2Q: 0.344, 30.207%</td>
+</tr>
+<tr>
+<td class="label">Required Clock Path Delay</td>
+<td>cell: 1.046, 37.593%; route: 1.736, 62.407%</td>
+</tr>
+</table>
+<h3>Path10</h3>
+<p><b>Path Summary:</b></p>
+<table class="summary_table">
+<tr>
+<td class="label">Slack</td>
+<td>19.020</td>
+</tr>
+<tr>
+<td class="label">Data Arrival Time</td>
+<td>3.705</td>
+</tr>
+<tr>
+<td class="label">Data Required Time</td>
+<td>22.725</td>
+</tr>
+<tr>
+<td class="label">From</td>
+<td>phase_22_s0</td>
+</tr>
+<tr>
+<td class="label">To</td>
+<td>phase_22_s0</td>
+</tr>
+<tr>
+<td class="label">Launch Clk</td>
+<td>sys_clk:[R]</td>
+</tr>
+<tr>
+<td class="label">Latch Clk</td>
+<td>sys_clk:[R]</td>
+</tr>
+</table>
+<p><b>Data Arrival Path:</b></p>
+<table class="detail_table">
+<tr>
+<th class="label">AT</th>
+<th class="label">DELAY</th>
+<th class="label">TYPE</th>
+<th class="label">RF</th>
+<th class="label">FANOUT</th>
+<th class="label">LOC</th>
+<th>NODE</th>
+</tr>
+<tr>
+<td>0.000</td>
+<td>0.000</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td>active clock edge time</td>
+</tr>
+<tr>
+<td>0.000</td>
+<td>0.000</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td>sys_clk</td>
+</tr>
+<tr>
+<td>0.000</td>
+<td>0.000</td>
+<td>tCL</td>
+<td>RR</td>
+<td>1</td>
+<td>IOB12[A]</td>
+<td>clk_ibuf/I</td>
+</tr>
+<tr>
+<td>1.046</td>
+<td>1.046</td>
+<td>tINS</td>
+<td>RR</td>
+<td>10</td>
+<td>IOB12[A]</td>
+<td>clk_ibuf/O</td>
+</tr>
+<tr>
+<td>2.782</td>
+<td>1.736</td>
+<td>tNET</td>
+<td>RR</td>
+<td>1</td>
+<td>R27C51[3][A]</td>
+<td>phase_22_s0/CLK</td>
+</tr>
+<tr>
+<td>3.127</td>
+<td>0.344</td>
+<td>tC2Q</td>
+<td>RR</td>
+<td>514</td>
+<td>R27C51[3][A]</td>
+<td style=" font-weight:bold;">phase_22_s0/Q</td>
+</tr>
+<tr>
+<td>3.257</td>
+<td>0.130</td>
+<td>tNET</td>
+<td>RR</td>
+<td>1</td>
+<td>R27C51[3][A]</td>
+<td>n15_s2/I0</td>
+</tr>
+<tr>
+<td>3.705</td>
+<td>0.448</td>
+<td>tINS</td>
+<td>RR</td>
+<td>1</td>
+<td>R27C51[3][A]</td>
+<td style=" background: #97FFFF;">n15_s2/F</td>
+</tr>
+<tr>
+<td>3.705</td>
+<td>0.000</td>
+<td>tNET</td>
+<td>RR</td>
+<td>1</td>
+<td>R27C51[3][A]</td>
+<td style=" font-weight:bold;">phase_22_s0/D</td>
+</tr>
+</table>
+<p><b>Data Required Path:</b></p>
+<table class="detail_table">
+<tr>
+<th class="label">AT</th>
+<th class="label">DELAY</th>
+<th class="label">TYPE</th>
+<th class="label">RF</th>
+<th class="label">FANOUT</th>
+<th class="label">LOC</th>
+<th>NODE</th>
+</tr>
+<tr>
+<td>20.000</td>
+<td>20.000</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td>active clock edge time</td>
+</tr>
+<tr>
+<td>20.000</td>
+<td>0.000</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td>sys_clk</td>
+</tr>
+<tr>
+<td>20.000</td>
+<td>0.000</td>
+<td>tCL</td>
+<td>RR</td>
+<td>1</td>
+<td>IOB12[A]</td>
+<td>clk_ibuf/I</td>
+</tr>
+<tr>
+<td>21.046</td>
+<td>1.046</td>
+<td>tINS</td>
+<td>RR</td>
+<td>10</td>
+<td>IOB12[A]</td>
+<td>clk_ibuf/O</td>
+</tr>
+<tr>
+<td>22.782</td>
+<td>1.736</td>
+<td>tNET</td>
+<td>RR</td>
+<td>1</td>
+<td>R27C51[3][A]</td>
+<td>phase_22_s0/CLK</td>
+</tr>
+<tr>
+<td>22.725</td>
+<td>-0.057</td>
+<td>tSu</td>
+<td></td>
+<td>1</td>
+<td>R27C51[3][A]</td>
+<td>phase_22_s0</td>
+</tr>
+</table>
+<p><b>Path Statistics:</b></p>
+<table class="summary_table">
+<tr>
+<td class="label">Clock Skew</td>
+<td>0.000</td>
+</tr>
+<tr>
+<td class="label">Setup Relationship </td>
+<td>20.000</td>
+</tr>
+<tr>
+<td class="label">Logic Level</td>
+<td>2</td>
+</tr>
+<tr>
+<td class="label">Arrival Clock Path Delay</td>
+<td>cell: 1.046, 37.593%; route: 1.736, 62.407%</td>
+</tr>
+<tr>
+<td class="label">Arrival Data Path Delay</td>
+<td>cell: 0.448, 48.537%; route: 0.130, 14.146%; tC2Q: 0.344, 37.317%</td>
+</tr>
+<tr>
+<td class="label">Required Clock Path Delay</td>
+<td>cell: 1.046, 37.593%; route: 1.736, 62.407%</td>
+</tr>
+</table>
+<h3><a name="Hold_Analysis">Hold Analysis Report</a></h3>
+<h4>Report Command:report_timing -hold -max_paths 25 -max_common_paths 1</h4>
+<h3>Path1</h3>
+<p><b>Path Summary:</b></p>
+<table class="summary_table">
+<tr>
+<td class="label">Slack</td>
+<td>0.355</td>
+</tr>
+<tr>
+<td class="label">Data Arrival Time</td>
+<td>1.773</td>
+</tr>
+<tr>
+<td class="label">Data Required Time</td>
+<td>1.418</td>
+</tr>
+<tr>
+<td class="label">From</td>
+<td>phase_29_s0</td>
+</tr>
+<tr>
+<td class="label">To</td>
+<td>phase_29_s0</td>
+</tr>
+<tr>
+<td class="label">Launch Clk</td>
+<td>sys_clk:[R]</td>
+</tr>
+<tr>
+<td class="label">Latch Clk</td>
+<td>sys_clk:[R]</td>
+</tr>
+</table>
+<p><b>Data Arrival Path:</b></p>
+<table class="detail_table">
+<tr>
+<th class="label">AT</th>
+<th class="label">DELAY</th>
+<th class="label">TYPE</th>
+<th class="label">RF</th>
+<th class="label">FANOUT</th>
+<th class="label">LOC</th>
+<th>NODE</th>
+</tr>
+<tr>
+<td>0.000</td>
+<td>0.000</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td>active clock edge time</td>
+</tr>
+<tr>
+<td>0.000</td>
+<td>0.000</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td>sys_clk</td>
+</tr>
+<tr>
+<td>0.000</td>
+<td>0.000</td>
+<td>tCL</td>
+<td>RR</td>
+<td>1</td>
+<td>IOB12[A]</td>
+<td>clk_ibuf/I</td>
+</tr>
+<tr>
+<td>0.773</td>
+<td>0.773</td>
+<td>tINS</td>
+<td>RR</td>
+<td>10</td>
+<td>IOB12[A]</td>
+<td>clk_ibuf/O</td>
+</tr>
+<tr>
+<td>1.407</td>
+<td>0.634</td>
+<td>tNET</td>
+<td>RR</td>
+<td>1</td>
+<td>R27C52[0][A]</td>
+<td>phase_29_s0/CLK</td>
+</tr>
+<tr>
+<td>1.533</td>
+<td>0.127</td>
+<td>tC2Q</td>
+<td>RF</td>
+<td>33</td>
+<td>R27C52[0][A]</td>
+<td style=" font-weight:bold;">phase_29_s0/Q</td>
+</tr>
+<tr>
+<td>1.539</td>
+<td>0.005</td>
+<td>tNET</td>
+<td>FF</td>
+<td>2</td>
+<td>R27C52[0][A]</td>
+<td>n8_s/I1</td>
+</tr>
+<tr>
+<td>1.773</td>
+<td>0.234</td>
+<td>tINS</td>
+<td>FR</td>
+<td>1</td>
+<td>R27C52[0][A]</td>
+<td style=" background: #97FFFF;">n8_s/SUM</td>
+</tr>
+<tr>
+<td>1.773</td>
+<td>0.000</td>
+<td>tNET</td>
+<td>RR</td>
+<td>1</td>
+<td>R27C52[0][A]</td>
+<td style=" font-weight:bold;">phase_29_s0/D</td>
+</tr>
+</table>
+<p><b>Data Required Path:</b></p>
+<table class="detail_table">
+<tr>
+<th class="label">AT</th>
+<th class="label">DELAY</th>
+<th class="label">TYPE</th>
+<th class="label">RF</th>
+<th class="label">FANOUT</th>
+<th class="label">LOC</th>
+<th>NODE</th>
+</tr>
+<tr>
+<td>0.000</td>
+<td>0.000</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td>active clock edge time</td>
+</tr>
+<tr>
+<td>0.000</td>
+<td>0.000</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td>sys_clk</td>
+</tr>
+<tr>
+<td>0.000</td>
+<td>0.000</td>
+<td>tCL</td>
+<td>RR</td>
+<td>1</td>
+<td>IOB12[A]</td>
+<td>clk_ibuf/I</td>
+</tr>
+<tr>
+<td>0.773</td>
+<td>0.773</td>
+<td>tINS</td>
+<td>RR</td>
+<td>10</td>
+<td>IOB12[A]</td>
+<td>clk_ibuf/O</td>
+</tr>
+<tr>
+<td>1.407</td>
+<td>0.634</td>
+<td>tNET</td>
+<td>RR</td>
+<td>1</td>
+<td>R27C52[0][A]</td>
+<td>phase_29_s0/CLK</td>
+</tr>
+<tr>
+<td>1.418</td>
+<td>0.012</td>
+<td>tHld</td>
+<td></td>
+<td>1</td>
+<td>R27C52[0][A]</td>
+<td>phase_29_s0</td>
+</tr>
+</table>
+<p><b>Path Statistics:</b></p>
+<table class="summary_table">
+<tr>
+<td class="label">Clock Skew</td>
+<td>0.000</td>
+</tr>
+<tr>
+<td class="label">Hold Relationship </td>
+<td>0.000</td>
+</tr>
+<tr>
+<td class="label">Logic Level</td>
+<td>2</td>
+</tr>
+<tr>
+<td class="label">Arrival Clock Path Delay</td>
+<td>cell: 0.773, 54.955%; route: 0.634, 45.045%</td>
+</tr>
+<tr>
+<td class="label">Arrival Data Path Delay</td>
+<td>cell: 0.234, 63.882%; route: 0.005, 1.474%; tC2Q: 0.127, 34.644%</td>
+</tr>
+<tr>
+<td class="label">Required Clock Path Delay</td>
+<td>cell: 0.773, 54.955%; route: 0.634, 45.045%</td>
+</tr>
+</table>
+<h3>Path2</h3>
+<p><b>Path Summary:</b></p>
+<table class="summary_table">
+<tr>
+<td class="label">Slack</td>
+<td>0.357</td>
+</tr>
+<tr>
+<td class="label">Data Arrival Time</td>
+<td>1.776</td>
+</tr>
+<tr>
+<td class="label">Data Required Time</td>
+<td>1.418</td>
+</tr>
+<tr>
+<td class="label">From</td>
+<td>phase_31_s0</td>
+</tr>
+<tr>
+<td class="label">To</td>
+<td>phase_31_s0</td>
+</tr>
+<tr>
+<td class="label">Launch Clk</td>
+<td>sys_clk:[R]</td>
+</tr>
+<tr>
+<td class="label">Latch Clk</td>
+<td>sys_clk:[R]</td>
+</tr>
+</table>
+<p><b>Data Arrival Path:</b></p>
+<table class="detail_table">
+<tr>
+<th class="label">AT</th>
+<th class="label">DELAY</th>
+<th class="label">TYPE</th>
+<th class="label">RF</th>
+<th class="label">FANOUT</th>
+<th class="label">LOC</th>
+<th>NODE</th>
+</tr>
+<tr>
+<td>0.000</td>
+<td>0.000</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td>active clock edge time</td>
+</tr>
+<tr>
+<td>0.000</td>
+<td>0.000</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td>sys_clk</td>
+</tr>
+<tr>
+<td>0.000</td>
+<td>0.000</td>
+<td>tCL</td>
+<td>RR</td>
+<td>1</td>
+<td>IOB12[A]</td>
+<td>clk_ibuf/I</td>
+</tr>
+<tr>
+<td>0.773</td>
+<td>0.773</td>
+<td>tINS</td>
+<td>RR</td>
+<td>10</td>
+<td>IOB12[A]</td>
+<td>clk_ibuf/O</td>
+</tr>
+<tr>
+<td>1.407</td>
+<td>0.634</td>
+<td>tNET</td>
+<td>RR</td>
+<td>1</td>
+<td>R27C52[1][A]</td>
+<td>phase_31_s0/CLK</td>
+</tr>
+<tr>
+<td>1.533</td>
+<td>0.127</td>
+<td>tC2Q</td>
+<td>RF</td>
+<td>9</td>
+<td>R27C52[1][A]</td>
+<td style=" font-weight:bold;">phase_31_s0/Q</td>
+</tr>
+<tr>
+<td>1.542</td>
+<td>0.008</td>
+<td>tNET</td>
+<td>FF</td>
+<td>2</td>
+<td>R27C52[1][A]</td>
+<td>n6_s/I1</td>
+</tr>
+<tr>
+<td>1.776</td>
+<td>0.234</td>
+<td>tINS</td>
+<td>FR</td>
+<td>1</td>
+<td>R27C52[1][A]</td>
+<td style=" background: #97FFFF;">n6_s/SUM</td>
+</tr>
+<tr>
+<td>1.776</td>
+<td>0.000</td>
+<td>tNET</td>
+<td>RR</td>
+<td>1</td>
+<td>R27C52[1][A]</td>
+<td style=" font-weight:bold;">phase_31_s0/D</td>
+</tr>
+</table>
+<p><b>Data Required Path:</b></p>
+<table class="detail_table">
+<tr>
+<th class="label">AT</th>
+<th class="label">DELAY</th>
+<th class="label">TYPE</th>
+<th class="label">RF</th>
+<th class="label">FANOUT</th>
+<th class="label">LOC</th>
+<th>NODE</th>
+</tr>
+<tr>
+<td>0.000</td>
+<td>0.000</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td>active clock edge time</td>
+</tr>
+<tr>
+<td>0.000</td>
+<td>0.000</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td>sys_clk</td>
+</tr>
+<tr>
+<td>0.000</td>
+<td>0.000</td>
+<td>tCL</td>
+<td>RR</td>
+<td>1</td>
+<td>IOB12[A]</td>
+<td>clk_ibuf/I</td>
+</tr>
+<tr>
+<td>0.773</td>
+<td>0.773</td>
+<td>tINS</td>
+<td>RR</td>
+<td>10</td>
+<td>IOB12[A]</td>
+<td>clk_ibuf/O</td>
+</tr>
+<tr>
+<td>1.407</td>
+<td>0.634</td>
+<td>tNET</td>
+<td>RR</td>
+<td>1</td>
+<td>R27C52[1][A]</td>
+<td>phase_31_s0/CLK</td>
+</tr>
+<tr>
+<td>1.418</td>
+<td>0.012</td>
+<td>tHld</td>
+<td></td>
+<td>1</td>
+<td>R27C52[1][A]</td>
+<td>phase_31_s0</td>
+</tr>
+</table>
+<p><b>Path Statistics:</b></p>
+<table class="summary_table">
+<tr>
+<td class="label">Clock Skew</td>
+<td>0.000</td>
+</tr>
+<tr>
+<td class="label">Hold Relationship </td>
+<td>0.000</td>
+</tr>
+<tr>
+<td class="label">Logic Level</td>
+<td>2</td>
+</tr>
+<tr>
+<td class="label">Arrival Clock Path Delay</td>
+<td>cell: 0.773, 54.955%; route: 0.634, 45.045%</td>
+</tr>
+<tr>
+<td class="label">Arrival Data Path Delay</td>
+<td>cell: 0.234, 63.415%; route: 0.008, 2.195%; tC2Q: 0.127, 34.390%</td>
+</tr>
+<tr>
+<td class="label">Required Clock Path Delay</td>
+<td>cell: 0.773, 54.955%; route: 0.634, 45.045%</td>
+</tr>
+</table>
+<h3>Path3</h3>
+<p><b>Path Summary:</b></p>
+<table class="summary_table">
+<tr>
+<td class="label">Slack</td>
+<td>0.365</td>
+</tr>
+<tr>
+<td class="label">Data Arrival Time</td>
+<td>1.780</td>
+</tr>
+<tr>
+<td class="label">Data Required Time</td>
+<td>1.415</td>
+</tr>
+<tr>
+<td class="label">From</td>
+<td>phase_25_s0</td>
+</tr>
+<tr>
+<td class="label">To</td>
+<td>phase_25_s0</td>
+</tr>
+<tr>
+<td class="label">Launch Clk</td>
+<td>sys_clk:[R]</td>
+</tr>
+<tr>
+<td class="label">Latch Clk</td>
+<td>sys_clk:[R]</td>
+</tr>
+</table>
+<p><b>Data Arrival Path:</b></p>
+<table class="detail_table">
+<tr>
+<th class="label">AT</th>
+<th class="label">DELAY</th>
+<th class="label">TYPE</th>
+<th class="label">RF</th>
+<th class="label">FANOUT</th>
+<th class="label">LOC</th>
+<th>NODE</th>
+</tr>
+<tr>
+<td>0.000</td>
+<td>0.000</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td>active clock edge time</td>
+</tr>
+<tr>
+<td>0.000</td>
+<td>0.000</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td>sys_clk</td>
+</tr>
+<tr>
+<td>0.000</td>
+<td>0.000</td>
+<td>tCL</td>
+<td>RR</td>
+<td>1</td>
+<td>IOB12[A]</td>
+<td>clk_ibuf/I</td>
+</tr>
+<tr>
+<td>0.773</td>
+<td>0.773</td>
+<td>tINS</td>
+<td>RR</td>
+<td>10</td>
+<td>IOB12[A]</td>
+<td>clk_ibuf/O</td>
+</tr>
+<tr>
+<td>1.403</td>
+<td>0.630</td>
+<td>tNET</td>
+<td>RR</td>
+<td>1</td>
+<td>R27C51[1][A]</td>
+<td>phase_25_s0/CLK</td>
+</tr>
+<tr>
+<td>1.533</td>
+<td>0.130</td>
+<td>tC2Q</td>
+<td>RR</td>
+<td>513</td>
+<td>R27C51[1][A]</td>
+<td style=" font-weight:bold;">phase_25_s0/Q</td>
+</tr>
+<tr>
+<td>1.546</td>
+<td>0.013</td>
+<td>tNET</td>
+<td>RR</td>
+<td>2</td>
+<td>R27C51[1][A]</td>
+<td>n12_s/I1</td>
+</tr>
+<tr>
+<td>1.780</td>
+<td>0.234</td>
+<td>tINS</td>
+<td>RR</td>
+<td>1</td>
+<td>R27C51[1][A]</td>
+<td style=" background: #97FFFF;">n12_s/SUM</td>
+</tr>
+<tr>
+<td>1.780</td>
+<td>0.000</td>
+<td>tNET</td>
+<td>RR</td>
+<td>1</td>
+<td>R27C51[1][A]</td>
+<td style=" font-weight:bold;">phase_25_s0/D</td>
+</tr>
+</table>
+<p><b>Data Required Path:</b></p>
+<table class="detail_table">
+<tr>
+<th class="label">AT</th>
+<th class="label">DELAY</th>
+<th class="label">TYPE</th>
+<th class="label">RF</th>
+<th class="label">FANOUT</th>
+<th class="label">LOC</th>
+<th>NODE</th>
+</tr>
+<tr>
+<td>0.000</td>
+<td>0.000</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td>active clock edge time</td>
+</tr>
+<tr>
+<td>0.000</td>
+<td>0.000</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td>sys_clk</td>
+</tr>
+<tr>
+<td>0.000</td>
+<td>0.000</td>
+<td>tCL</td>
+<td>RR</td>
+<td>1</td>
+<td>IOB12[A]</td>
+<td>clk_ibuf/I</td>
+</tr>
+<tr>
+<td>0.773</td>
+<td>0.773</td>
+<td>tINS</td>
+<td>RR</td>
+<td>10</td>
+<td>IOB12[A]</td>
+<td>clk_ibuf/O</td>
+</tr>
+<tr>
+<td>1.403</td>
+<td>0.630</td>
+<td>tNET</td>
+<td>RR</td>
+<td>1</td>
+<td>R27C51[1][A]</td>
+<td>phase_25_s0/CLK</td>
+</tr>
+<tr>
+<td>1.415</td>
+<td>0.012</td>
+<td>tHld</td>
+<td></td>
+<td>1</td>
+<td>R27C51[1][A]</td>
+<td>phase_25_s0</td>
+</tr>
+</table>
+<p><b>Path Statistics:</b></p>
+<table class="summary_table">
+<tr>
+<td class="label">Clock Skew</td>
+<td>0.000</td>
+</tr>
+<tr>
+<td class="label">Hold Relationship </td>
+<td>0.000</td>
+</tr>
+<tr>
+<td class="label">Logic Level</td>
+<td>2</td>
+</tr>
+<tr>
+<td class="label">Arrival Clock Path Delay</td>
+<td>cell: 0.773, 55.096%; route: 0.630, 44.904%</td>
+</tr>
+<tr>
+<td class="label">Arrival Data Path Delay</td>
+<td>cell: 0.234, 62.053%; route: 0.013, 3.580%; tC2Q: 0.130, 34.368%</td>
+</tr>
+<tr>
+<td class="label">Required Clock Path Delay</td>
+<td>cell: 0.773, 55.096%; route: 0.630, 44.904%</td>
+</tr>
+</table>
+<h3>Path4</h3>
+<p><b>Path Summary:</b></p>
+<table class="summary_table">
+<tr>
+<td class="label">Slack</td>
+<td>0.402</td>
+</tr>
+<tr>
+<td class="label">Data Arrival Time</td>
+<td>1.831</td>
+</tr>
+<tr>
+<td class="label">Data Required Time</td>
+<td>1.429</td>
+</tr>
+<tr>
+<td class="label">From</td>
+<td>phase_29_s0</td>
+</tr>
+<tr>
+<td class="label">To</td>
+<td>phase_30_s0</td>
+</tr>
+<tr>
+<td class="label">Launch Clk</td>
+<td>sys_clk:[R]</td>
+</tr>
+<tr>
+<td class="label">Latch Clk</td>
+<td>sys_clk:[R]</td>
+</tr>
+</table>
+<p><b>Data Arrival Path:</b></p>
+<table class="detail_table">
+<tr>
+<th class="label">AT</th>
+<th class="label">DELAY</th>
+<th class="label">TYPE</th>
+<th class="label">RF</th>
+<th class="label">FANOUT</th>
+<th class="label">LOC</th>
+<th>NODE</th>
+</tr>
+<tr>
+<td>0.000</td>
+<td>0.000</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td>active clock edge time</td>
+</tr>
+<tr>
+<td>0.000</td>
+<td>0.000</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td>sys_clk</td>
+</tr>
+<tr>
+<td>0.000</td>
+<td>0.000</td>
+<td>tCL</td>
+<td>RR</td>
+<td>1</td>
+<td>IOB12[A]</td>
+<td>clk_ibuf/I</td>
+</tr>
+<tr>
+<td>0.773</td>
+<td>0.773</td>
+<td>tINS</td>
+<td>RR</td>
+<td>10</td>
+<td>IOB12[A]</td>
+<td>clk_ibuf/O</td>
+</tr>
+<tr>
+<td>1.407</td>
+<td>0.634</td>
+<td>tNET</td>
+<td>RR</td>
+<td>1</td>
+<td>R27C52[0][A]</td>
+<td>phase_29_s0/CLK</td>
+</tr>
+<tr>
+<td>1.533</td>
+<td>0.127</td>
+<td>tC2Q</td>
+<td>RF</td>
+<td>33</td>
+<td>R27C52[0][A]</td>
+<td style=" font-weight:bold;">phase_29_s0/Q</td>
+</tr>
+<tr>
+<td>1.539</td>
+<td>0.005</td>
+<td>tNET</td>
+<td>FF</td>
+<td>2</td>
+<td>R27C52[0][A]</td>
+<td>n8_s/I1</td>
+</tr>
+<tr>
+<td>1.714</td>
+<td>0.175</td>
+<td>tINS</td>
+<td>FF</td>
+<td>1</td>
+<td>R27C52[0][A]</td>
+<td style=" background: #97FFFF;">n8_s/COUT</td>
+</tr>
+<tr>
+<td>1.714</td>
+<td>0.000</td>
+<td>tNET</td>
+<td>FF</td>
+<td>2</td>
+<td>R27C52[0][B]</td>
+<td>n7_s/CIN</td>
+</tr>
+<tr>
+<td>1.831</td>
+<td>0.117</td>
+<td>tINS</td>
+<td>FF</td>
+<td>1</td>
+<td>R27C52[0][B]</td>
+<td style=" background: #97FFFF;">n7_s/SUM</td>
+</tr>
+<tr>
+<td>1.831</td>
+<td>0.000</td>
+<td>tNET</td>
+<td>FF</td>
+<td>1</td>
+<td>R27C52[0][B]</td>
+<td style=" font-weight:bold;">phase_30_s0/D</td>
+</tr>
+</table>
+<p><b>Data Required Path:</b></p>
+<table class="detail_table">
+<tr>
+<th class="label">AT</th>
+<th class="label">DELAY</th>
+<th class="label">TYPE</th>
+<th class="label">RF</th>
+<th class="label">FANOUT</th>
+<th class="label">LOC</th>
+<th>NODE</th>
+</tr>
+<tr>
+<td>0.000</td>
+<td>0.000</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td>active clock edge time</td>
+</tr>
+<tr>
+<td>0.000</td>
+<td>0.000</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td>sys_clk</td>
+</tr>
+<tr>
+<td>0.000</td>
+<td>0.000</td>
+<td>tCL</td>
+<td>RR</td>
+<td>1</td>
+<td>IOB12[A]</td>
+<td>clk_ibuf/I</td>
+</tr>
+<tr>
+<td>0.773</td>
+<td>0.773</td>
+<td>tINS</td>
+<td>RR</td>
+<td>10</td>
+<td>IOB12[A]</td>
+<td>clk_ibuf/O</td>
+</tr>
+<tr>
+<td>1.407</td>
+<td>0.634</td>
+<td>tNET</td>
+<td>RR</td>
+<td>1</td>
+<td>R27C52[0][B]</td>
+<td>phase_30_s0/CLK</td>
+</tr>
+<tr>
+<td>1.429</td>
+<td>0.022</td>
+<td>tHld</td>
+<td></td>
+<td>1</td>
+<td>R27C52[0][B]</td>
+<td>phase_30_s0</td>
+</tr>
+</table>
+<p><b>Path Statistics:</b></p>
+<table class="summary_table">
+<tr>
+<td class="label">Clock Skew</td>
+<td>0.000</td>
+</tr>
+<tr>
+<td class="label">Hold Relationship </td>
+<td>0.000</td>
+</tr>
+<tr>
+<td class="label">Logic Level</td>
+<td>3</td>
+</tr>
+<tr>
+<td class="label">Arrival Clock Path Delay</td>
+<td>cell: 0.773, 54.955%; route: 0.634, 45.045%</td>
+</tr>
+<tr>
+<td class="label">Arrival Data Path Delay</td>
+<td>cell: 0.292, 68.856%; route: 0.005, 1.271%; tC2Q: 0.127, 29.873%</td>
+</tr>
+<tr>
+<td class="label">Required Clock Path Delay</td>
+<td>cell: 0.773, 54.955%; route: 0.634, 45.045%</td>
+</tr>
+</table>
+<h3>Path5</h3>
+<p><b>Path Summary:</b></p>
+<table class="summary_table">
+<tr>
+<td class="label">Slack</td>
+<td>0.407</td>
+</tr>
+<tr>
+<td class="label">Data Arrival Time</td>
+<td>1.832</td>
+</tr>
+<tr>
+<td class="label">Data Required Time</td>
+<td>1.426</td>
+</tr>
+<tr>
+<td class="label">From</td>
+<td>phase_23_s0</td>
+</tr>
+<tr>
+<td class="label">To</td>
+<td>phase_23_s0</td>
+</tr>
+<tr>
+<td class="label">Launch Clk</td>
+<td>sys_clk:[R]</td>
+</tr>
+<tr>
+<td class="label">Latch Clk</td>
+<td>sys_clk:[R]</td>
+</tr>
+</table>
+<p><b>Data Arrival Path:</b></p>
+<table class="detail_table">
+<tr>
+<th class="label">AT</th>
+<th class="label">DELAY</th>
+<th class="label">TYPE</th>
+<th class="label">RF</th>
+<th class="label">FANOUT</th>
+<th class="label">LOC</th>
+<th>NODE</th>
+</tr>
+<tr>
+<td>0.000</td>
+<td>0.000</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td>active clock edge time</td>
+</tr>
+<tr>
+<td>0.000</td>
+<td>0.000</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td>sys_clk</td>
+</tr>
+<tr>
+<td>0.000</td>
+<td>0.000</td>
+<td>tCL</td>
+<td>RR</td>
+<td>1</td>
+<td>IOB12[A]</td>
+<td>clk_ibuf/I</td>
+</tr>
+<tr>
+<td>0.773</td>
+<td>0.773</td>
+<td>tINS</td>
+<td>RR</td>
+<td>10</td>
+<td>IOB12[A]</td>
+<td>clk_ibuf/O</td>
+</tr>
+<tr>
+<td>1.403</td>
+<td>0.630</td>
+<td>tNET</td>
+<td>RR</td>
+<td>1</td>
+<td>R27C51[0][A]</td>
+<td>phase_23_s0/CLK</td>
+</tr>
+<tr>
+<td>1.530</td>
+<td>0.127</td>
+<td>tC2Q</td>
+<td>RF</td>
+<td>513</td>
+<td>R27C51[0][A]</td>
+<td style=" font-weight:bold;">phase_23_s0/Q</td>
+</tr>
+<tr>
+<td>1.609</td>
+<td>0.079</td>
+<td>tNET</td>
+<td>FF</td>
+<td>2</td>
+<td>R27C51[0][A]</td>
+<td>n14_s/I0</td>
+</tr>
+<tr>
+<td>1.832</td>
+<td>0.223</td>
+<td>tINS</td>
+<td>FF</td>
+<td>1</td>
+<td>R27C51[0][A]</td>
+<td style=" background: #97FFFF;">n14_s/SUM</td>
+</tr>
+<tr>
+<td>1.832</td>
+<td>0.000</td>
+<td>tNET</td>
+<td>FF</td>
+<td>1</td>
+<td>R27C51[0][A]</td>
+<td style=" font-weight:bold;">phase_23_s0/D</td>
+</tr>
+</table>
+<p><b>Data Required Path:</b></p>
+<table class="detail_table">
+<tr>
+<th class="label">AT</th>
+<th class="label">DELAY</th>
+<th class="label">TYPE</th>
+<th class="label">RF</th>
+<th class="label">FANOUT</th>
+<th class="label">LOC</th>
+<th>NODE</th>
+</tr>
+<tr>
+<td>0.000</td>
+<td>0.000</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td>active clock edge time</td>
+</tr>
+<tr>
+<td>0.000</td>
+<td>0.000</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td>sys_clk</td>
+</tr>
+<tr>
+<td>0.000</td>
+<td>0.000</td>
+<td>tCL</td>
+<td>RR</td>
+<td>1</td>
+<td>IOB12[A]</td>
+<td>clk_ibuf/I</td>
+</tr>
+<tr>
+<td>0.773</td>
+<td>0.773</td>
+<td>tINS</td>
+<td>RR</td>
+<td>10</td>
+<td>IOB12[A]</td>
+<td>clk_ibuf/O</td>
+</tr>
+<tr>
+<td>1.403</td>
+<td>0.630</td>
+<td>tNET</td>
+<td>RR</td>
+<td>1</td>
+<td>R27C51[0][A]</td>
+<td>phase_23_s0/CLK</td>
+</tr>
+<tr>
+<td>1.426</td>
+<td>0.022</td>
+<td>tHld</td>
+<td></td>
+<td>1</td>
+<td>R27C51[0][A]</td>
+<td>phase_23_s0</td>
+</tr>
+</table>
+<p><b>Path Statistics:</b></p>
+<table class="summary_table">
+<tr>
+<td class="label">Clock Skew</td>
+<td>0.000</td>
+</tr>
+<tr>
+<td class="label">Hold Relationship </td>
+<td>0.000</td>
+</tr>
+<tr>
+<td class="label">Logic Level</td>
+<td>2</td>
+</tr>
+<tr>
+<td class="label">Arrival Clock Path Delay</td>
+<td>cell: 0.773, 55.096%; route: 0.630, 44.904%</td>
+</tr>
+<tr>
+<td class="label">Arrival Data Path Delay</td>
+<td>cell: 0.223, 51.992%; route: 0.079, 18.449%; tC2Q: 0.127, 29.560%</td>
+</tr>
+<tr>
+<td class="label">Required Clock Path Delay</td>
+<td>cell: 0.773, 55.096%; route: 0.630, 44.904%</td>
+</tr>
+</table>
+<h3>Path6</h3>
+<p><b>Path Summary:</b></p>
+<table class="summary_table">
+<tr>
+<td class="label">Slack</td>
+<td>0.409</td>
+</tr>
+<tr>
+<td class="label">Data Arrival Time</td>
+<td>1.834</td>
+</tr>
+<tr>
+<td class="label">Data Required Time</td>
+<td>1.426</td>
+</tr>
+<tr>
+<td class="label">From</td>
+<td>phase_25_s0</td>
+</tr>
+<tr>
+<td class="label">To</td>
+<td>phase_27_s0</td>
+</tr>
+<tr>
+<td class="label">Launch Clk</td>
+<td>sys_clk:[R]</td>
+</tr>
+<tr>
+<td class="label">Latch Clk</td>
+<td>sys_clk:[R]</td>
+</tr>
+</table>
+<p><b>Data Arrival Path:</b></p>
+<table class="detail_table">
+<tr>
+<th class="label">AT</th>
+<th class="label">DELAY</th>
+<th class="label">TYPE</th>
+<th class="label">RF</th>
+<th class="label">FANOUT</th>
+<th class="label">LOC</th>
+<th>NODE</th>
+</tr>
+<tr>
+<td>0.000</td>
+<td>0.000</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td>active clock edge time</td>
+</tr>
+<tr>
+<td>0.000</td>
+<td>0.000</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td>sys_clk</td>
+</tr>
+<tr>
+<td>0.000</td>
+<td>0.000</td>
+<td>tCL</td>
+<td>RR</td>
+<td>1</td>
+<td>IOB12[A]</td>
+<td>clk_ibuf/I</td>
+</tr>
+<tr>
+<td>0.773</td>
+<td>0.773</td>
+<td>tINS</td>
+<td>RR</td>
+<td>10</td>
+<td>IOB12[A]</td>
+<td>clk_ibuf/O</td>
+</tr>
+<tr>
+<td>1.403</td>
+<td>0.630</td>
+<td>tNET</td>
+<td>RR</td>
+<td>1</td>
+<td>R27C51[1][A]</td>
+<td>phase_25_s0/CLK</td>
+</tr>
+<tr>
+<td>1.533</td>
+<td>0.130</td>
+<td>tC2Q</td>
+<td>RR</td>
+<td>513</td>
+<td>R27C51[1][A]</td>
+<td style=" font-weight:bold;">phase_25_s0/Q</td>
+</tr>
+<tr>
+<td>1.546</td>
+<td>0.013</td>
+<td>tNET</td>
+<td>RR</td>
+<td>2</td>
+<td>R27C51[1][A]</td>
+<td>n12_s/I1</td>
+</tr>
+<tr>
+<td>1.722</td>
+<td>0.175</td>
+<td>tINS</td>
+<td>RF</td>
+<td>1</td>
+<td>R27C51[1][A]</td>
+<td style=" background: #97FFFF;">n12_s/COUT</td>
+</tr>
+<tr>
+<td>1.722</td>
+<td>0.000</td>
+<td>tNET</td>
+<td>FF</td>
+<td>2</td>
+<td>R27C51[1][B]</td>
+<td>n11_s/CIN</td>
+</tr>
+<tr>
+<td>1.740</td>
+<td>0.018</td>
+<td>tINS</td>
+<td>FR</td>
+<td>1</td>
+<td>R27C51[1][B]</td>
+<td style=" background: #97FFFF;">n11_s/COUT</td>
+</tr>
+<tr>
+<td>1.740</td>
+<td>0.000</td>
+<td>tNET</td>
+<td>RR</td>
+<td>2</td>
+<td>R27C51[2][A]</td>
+<td>n10_s/CIN</td>
+</tr>
+<tr>
+<td>1.834</td>
+<td>0.094</td>
+<td>tINS</td>
+<td>RF</td>
+<td>1</td>
+<td>R27C51[2][A]</td>
+<td style=" background: #97FFFF;">n10_s/SUM</td>
+</tr>
+<tr>
+<td>1.834</td>
+<td>0.000</td>
+<td>tNET</td>
+<td>FF</td>
+<td>1</td>
+<td>R27C51[2][A]</td>
+<td style=" font-weight:bold;">phase_27_s0/D</td>
+</tr>
+</table>
+<p><b>Data Required Path:</b></p>
+<table class="detail_table">
+<tr>
+<th class="label">AT</th>
+<th class="label">DELAY</th>
+<th class="label">TYPE</th>
+<th class="label">RF</th>
+<th class="label">FANOUT</th>
+<th class="label">LOC</th>
+<th>NODE</th>
+</tr>
+<tr>
+<td>0.000</td>
+<td>0.000</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td>active clock edge time</td>
+</tr>
+<tr>
+<td>0.000</td>
+<td>0.000</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td>sys_clk</td>
+</tr>
+<tr>
+<td>0.000</td>
+<td>0.000</td>
+<td>tCL</td>
+<td>RR</td>
+<td>1</td>
+<td>IOB12[A]</td>
+<td>clk_ibuf/I</td>
+</tr>
+<tr>
+<td>0.773</td>
+<td>0.773</td>
+<td>tINS</td>
+<td>RR</td>
+<td>10</td>
+<td>IOB12[A]</td>
+<td>clk_ibuf/O</td>
+</tr>
+<tr>
+<td>1.403</td>
+<td>0.630</td>
+<td>tNET</td>
+<td>RR</td>
+<td>1</td>
+<td>R27C51[2][A]</td>
+<td>phase_27_s0/CLK</td>
+</tr>
+<tr>
+<td>1.426</td>
+<td>0.022</td>
+<td>tHld</td>
+<td></td>
+<td>1</td>
+<td>R27C51[2][A]</td>
+<td>phase_27_s0</td>
+</tr>
+</table>
+<p><b>Path Statistics:</b></p>
+<table class="summary_table">
+<tr>
+<td class="label">Clock Skew</td>
+<td>0.000</td>
+</tr>
+<tr>
+<td class="label">Hold Relationship </td>
+<td>0.000</td>
+</tr>
+<tr>
+<td class="label">Logic Level</td>
+<td>3</td>
+</tr>
+<tr>
+<td class="label">Arrival Clock Path Delay</td>
+<td>cell: 0.773, 55.096%; route: 0.630, 44.904%</td>
+</tr>
+<tr>
+<td class="label">Arrival Data Path Delay</td>
+<td>cell: 0.288, 66.806%; route: 0.013, 3.132%; tC2Q: 0.130, 30.063%</td>
+</tr>
+<tr>
+<td class="label">Required Clock Path Delay</td>
+<td>cell: 0.773, 55.096%; route: 0.630, 44.904%</td>
+</tr>
+</table>
+<h3>Path7</h3>
+<p><b>Path Summary:</b></p>
+<table class="summary_table">
+<tr>
+<td class="label">Slack</td>
+<td>0.413</td>
+</tr>
+<tr>
+<td class="label">Data Arrival Time</td>
+<td>1.839</td>
+</tr>
+<tr>
+<td class="label">Data Required Time</td>
+<td>1.426</td>
+</tr>
+<tr>
+<td class="label">From</td>
+<td>phase_25_s0</td>
+</tr>
+<tr>
+<td class="label">To</td>
+<td>phase_26_s0</td>
+</tr>
+<tr>
+<td class="label">Launch Clk</td>
+<td>sys_clk:[R]</td>
+</tr>
+<tr>
+<td class="label">Latch Clk</td>
+<td>sys_clk:[R]</td>
+</tr>
+</table>
+<p><b>Data Arrival Path:</b></p>
+<table class="detail_table">
+<tr>
+<th class="label">AT</th>
+<th class="label">DELAY</th>
+<th class="label">TYPE</th>
+<th class="label">RF</th>
+<th class="label">FANOUT</th>
+<th class="label">LOC</th>
+<th>NODE</th>
+</tr>
+<tr>
+<td>0.000</td>
+<td>0.000</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td>active clock edge time</td>
+</tr>
+<tr>
+<td>0.000</td>
+<td>0.000</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td>sys_clk</td>
+</tr>
+<tr>
+<td>0.000</td>
+<td>0.000</td>
+<td>tCL</td>
+<td>RR</td>
+<td>1</td>
+<td>IOB12[A]</td>
+<td>clk_ibuf/I</td>
+</tr>
+<tr>
+<td>0.773</td>
+<td>0.773</td>
+<td>tINS</td>
+<td>RR</td>
+<td>10</td>
+<td>IOB12[A]</td>
+<td>clk_ibuf/O</td>
+</tr>
+<tr>
+<td>1.403</td>
+<td>0.630</td>
+<td>tNET</td>
+<td>RR</td>
+<td>1</td>
+<td>R27C51[1][A]</td>
+<td>phase_25_s0/CLK</td>
+</tr>
+<tr>
+<td>1.533</td>
+<td>0.130</td>
+<td>tC2Q</td>
+<td>RR</td>
+<td>513</td>
+<td>R27C51[1][A]</td>
+<td style=" font-weight:bold;">phase_25_s0/Q</td>
+</tr>
+<tr>
+<td>1.546</td>
+<td>0.013</td>
+<td>tNET</td>
+<td>RR</td>
+<td>2</td>
+<td>R27C51[1][A]</td>
+<td>n12_s/I1</td>
+</tr>
+<tr>
+<td>1.722</td>
+<td>0.175</td>
+<td>tINS</td>
+<td>RF</td>
+<td>1</td>
+<td>R27C51[1][A]</td>
+<td style=" background: #97FFFF;">n12_s/COUT</td>
+</tr>
+<tr>
+<td>1.722</td>
+<td>0.000</td>
+<td>tNET</td>
+<td>FF</td>
+<td>2</td>
+<td>R27C51[1][B]</td>
+<td>n11_s/CIN</td>
+</tr>
+<tr>
+<td>1.839</td>
+<td>0.117</td>
+<td>tINS</td>
+<td>FF</td>
+<td>1</td>
+<td>R27C51[1][B]</td>
+<td style=" background: #97FFFF;">n11_s/SUM</td>
+</tr>
+<tr>
+<td>1.839</td>
+<td>0.000</td>
+<td>tNET</td>
+<td>FF</td>
+<td>1</td>
+<td>R27C51[1][B]</td>
+<td style=" font-weight:bold;">phase_26_s0/D</td>
+</tr>
+</table>
+<p><b>Data Required Path:</b></p>
+<table class="detail_table">
+<tr>
+<th class="label">AT</th>
+<th class="label">DELAY</th>
+<th class="label">TYPE</th>
+<th class="label">RF</th>
+<th class="label">FANOUT</th>
+<th class="label">LOC</th>
+<th>NODE</th>
+</tr>
+<tr>
+<td>0.000</td>
+<td>0.000</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td>active clock edge time</td>
+</tr>
+<tr>
+<td>0.000</td>
+<td>0.000</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td>sys_clk</td>
+</tr>
+<tr>
+<td>0.000</td>
+<td>0.000</td>
+<td>tCL</td>
+<td>RR</td>
+<td>1</td>
+<td>IOB12[A]</td>
+<td>clk_ibuf/I</td>
+</tr>
+<tr>
+<td>0.773</td>
+<td>0.773</td>
+<td>tINS</td>
+<td>RR</td>
+<td>10</td>
+<td>IOB12[A]</td>
+<td>clk_ibuf/O</td>
+</tr>
+<tr>
+<td>1.403</td>
+<td>0.630</td>
+<td>tNET</td>
+<td>RR</td>
+<td>1</td>
+<td>R27C51[1][B]</td>
+<td>phase_26_s0/CLK</td>
+</tr>
+<tr>
+<td>1.426</td>
+<td>0.022</td>
+<td>tHld</td>
+<td></td>
+<td>1</td>
+<td>R27C51[1][B]</td>
+<td>phase_26_s0</td>
+</tr>
+</table>
+<p><b>Path Statistics:</b></p>
+<table class="summary_table">
+<tr>
+<td class="label">Clock Skew</td>
+<td>0.000</td>
+</tr>
+<tr>
+<td class="label">Hold Relationship </td>
+<td>0.000</td>
+</tr>
+<tr>
+<td class="label">Logic Level</td>
+<td>3</td>
+</tr>
+<tr>
+<td class="label">Arrival Clock Path Delay</td>
+<td>cell: 0.773, 55.096%; route: 0.630, 44.904%</td>
+</tr>
+<tr>
+<td class="label">Arrival Data Path Delay</td>
+<td>cell: 0.292, 67.149%; route: 0.013, 3.099%; tC2Q: 0.130, 29.752%</td>
+</tr>
+<tr>
+<td class="label">Required Clock Path Delay</td>
+<td>cell: 0.773, 55.096%; route: 0.630, 44.904%</td>
+</tr>
+</table>
+<h3>Path8</h3>
+<p><b>Path Summary:</b></p>
+<table class="summary_table">
+<tr>
+<td class="label">Slack</td>
+<td>0.414</td>
+</tr>
+<tr>
+<td class="label">Data Arrival Time</td>
+<td>1.829</td>
+</tr>
+<tr>
+<td class="label">Data Required Time</td>
+<td>1.415</td>
+</tr>
+<tr>
+<td class="label">From</td>
+<td>phase_28_s0</td>
+</tr>
+<tr>
+<td class="label">To</td>
+<td>phase_28_s0</td>
+</tr>
+<tr>
+<td class="label">Launch Clk</td>
+<td>sys_clk:[R]</td>
+</tr>
+<tr>
+<td class="label">Latch Clk</td>
+<td>sys_clk:[R]</td>
+</tr>
+</table>
+<p><b>Data Arrival Path:</b></p>
+<table class="detail_table">
+<tr>
+<th class="label">AT</th>
+<th class="label">DELAY</th>
+<th class="label">TYPE</th>
+<th class="label">RF</th>
+<th class="label">FANOUT</th>
+<th class="label">LOC</th>
+<th>NODE</th>
+</tr>
+<tr>
+<td>0.000</td>
+<td>0.000</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td>active clock edge time</td>
+</tr>
+<tr>
+<td>0.000</td>
+<td>0.000</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td>sys_clk</td>
+</tr>
+<tr>
+<td>0.000</td>
+<td>0.000</td>
+<td>tCL</td>
+<td>RR</td>
+<td>1</td>
+<td>IOB12[A]</td>
+<td>clk_ibuf/I</td>
+</tr>
+<tr>
+<td>0.773</td>
+<td>0.773</td>
+<td>tINS</td>
+<td>RR</td>
+<td>10</td>
+<td>IOB12[A]</td>
+<td>clk_ibuf/O</td>
+</tr>
+<tr>
+<td>1.403</td>
+<td>0.630</td>
+<td>tNET</td>
+<td>RR</td>
+<td>1</td>
+<td>R27C51[2][B]</td>
+<td>phase_28_s0/CLK</td>
+</tr>
+<tr>
+<td>1.530</td>
+<td>0.127</td>
+<td>tC2Q</td>
+<td>RF</td>
+<td>65</td>
+<td>R27C51[2][B]</td>
+<td style=" font-weight:bold;">phase_28_s0/Q</td>
+</tr>
+<tr>
+<td>1.595</td>
+<td>0.065</td>
+<td>tNET</td>
+<td>FF</td>
+<td>2</td>
+<td>R27C51[2][B]</td>
+<td>n9_s/I1</td>
+</tr>
+<tr>
+<td>1.829</td>
+<td>0.234</td>
+<td>tINS</td>
+<td>FR</td>
+<td>1</td>
+<td>R27C51[2][B]</td>
+<td style=" background: #97FFFF;">n9_s/SUM</td>
+</tr>
+<tr>
+<td>1.829</td>
+<td>0.000</td>
+<td>tNET</td>
+<td>RR</td>
+<td>1</td>
+<td>R27C51[2][B]</td>
+<td style=" font-weight:bold;">phase_28_s0/D</td>
+</tr>
+</table>
+<p><b>Data Required Path:</b></p>
+<table class="detail_table">
+<tr>
+<th class="label">AT</th>
+<th class="label">DELAY</th>
+<th class="label">TYPE</th>
+<th class="label">RF</th>
+<th class="label">FANOUT</th>
+<th class="label">LOC</th>
+<th>NODE</th>
+</tr>
+<tr>
+<td>0.000</td>
+<td>0.000</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td>active clock edge time</td>
+</tr>
+<tr>
+<td>0.000</td>
+<td>0.000</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td>sys_clk</td>
+</tr>
+<tr>
+<td>0.000</td>
+<td>0.000</td>
+<td>tCL</td>
+<td>RR</td>
+<td>1</td>
+<td>IOB12[A]</td>
+<td>clk_ibuf/I</td>
+</tr>
+<tr>
+<td>0.773</td>
+<td>0.773</td>
+<td>tINS</td>
+<td>RR</td>
+<td>10</td>
+<td>IOB12[A]</td>
+<td>clk_ibuf/O</td>
+</tr>
+<tr>
+<td>1.403</td>
+<td>0.630</td>
+<td>tNET</td>
+<td>RR</td>
+<td>1</td>
+<td>R27C51[2][B]</td>
+<td>phase_28_s0/CLK</td>
+</tr>
+<tr>
+<td>1.415</td>
+<td>0.012</td>
+<td>tHld</td>
+<td></td>
+<td>1</td>
+<td>R27C51[2][B]</td>
+<td>phase_28_s0</td>
+</tr>
+</table>
+<p><b>Path Statistics:</b></p>
+<table class="summary_table">
+<tr>
+<td class="label">Clock Skew</td>
+<td>0.000</td>
+</tr>
+<tr>
+<td class="label">Hold Relationship </td>
+<td>0.000</td>
+</tr>
+<tr>
+<td class="label">Logic Level</td>
+<td>2</td>
+</tr>
+<tr>
+<td class="label">Arrival Clock Path Delay</td>
+<td>cell: 0.773, 55.096%; route: 0.630, 44.904%</td>
+</tr>
+<tr>
+<td class="label">Arrival Data Path Delay</td>
+<td>cell: 0.234, 54.968%; route: 0.065, 15.222%; tC2Q: 0.127, 29.810%</td>
+</tr>
+<tr>
+<td class="label">Required Clock Path Delay</td>
+<td>cell: 0.773, 55.096%; route: 0.630, 44.904%</td>
+</tr>
+</table>
+<h3>Path9</h3>
+<p><b>Path Summary:</b></p>
+<table class="summary_table">
+<tr>
+<td class="label">Slack</td>
+<td>0.417</td>
+</tr>
+<tr>
+<td class="label">Data Arrival Time</td>
+<td>1.831</td>
+</tr>
+<tr>
+<td class="label">Data Required Time</td>
+<td>1.415</td>
+</tr>
+<tr>
+<td class="label">From</td>
+<td>phase_24_s0</td>
+</tr>
+<tr>
+<td class="label">To</td>
+<td>phase_24_s0</td>
+</tr>
+<tr>
+<td class="label">Launch Clk</td>
+<td>sys_clk:[R]</td>
+</tr>
+<tr>
+<td class="label">Latch Clk</td>
+<td>sys_clk:[R]</td>
+</tr>
+</table>
+<p><b>Data Arrival Path:</b></p>
+<table class="detail_table">
+<tr>
+<th class="label">AT</th>
+<th class="label">DELAY</th>
+<th class="label">TYPE</th>
+<th class="label">RF</th>
+<th class="label">FANOUT</th>
+<th class="label">LOC</th>
+<th>NODE</th>
+</tr>
+<tr>
+<td>0.000</td>
+<td>0.000</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td>active clock edge time</td>
+</tr>
+<tr>
+<td>0.000</td>
+<td>0.000</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td>sys_clk</td>
+</tr>
+<tr>
+<td>0.000</td>
+<td>0.000</td>
+<td>tCL</td>
+<td>RR</td>
+<td>1</td>
+<td>IOB12[A]</td>
+<td>clk_ibuf/I</td>
+</tr>
+<tr>
+<td>0.773</td>
+<td>0.773</td>
+<td>tINS</td>
+<td>RR</td>
+<td>10</td>
+<td>IOB12[A]</td>
+<td>clk_ibuf/O</td>
+</tr>
+<tr>
+<td>1.403</td>
+<td>0.630</td>
+<td>tNET</td>
+<td>RR</td>
+<td>1</td>
+<td>R27C51[0][B]</td>
+<td>phase_24_s0/CLK</td>
+</tr>
+<tr>
+<td>1.530</td>
+<td>0.127</td>
+<td>tC2Q</td>
+<td>RF</td>
+<td>513</td>
+<td>R27C51[0][B]</td>
+<td style=" font-weight:bold;">phase_24_s0/Q</td>
+</tr>
+<tr>
+<td>1.597</td>
+<td>0.067</td>
+<td>tNET</td>
+<td>FF</td>
+<td>2</td>
+<td>R27C51[0][B]</td>
+<td>n13_s/I1</td>
+</tr>
+<tr>
+<td>1.831</td>
+<td>0.234</td>
+<td>tINS</td>
+<td>FR</td>
+<td>1</td>
+<td>R27C51[0][B]</td>
+<td style=" background: #97FFFF;">n13_s/SUM</td>
+</tr>
+<tr>
+<td>1.831</td>
+<td>0.000</td>
+<td>tNET</td>
+<td>RR</td>
+<td>1</td>
+<td>R27C51[0][B]</td>
+<td style=" font-weight:bold;">phase_24_s0/D</td>
+</tr>
+</table>
+<p><b>Data Required Path:</b></p>
+<table class="detail_table">
+<tr>
+<th class="label">AT</th>
+<th class="label">DELAY</th>
+<th class="label">TYPE</th>
+<th class="label">RF</th>
+<th class="label">FANOUT</th>
+<th class="label">LOC</th>
+<th>NODE</th>
+</tr>
+<tr>
+<td>0.000</td>
+<td>0.000</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td>active clock edge time</td>
+</tr>
+<tr>
+<td>0.000</td>
+<td>0.000</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td>sys_clk</td>
+</tr>
+<tr>
+<td>0.000</td>
+<td>0.000</td>
+<td>tCL</td>
+<td>RR</td>
+<td>1</td>
+<td>IOB12[A]</td>
+<td>clk_ibuf/I</td>
+</tr>
+<tr>
+<td>0.773</td>
+<td>0.773</td>
+<td>tINS</td>
+<td>RR</td>
+<td>10</td>
+<td>IOB12[A]</td>
+<td>clk_ibuf/O</td>
+</tr>
+<tr>
+<td>1.403</td>
+<td>0.630</td>
+<td>tNET</td>
+<td>RR</td>
+<td>1</td>
+<td>R27C51[0][B]</td>
+<td>phase_24_s0/CLK</td>
+</tr>
+<tr>
+<td>1.415</td>
+<td>0.012</td>
+<td>tHld</td>
+<td></td>
+<td>1</td>
+<td>R27C51[0][B]</td>
+<td>phase_24_s0</td>
+</tr>
+</table>
+<p><b>Path Statistics:</b></p>
+<table class="summary_table">
+<tr>
+<td class="label">Clock Skew</td>
+<td>0.000</td>
+</tr>
+<tr>
+<td class="label">Hold Relationship </td>
+<td>0.000</td>
+</tr>
+<tr>
+<td class="label">Logic Level</td>
+<td>2</td>
+</tr>
+<tr>
+<td class="label">Arrival Clock Path Delay</td>
+<td>cell: 0.773, 55.096%; route: 0.630, 44.904%</td>
+</tr>
+<tr>
+<td class="label">Arrival Data Path Delay</td>
+<td>cell: 0.234, 54.622%; route: 0.067, 15.756%; tC2Q: 0.127, 29.622%</td>
+</tr>
+<tr>
+<td class="label">Required Clock Path Delay</td>
+<td>cell: 0.773, 55.096%; route: 0.630, 44.904%</td>
+</tr>
+</table>
+<h3>Path10</h3>
+<p><b>Path Summary:</b></p>
+<table class="summary_table">
+<tr>
+<td class="label">Slack</td>
+<td>0.426</td>
+</tr>
+<tr>
+<td class="label">Data Arrival Time</td>
+<td>1.840</td>
+</tr>
+<tr>
+<td class="label">Data Required Time</td>
+<td>1.415</td>
+</tr>
+<tr>
+<td class="label">From</td>
+<td>phase_22_s0</td>
+</tr>
+<tr>
+<td class="label">To</td>
+<td>phase_22_s0</td>
+</tr>
+<tr>
+<td class="label">Launch Clk</td>
+<td>sys_clk:[R]</td>
+</tr>
+<tr>
+<td class="label">Latch Clk</td>
+<td>sys_clk:[R]</td>
+</tr>
+</table>
+<p><b>Data Arrival Path:</b></p>
+<table class="detail_table">
+<tr>
+<th class="label">AT</th>
+<th class="label">DELAY</th>
+<th class="label">TYPE</th>
+<th class="label">RF</th>
+<th class="label">FANOUT</th>
+<th class="label">LOC</th>
+<th>NODE</th>
+</tr>
+<tr>
+<td>0.000</td>
+<td>0.000</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td>active clock edge time</td>
+</tr>
+<tr>
+<td>0.000</td>
+<td>0.000</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td>sys_clk</td>
+</tr>
+<tr>
+<td>0.000</td>
+<td>0.000</td>
+<td>tCL</td>
+<td>RR</td>
+<td>1</td>
+<td>IOB12[A]</td>
+<td>clk_ibuf/I</td>
+</tr>
+<tr>
+<td>0.773</td>
+<td>0.773</td>
+<td>tINS</td>
+<td>RR</td>
+<td>10</td>
+<td>IOB12[A]</td>
+<td>clk_ibuf/O</td>
+</tr>
+<tr>
+<td>1.403</td>
+<td>0.630</td>
+<td>tNET</td>
+<td>RR</td>
+<td>1</td>
+<td>R27C51[3][A]</td>
+<td>phase_22_s0/CLK</td>
+</tr>
+<tr>
+<td>1.530</td>
+<td>0.127</td>
+<td>tC2Q</td>
+<td>RF</td>
+<td>514</td>
+<td>R27C51[3][A]</td>
+<td style=" font-weight:bold;">phase_22_s0/Q</td>
+</tr>
+<tr>
+<td>1.597</td>
+<td>0.067</td>
+<td>tNET</td>
+<td>FF</td>
+<td>1</td>
+<td>R27C51[3][A]</td>
+<td>n15_s2/I0</td>
+</tr>
+<tr>
+<td>1.840</td>
+<td>0.243</td>
+<td>tINS</td>
+<td>FR</td>
+<td>1</td>
+<td>R27C51[3][A]</td>
+<td style=" background: #97FFFF;">n15_s2/F</td>
+</tr>
+<tr>
+<td>1.840</td>
+<td>0.000</td>
+<td>tNET</td>
+<td>RR</td>
+<td>1</td>
+<td>R27C51[3][A]</td>
+<td style=" font-weight:bold;">phase_22_s0/D</td>
+</tr>
+</table>
+<p><b>Data Required Path:</b></p>
+<table class="detail_table">
+<tr>
+<th class="label">AT</th>
+<th class="label">DELAY</th>
+<th class="label">TYPE</th>
+<th class="label">RF</th>
+<th class="label">FANOUT</th>
+<th class="label">LOC</th>
+<th>NODE</th>
+</tr>
+<tr>
+<td>0.000</td>
+<td>0.000</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td>active clock edge time</td>
+</tr>
+<tr>
+<td>0.000</td>
+<td>0.000</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td>sys_clk</td>
+</tr>
+<tr>
+<td>0.000</td>
+<td>0.000</td>
+<td>tCL</td>
+<td>RR</td>
+<td>1</td>
+<td>IOB12[A]</td>
+<td>clk_ibuf/I</td>
+</tr>
+<tr>
+<td>0.773</td>
+<td>0.773</td>
+<td>tINS</td>
+<td>RR</td>
+<td>10</td>
+<td>IOB12[A]</td>
+<td>clk_ibuf/O</td>
+</tr>
+<tr>
+<td>1.403</td>
+<td>0.630</td>
+<td>tNET</td>
+<td>RR</td>
+<td>1</td>
+<td>R27C51[3][A]</td>
+<td>phase_22_s0/CLK</td>
+</tr>
+<tr>
+<td>1.415</td>
+<td>0.012</td>
+<td>tHld</td>
+<td></td>
+<td>1</td>
+<td>R27C51[3][A]</td>
+<td>phase_22_s0</td>
+</tr>
+</table>
+<p><b>Path Statistics:</b></p>
+<table class="summary_table">
+<tr>
+<td class="label">Clock Skew</td>
+<td>0.000</td>
+</tr>
+<tr>
+<td class="label">Hold Relationship </td>
+<td>0.000</td>
+</tr>
+<tr>
+<td class="label">Logic Level</td>
+<td>2</td>
+</tr>
+<tr>
+<td class="label">Arrival Clock Path Delay</td>
+<td>cell: 0.773, 55.096%; route: 0.630, 44.904%</td>
+</tr>
+<tr>
+<td class="label">Arrival Data Path Delay</td>
+<td>cell: 0.243, 55.556%; route: 0.067, 15.432%; tC2Q: 0.127, 29.012%</td>
+</tr>
+<tr>
+<td class="label">Required Clock Path Delay</td>
+<td>cell: 0.773, 55.096%; route: 0.630, 44.904%</td>
+</tr>
+</table>
+<h3><a name="Recovery_Analysis">Recovery Analysis Report</a></h3>
+<h4>Report Command:report_timing -recovery -max_paths 25 -max_common_paths 1</h4>
+<h4>No recovery paths to report!</h4>
+<h3><a name="Removal_Analysis">Removal Analysis Report</a></h3>
+<h4>Report Command:report_timing -removal -max_paths 25 -max_common_paths 1</h4>
+<h4>No removal paths to report!</h4>
+<h2><a name="Minimum_Pulse_Width_Report">Minimum Pulse Width Report:</a></h2>
+<h4>Report Command:report_min_pulse_width -nworst 10 -detail</h4>
+<h3>MPW1</h3>
+<p><b>MPW Summary:</b></p>
+<table class="summary_table">
+<tr>
+<td class="label">Slack:</td>
+<td>8.228</td>
+</tr>
+<tr>
+<td class="label">Actual Width:</td>
+<td>8.453</td>
+</tr>
+<tr>
+<td class="label">Required Width:</td>
+<td>0.225</td>
+</tr>
+<tr>
+<td class="label">Type:</td>
+<td>Low Pulse Width</td>
+</tr>
+<tr>
+<td class="label">Clock:</td>
+<td>sys_clk</td>
+</tr>
+<tr>
+<td class="label">Objects:</td>
+<td>phase_30_s0</td>
+</tr>
+</table>
+<p><b>Late clock Path:</b></p>
+<table class="detail_table">
+<tr>
+<th class="label">AT</th>
+<th class="label">DELAY</th>
+<th class="label">TYPE</th>
+<th class="label">RF</th>
+<th>NODE</th>
+</tr>
+<tr>
+<td>10.000</td>
+<td>0.000</td>
+<td></td>
+<td></td>
+<td>active clock edge time</td>
+</tr>
+<tr>
+<td>10.000</td>
+<td>0.000</td>
+<td></td>
+<td></td>
+<td>sys_clk</td>
+</tr>
+<tr>
+<td>10.000</td>
+<td>0.000</td>
+<td>tCL</td>
+<td>FF</td>
+<td>clk_ibuf/I</td>
+</tr>
+<tr>
+<td>11.210</td>
+<td>1.210</td>
+<td>tINS</td>
+<td>FF</td>
+<td>clk_ibuf/O</td>
+</tr>
+<tr>
+<td>12.954</td>
+<td>1.744</td>
+<td>tNET</td>
+<td>FF</td>
+<td>phase_30_s0/CLK</td>
+</tr>
+</table>
+<p><b>Early clock Path:</b></p>
+<table class="detail_table">
+<tr>
+<th class="label">AT</th>
+<th class="label">DELAY</th>
+<th class="label">TYPE</th>
+<th class="label">RF</th>
+<th>NODE</th>
+</tr>
+<tr>
+<td>20.000</td>
+<td>0.000</td>
+<td></td>
+<td></td>
+<td>active clock edge time</td>
+</tr>
+<tr>
+<td>20.000</td>
+<td>0.000</td>
+<td></td>
+<td></td>
+<td>sys_clk</td>
+</tr>
+<tr>
+<td>20.000</td>
+<td>0.000</td>
+<td>tCL</td>
+<td>RR</td>
+<td>clk_ibuf/I</td>
+</tr>
+<tr>
+<td>20.773</td>
+<td>0.773</td>
+<td>tINS</td>
+<td>RR</td>
+<td>clk_ibuf/O</td>
+</tr>
+<tr>
+<td>21.407</td>
+<td>0.634</td>
+<td>tNET</td>
+<td>RR</td>
+<td>phase_30_s0/CLK</td>
+</tr>
+</table>
+<h3>MPW2</h3>
+<p><b>MPW Summary:</b></p>
+<table class="summary_table">
+<tr>
+<td class="label">Slack:</td>
+<td>8.228</td>
+</tr>
+<tr>
+<td class="label">Actual Width:</td>
+<td>8.453</td>
+</tr>
+<tr>
+<td class="label">Required Width:</td>
+<td>0.225</td>
+</tr>
+<tr>
+<td class="label">Type:</td>
+<td>Low Pulse Width</td>
+</tr>
+<tr>
+<td class="label">Clock:</td>
+<td>sys_clk</td>
+</tr>
+<tr>
+<td class="label">Objects:</td>
+<td>phase_29_s0</td>
+</tr>
+</table>
+<p><b>Late clock Path:</b></p>
+<table class="detail_table">
+<tr>
+<th class="label">AT</th>
+<th class="label">DELAY</th>
+<th class="label">TYPE</th>
+<th class="label">RF</th>
+<th>NODE</th>
+</tr>
+<tr>
+<td>10.000</td>
+<td>0.000</td>
+<td></td>
+<td></td>
+<td>active clock edge time</td>
+</tr>
+<tr>
+<td>10.000</td>
+<td>0.000</td>
+<td></td>
+<td></td>
+<td>sys_clk</td>
+</tr>
+<tr>
+<td>10.000</td>
+<td>0.000</td>
+<td>tCL</td>
+<td>FF</td>
+<td>clk_ibuf/I</td>
+</tr>
+<tr>
+<td>11.210</td>
+<td>1.210</td>
+<td>tINS</td>
+<td>FF</td>
+<td>clk_ibuf/O</td>
+</tr>
+<tr>
+<td>12.954</td>
+<td>1.744</td>
+<td>tNET</td>
+<td>FF</td>
+<td>phase_29_s0/CLK</td>
+</tr>
+</table>
+<p><b>Early clock Path:</b></p>
+<table class="detail_table">
+<tr>
+<th class="label">AT</th>
+<th class="label">DELAY</th>
+<th class="label">TYPE</th>
+<th class="label">RF</th>
+<th>NODE</th>
+</tr>
+<tr>
+<td>20.000</td>
+<td>0.000</td>
+<td></td>
+<td></td>
+<td>active clock edge time</td>
+</tr>
+<tr>
+<td>20.000</td>
+<td>0.000</td>
+<td></td>
+<td></td>
+<td>sys_clk</td>
+</tr>
+<tr>
+<td>20.000</td>
+<td>0.000</td>
+<td>tCL</td>
+<td>RR</td>
+<td>clk_ibuf/I</td>
+</tr>
+<tr>
+<td>20.773</td>
+<td>0.773</td>
+<td>tINS</td>
+<td>RR</td>
+<td>clk_ibuf/O</td>
+</tr>
+<tr>
+<td>21.407</td>
+<td>0.634</td>
+<td>tNET</td>
+<td>RR</td>
+<td>phase_29_s0/CLK</td>
+</tr>
+</table>
+<h3>MPW3</h3>
+<p><b>MPW Summary:</b></p>
+<table class="summary_table">
+<tr>
+<td class="label">Slack:</td>
+<td>8.228</td>
+</tr>
+<tr>
+<td class="label">Actual Width:</td>
+<td>8.453</td>
+</tr>
+<tr>
+<td class="label">Required Width:</td>
+<td>0.225</td>
+</tr>
+<tr>
+<td class="label">Type:</td>
+<td>Low Pulse Width</td>
+</tr>
+<tr>
+<td class="label">Clock:</td>
+<td>sys_clk</td>
+</tr>
+<tr>
+<td class="label">Objects:</td>
+<td>phase_31_s0</td>
+</tr>
+</table>
+<p><b>Late clock Path:</b></p>
+<table class="detail_table">
+<tr>
+<th class="label">AT</th>
+<th class="label">DELAY</th>
+<th class="label">TYPE</th>
+<th class="label">RF</th>
+<th>NODE</th>
+</tr>
+<tr>
+<td>10.000</td>
+<td>0.000</td>
+<td></td>
+<td></td>
+<td>active clock edge time</td>
+</tr>
+<tr>
+<td>10.000</td>
+<td>0.000</td>
+<td></td>
+<td></td>
+<td>sys_clk</td>
+</tr>
+<tr>
+<td>10.000</td>
+<td>0.000</td>
+<td>tCL</td>
+<td>FF</td>
+<td>clk_ibuf/I</td>
+</tr>
+<tr>
+<td>11.210</td>
+<td>1.210</td>
+<td>tINS</td>
+<td>FF</td>
+<td>clk_ibuf/O</td>
+</tr>
+<tr>
+<td>12.954</td>
+<td>1.744</td>
+<td>tNET</td>
+<td>FF</td>
+<td>phase_31_s0/CLK</td>
+</tr>
+</table>
+<p><b>Early clock Path:</b></p>
+<table class="detail_table">
+<tr>
+<th class="label">AT</th>
+<th class="label">DELAY</th>
+<th class="label">TYPE</th>
+<th class="label">RF</th>
+<th>NODE</th>
+</tr>
+<tr>
+<td>20.000</td>
+<td>0.000</td>
+<td></td>
+<td></td>
+<td>active clock edge time</td>
+</tr>
+<tr>
+<td>20.000</td>
+<td>0.000</td>
+<td></td>
+<td></td>
+<td>sys_clk</td>
+</tr>
+<tr>
+<td>20.000</td>
+<td>0.000</td>
+<td>tCL</td>
+<td>RR</td>
+<td>clk_ibuf/I</td>
+</tr>
+<tr>
+<td>20.773</td>
+<td>0.773</td>
+<td>tINS</td>
+<td>RR</td>
+<td>clk_ibuf/O</td>
+</tr>
+<tr>
+<td>21.407</td>
+<td>0.634</td>
+<td>tNET</td>
+<td>RR</td>
+<td>phase_31_s0/CLK</td>
+</tr>
+</table>
+<h3>MPW4</h3>
+<p><b>MPW Summary:</b></p>
+<table class="summary_table">
+<tr>
+<td class="label">Slack:</td>
+<td>8.233</td>
+</tr>
+<tr>
+<td class="label">Actual Width:</td>
+<td>8.458</td>
+</tr>
+<tr>
+<td class="label">Required Width:</td>
+<td>0.225</td>
+</tr>
+<tr>
+<td class="label">Type:</td>
+<td>Low Pulse Width</td>
+</tr>
+<tr>
+<td class="label">Clock:</td>
+<td>sys_clk</td>
+</tr>
+<tr>
+<td class="label">Objects:</td>
+<td>phase_28_s0</td>
+</tr>
+</table>
+<p><b>Late clock Path:</b></p>
+<table class="detail_table">
+<tr>
+<th class="label">AT</th>
+<th class="label">DELAY</th>
+<th class="label">TYPE</th>
+<th class="label">RF</th>
+<th>NODE</th>
+</tr>
+<tr>
+<td>10.000</td>
+<td>0.000</td>
+<td></td>
+<td></td>
+<td>active clock edge time</td>
+</tr>
+<tr>
+<td>10.000</td>
+<td>0.000</td>
+<td></td>
+<td></td>
+<td>sys_clk</td>
+</tr>
+<tr>
+<td>10.000</td>
+<td>0.000</td>
+<td>tCL</td>
+<td>FF</td>
+<td>clk_ibuf/I</td>
+</tr>
+<tr>
+<td>11.210</td>
+<td>1.210</td>
+<td>tINS</td>
+<td>FF</td>
+<td>clk_ibuf/O</td>
+</tr>
+<tr>
+<td>12.945</td>
+<td>1.735</td>
+<td>tNET</td>
+<td>FF</td>
+<td>phase_28_s0/CLK</td>
+</tr>
+</table>
+<p><b>Early clock Path:</b></p>
+<table class="detail_table">
+<tr>
+<th class="label">AT</th>
+<th class="label">DELAY</th>
+<th class="label">TYPE</th>
+<th class="label">RF</th>
+<th>NODE</th>
+</tr>
+<tr>
+<td>20.000</td>
+<td>0.000</td>
+<td></td>
+<td></td>
+<td>active clock edge time</td>
+</tr>
+<tr>
+<td>20.000</td>
+<td>0.000</td>
+<td></td>
+<td></td>
+<td>sys_clk</td>
+</tr>
+<tr>
+<td>20.000</td>
+<td>0.000</td>
+<td>tCL</td>
+<td>RR</td>
+<td>clk_ibuf/I</td>
+</tr>
+<tr>
+<td>20.773</td>
+<td>0.773</td>
+<td>tINS</td>
+<td>RR</td>
+<td>clk_ibuf/O</td>
+</tr>
+<tr>
+<td>21.403</td>
+<td>0.630</td>
+<td>tNET</td>
+<td>RR</td>
+<td>phase_28_s0/CLK</td>
+</tr>
+</table>
+<h3>MPW5</h3>
+<p><b>MPW Summary:</b></p>
+<table class="summary_table">
+<tr>
+<td class="label">Slack:</td>
+<td>8.233</td>
+</tr>
+<tr>
+<td class="label">Actual Width:</td>
+<td>8.458</td>
+</tr>
+<tr>
+<td class="label">Required Width:</td>
+<td>0.225</td>
+</tr>
+<tr>
+<td class="label">Type:</td>
+<td>Low Pulse Width</td>
+</tr>
+<tr>
+<td class="label">Clock:</td>
+<td>sys_clk</td>
+</tr>
+<tr>
+<td class="label">Objects:</td>
+<td>phase_24_s0</td>
+</tr>
+</table>
+<p><b>Late clock Path:</b></p>
+<table class="detail_table">
+<tr>
+<th class="label">AT</th>
+<th class="label">DELAY</th>
+<th class="label">TYPE</th>
+<th class="label">RF</th>
+<th>NODE</th>
+</tr>
+<tr>
+<td>10.000</td>
+<td>0.000</td>
+<td></td>
+<td></td>
+<td>active clock edge time</td>
+</tr>
+<tr>
+<td>10.000</td>
+<td>0.000</td>
+<td></td>
+<td></td>
+<td>sys_clk</td>
+</tr>
+<tr>
+<td>10.000</td>
+<td>0.000</td>
+<td>tCL</td>
+<td>FF</td>
+<td>clk_ibuf/I</td>
+</tr>
+<tr>
+<td>11.210</td>
+<td>1.210</td>
+<td>tINS</td>
+<td>FF</td>
+<td>clk_ibuf/O</td>
+</tr>
+<tr>
+<td>12.945</td>
+<td>1.735</td>
+<td>tNET</td>
+<td>FF</td>
+<td>phase_24_s0/CLK</td>
+</tr>
+</table>
+<p><b>Early clock Path:</b></p>
+<table class="detail_table">
+<tr>
+<th class="label">AT</th>
+<th class="label">DELAY</th>
+<th class="label">TYPE</th>
+<th class="label">RF</th>
+<th>NODE</th>
+</tr>
+<tr>
+<td>20.000</td>
+<td>0.000</td>
+<td></td>
+<td></td>
+<td>active clock edge time</td>
+</tr>
+<tr>
+<td>20.000</td>
+<td>0.000</td>
+<td></td>
+<td></td>
+<td>sys_clk</td>
+</tr>
+<tr>
+<td>20.000</td>
+<td>0.000</td>
+<td>tCL</td>
+<td>RR</td>
+<td>clk_ibuf/I</td>
+</tr>
+<tr>
+<td>20.773</td>
+<td>0.773</td>
+<td>tINS</td>
+<td>RR</td>
+<td>clk_ibuf/O</td>
+</tr>
+<tr>
+<td>21.403</td>
+<td>0.630</td>
+<td>tNET</td>
+<td>RR</td>
+<td>phase_24_s0/CLK</td>
+</tr>
+</table>
+<h3>MPW6</h3>
+<p><b>MPW Summary:</b></p>
+<table class="summary_table">
+<tr>
+<td class="label">Slack:</td>
+<td>8.233</td>
+</tr>
+<tr>
+<td class="label">Actual Width:</td>
+<td>8.458</td>
+</tr>
+<tr>
+<td class="label">Required Width:</td>
+<td>0.225</td>
+</tr>
+<tr>
+<td class="label">Type:</td>
+<td>Low Pulse Width</td>
+</tr>
+<tr>
+<td class="label">Clock:</td>
+<td>sys_clk</td>
+</tr>
+<tr>
+<td class="label">Objects:</td>
+<td>phase_25_s0</td>
+</tr>
+</table>
+<p><b>Late clock Path:</b></p>
+<table class="detail_table">
+<tr>
+<th class="label">AT</th>
+<th class="label">DELAY</th>
+<th class="label">TYPE</th>
+<th class="label">RF</th>
+<th>NODE</th>
+</tr>
+<tr>
+<td>10.000</td>
+<td>0.000</td>
+<td></td>
+<td></td>
+<td>active clock edge time</td>
+</tr>
+<tr>
+<td>10.000</td>
+<td>0.000</td>
+<td></td>
+<td></td>
+<td>sys_clk</td>
+</tr>
+<tr>
+<td>10.000</td>
+<td>0.000</td>
+<td>tCL</td>
+<td>FF</td>
+<td>clk_ibuf/I</td>
+</tr>
+<tr>
+<td>11.210</td>
+<td>1.210</td>
+<td>tINS</td>
+<td>FF</td>
+<td>clk_ibuf/O</td>
+</tr>
+<tr>
+<td>12.945</td>
+<td>1.735</td>
+<td>tNET</td>
+<td>FF</td>
+<td>phase_25_s0/CLK</td>
+</tr>
+</table>
+<p><b>Early clock Path:</b></p>
+<table class="detail_table">
+<tr>
+<th class="label">AT</th>
+<th class="label">DELAY</th>
+<th class="label">TYPE</th>
+<th class="label">RF</th>
+<th>NODE</th>
+</tr>
+<tr>
+<td>20.000</td>
+<td>0.000</td>
+<td></td>
+<td></td>
+<td>active clock edge time</td>
+</tr>
+<tr>
+<td>20.000</td>
+<td>0.000</td>
+<td></td>
+<td></td>
+<td>sys_clk</td>
+</tr>
+<tr>
+<td>20.000</td>
+<td>0.000</td>
+<td>tCL</td>
+<td>RR</td>
+<td>clk_ibuf/I</td>
+</tr>
+<tr>
+<td>20.773</td>
+<td>0.773</td>
+<td>tINS</td>
+<td>RR</td>
+<td>clk_ibuf/O</td>
+</tr>
+<tr>
+<td>21.403</td>
+<td>0.630</td>
+<td>tNET</td>
+<td>RR</td>
+<td>phase_25_s0/CLK</td>
+</tr>
+</table>
+<h3>MPW7</h3>
+<p><b>MPW Summary:</b></p>
+<table class="summary_table">
+<tr>
+<td class="label">Slack:</td>
+<td>8.233</td>
+</tr>
+<tr>
+<td class="label">Actual Width:</td>
+<td>8.458</td>
+</tr>
+<tr>
+<td class="label">Required Width:</td>
+<td>0.225</td>
+</tr>
+<tr>
+<td class="label">Type:</td>
+<td>Low Pulse Width</td>
+</tr>
+<tr>
+<td class="label">Clock:</td>
+<td>sys_clk</td>
+</tr>
+<tr>
+<td class="label">Objects:</td>
+<td>phase_26_s0</td>
+</tr>
+</table>
+<p><b>Late clock Path:</b></p>
+<table class="detail_table">
+<tr>
+<th class="label">AT</th>
+<th class="label">DELAY</th>
+<th class="label">TYPE</th>
+<th class="label">RF</th>
+<th>NODE</th>
+</tr>
+<tr>
+<td>10.000</td>
+<td>0.000</td>
+<td></td>
+<td></td>
+<td>active clock edge time</td>
+</tr>
+<tr>
+<td>10.000</td>
+<td>0.000</td>
+<td></td>
+<td></td>
+<td>sys_clk</td>
+</tr>
+<tr>
+<td>10.000</td>
+<td>0.000</td>
+<td>tCL</td>
+<td>FF</td>
+<td>clk_ibuf/I</td>
+</tr>
+<tr>
+<td>11.210</td>
+<td>1.210</td>
+<td>tINS</td>
+<td>FF</td>
+<td>clk_ibuf/O</td>
+</tr>
+<tr>
+<td>12.945</td>
+<td>1.735</td>
+<td>tNET</td>
+<td>FF</td>
+<td>phase_26_s0/CLK</td>
+</tr>
+</table>
+<p><b>Early clock Path:</b></p>
+<table class="detail_table">
+<tr>
+<th class="label">AT</th>
+<th class="label">DELAY</th>
+<th class="label">TYPE</th>
+<th class="label">RF</th>
+<th>NODE</th>
+</tr>
+<tr>
+<td>20.000</td>
+<td>0.000</td>
+<td></td>
+<td></td>
+<td>active clock edge time</td>
+</tr>
+<tr>
+<td>20.000</td>
+<td>0.000</td>
+<td></td>
+<td></td>
+<td>sys_clk</td>
+</tr>
+<tr>
+<td>20.000</td>
+<td>0.000</td>
+<td>tCL</td>
+<td>RR</td>
+<td>clk_ibuf/I</td>
+</tr>
+<tr>
+<td>20.773</td>
+<td>0.773</td>
+<td>tINS</td>
+<td>RR</td>
+<td>clk_ibuf/O</td>
+</tr>
+<tr>
+<td>21.403</td>
+<td>0.630</td>
+<td>tNET</td>
+<td>RR</td>
+<td>phase_26_s0/CLK</td>
+</tr>
+</table>
+<h3>MPW8</h3>
+<p><b>MPW Summary:</b></p>
+<table class="summary_table">
+<tr>
+<td class="label">Slack:</td>
+<td>8.233</td>
+</tr>
+<tr>
+<td class="label">Actual Width:</td>
+<td>8.458</td>
+</tr>
+<tr>
+<td class="label">Required Width:</td>
+<td>0.225</td>
+</tr>
+<tr>
+<td class="label">Type:</td>
+<td>Low Pulse Width</td>
+</tr>
+<tr>
+<td class="label">Clock:</td>
+<td>sys_clk</td>
+</tr>
+<tr>
+<td class="label">Objects:</td>
+<td>phase_27_s0</td>
+</tr>
+</table>
+<p><b>Late clock Path:</b></p>
+<table class="detail_table">
+<tr>
+<th class="label">AT</th>
+<th class="label">DELAY</th>
+<th class="label">TYPE</th>
+<th class="label">RF</th>
+<th>NODE</th>
+</tr>
+<tr>
+<td>10.000</td>
+<td>0.000</td>
+<td></td>
+<td></td>
+<td>active clock edge time</td>
+</tr>
+<tr>
+<td>10.000</td>
+<td>0.000</td>
+<td></td>
+<td></td>
+<td>sys_clk</td>
+</tr>
+<tr>
+<td>10.000</td>
+<td>0.000</td>
+<td>tCL</td>
+<td>FF</td>
+<td>clk_ibuf/I</td>
+</tr>
+<tr>
+<td>11.210</td>
+<td>1.210</td>
+<td>tINS</td>
+<td>FF</td>
+<td>clk_ibuf/O</td>
+</tr>
+<tr>
+<td>12.945</td>
+<td>1.735</td>
+<td>tNET</td>
+<td>FF</td>
+<td>phase_27_s0/CLK</td>
+</tr>
+</table>
+<p><b>Early clock Path:</b></p>
+<table class="detail_table">
+<tr>
+<th class="label">AT</th>
+<th class="label">DELAY</th>
+<th class="label">TYPE</th>
+<th class="label">RF</th>
+<th>NODE</th>
+</tr>
+<tr>
+<td>20.000</td>
+<td>0.000</td>
+<td></td>
+<td></td>
+<td>active clock edge time</td>
+</tr>
+<tr>
+<td>20.000</td>
+<td>0.000</td>
+<td></td>
+<td></td>
+<td>sys_clk</td>
+</tr>
+<tr>
+<td>20.000</td>
+<td>0.000</td>
+<td>tCL</td>
+<td>RR</td>
+<td>clk_ibuf/I</td>
+</tr>
+<tr>
+<td>20.773</td>
+<td>0.773</td>
+<td>tINS</td>
+<td>RR</td>
+<td>clk_ibuf/O</td>
+</tr>
+<tr>
+<td>21.403</td>
+<td>0.630</td>
+<td>tNET</td>
+<td>RR</td>
+<td>phase_27_s0/CLK</td>
+</tr>
+</table>
+<h3>MPW9</h3>
+<p><b>MPW Summary:</b></p>
+<table class="summary_table">
+<tr>
+<td class="label">Slack:</td>
+<td>8.233</td>
+</tr>
+<tr>
+<td class="label">Actual Width:</td>
+<td>8.458</td>
+</tr>
+<tr>
+<td class="label">Required Width:</td>
+<td>0.225</td>
+</tr>
+<tr>
+<td class="label">Type:</td>
+<td>Low Pulse Width</td>
+</tr>
+<tr>
+<td class="label">Clock:</td>
+<td>sys_clk</td>
+</tr>
+<tr>
+<td class="label">Objects:</td>
+<td>phase_22_s0</td>
+</tr>
+</table>
+<p><b>Late clock Path:</b></p>
+<table class="detail_table">
+<tr>
+<th class="label">AT</th>
+<th class="label">DELAY</th>
+<th class="label">TYPE</th>
+<th class="label">RF</th>
+<th>NODE</th>
+</tr>
+<tr>
+<td>10.000</td>
+<td>0.000</td>
+<td></td>
+<td></td>
+<td>active clock edge time</td>
+</tr>
+<tr>
+<td>10.000</td>
+<td>0.000</td>
+<td></td>
+<td></td>
+<td>sys_clk</td>
+</tr>
+<tr>
+<td>10.000</td>
+<td>0.000</td>
+<td>tCL</td>
+<td>FF</td>
+<td>clk_ibuf/I</td>
+</tr>
+<tr>
+<td>11.210</td>
+<td>1.210</td>
+<td>tINS</td>
+<td>FF</td>
+<td>clk_ibuf/O</td>
+</tr>
+<tr>
+<td>12.945</td>
+<td>1.735</td>
+<td>tNET</td>
+<td>FF</td>
+<td>phase_22_s0/CLK</td>
+</tr>
+</table>
+<p><b>Early clock Path:</b></p>
+<table class="detail_table">
+<tr>
+<th class="label">AT</th>
+<th class="label">DELAY</th>
+<th class="label">TYPE</th>
+<th class="label">RF</th>
+<th>NODE</th>
+</tr>
+<tr>
+<td>20.000</td>
+<td>0.000</td>
+<td></td>
+<td></td>
+<td>active clock edge time</td>
+</tr>
+<tr>
+<td>20.000</td>
+<td>0.000</td>
+<td></td>
+<td></td>
+<td>sys_clk</td>
+</tr>
+<tr>
+<td>20.000</td>
+<td>0.000</td>
+<td>tCL</td>
+<td>RR</td>
+<td>clk_ibuf/I</td>
+</tr>
+<tr>
+<td>20.773</td>
+<td>0.773</td>
+<td>tINS</td>
+<td>RR</td>
+<td>clk_ibuf/O</td>
+</tr>
+<tr>
+<td>21.403</td>
+<td>0.630</td>
+<td>tNET</td>
+<td>RR</td>
+<td>phase_22_s0/CLK</td>
+</tr>
+</table>
+<h3>MPW10</h3>
+<p><b>MPW Summary:</b></p>
+<table class="summary_table">
+<tr>
+<td class="label">Slack:</td>
+<td>8.233</td>
+</tr>
+<tr>
+<td class="label">Actual Width:</td>
+<td>8.458</td>
+</tr>
+<tr>
+<td class="label">Required Width:</td>
+<td>0.225</td>
+</tr>
+<tr>
+<td class="label">Type:</td>
+<td>Low Pulse Width</td>
+</tr>
+<tr>
+<td class="label">Clock:</td>
+<td>sys_clk</td>
+</tr>
+<tr>
+<td class="label">Objects:</td>
+<td>phase_23_s0</td>
+</tr>
+</table>
+<p><b>Late clock Path:</b></p>
+<table class="detail_table">
+<tr>
+<th class="label">AT</th>
+<th class="label">DELAY</th>
+<th class="label">TYPE</th>
+<th class="label">RF</th>
+<th>NODE</th>
+</tr>
+<tr>
+<td>10.000</td>
+<td>0.000</td>
+<td></td>
+<td></td>
+<td>active clock edge time</td>
+</tr>
+<tr>
+<td>10.000</td>
+<td>0.000</td>
+<td></td>
+<td></td>
+<td>sys_clk</td>
+</tr>
+<tr>
+<td>10.000</td>
+<td>0.000</td>
+<td>tCL</td>
+<td>FF</td>
+<td>clk_ibuf/I</td>
+</tr>
+<tr>
+<td>11.210</td>
+<td>1.210</td>
+<td>tINS</td>
+<td>FF</td>
+<td>clk_ibuf/O</td>
+</tr>
+<tr>
+<td>12.945</td>
+<td>1.735</td>
+<td>tNET</td>
+<td>FF</td>
+<td>phase_23_s0/CLK</td>
+</tr>
+</table>
+<p><b>Early clock Path:</b></p>
+<table class="detail_table">
+<tr>
+<th class="label">AT</th>
+<th class="label">DELAY</th>
+<th class="label">TYPE</th>
+<th class="label">RF</th>
+<th>NODE</th>
+</tr>
+<tr>
+<td>20.000</td>
+<td>0.000</td>
+<td></td>
+<td></td>
+<td>active clock edge time</td>
+</tr>
+<tr>
+<td>20.000</td>
+<td>0.000</td>
+<td></td>
+<td></td>
+<td>sys_clk</td>
+</tr>
+<tr>
+<td>20.000</td>
+<td>0.000</td>
+<td>tCL</td>
+<td>RR</td>
+<td>clk_ibuf/I</td>
+</tr>
+<tr>
+<td>20.773</td>
+<td>0.773</td>
+<td>tINS</td>
+<td>RR</td>
+<td>clk_ibuf/O</td>
+</tr>
+<tr>
+<td>21.403</td>
+<td>0.630</td>
+<td>tNET</td>
+<td>RR</td>
+<td>phase_23_s0/CLK</td>
+</tr>
+</table>
+<h2><a name="High_Fanout_Nets_Report">High Fanout Nets Report:</a></h2>
+<h4>Report Command:report_high_fanout_nets -max_nets 10</h4>
+<table class="detail_table">
+<tr>
+<th class="label">FANOUT</th>
+<th class="label">NET NAME</th>
+<th class="label">WORST SLACK</th>
+<th class="label">MAX DELAY</th>
+</tr>
+<tr>
+<td>514</td>
+<td>phase[22]</td>
+<td>18.496</td>
+<td>3.121</td>
+</tr>
+<tr>
+<td>513</td>
+<td>phase[23]</td>
+<td>18.426</td>
+<td>3.063</td>
+</tr>
+<tr>
+<td>513</td>
+<td>phase[24]</td>
+<td>18.541</td>
+<td>2.618</td>
+</tr>
+<tr>
+<td>513</td>
+<td>phase[25]</td>
+<td>18.700</td>
+<td>2.470</td>
+</tr>
+<tr>
+<td>257</td>
+<td>phase[26]</td>
+<td>17.584</td>
+<td>2.581</td>
+</tr>
+<tr>
+<td>129</td>
+<td>phase[27]</td>
+<td>18.679</td>
+<td>2.243</td>
+</tr>
+<tr>
+<td>65</td>
+<td>phase[28]</td>
+<td>18.724</td>
+<td>2.427</td>
+</tr>
+<tr>
+<td>33</td>
+<td>phase[29]</td>
+<td>18.884</td>
+<td>2.872</td>
+</tr>
+<tr>
+<td>17</td>
+<td>phase[30]</td>
+<td>18.807</td>
+<td>1.206</td>
+</tr>
+<tr>
+<td>10</td>
+<td>clk_d</td>
+<td>17.584</td>
+<td>1.745</td>
+</tr>
+</table>
+<h2><a name="Route_Congestions_Report">Route Congestions Report:</a></h2>
+<h4>Report Command:report_route_congestion -max_grids 10</h4>
+<table class="detail_table">
+<tr>
+<th class="label">GRID LOC</th>
+<th class="label">ROUTE CONGESTIONS</th>
+</tr>
+<tr>
+<td>R27C51</td>
+<td>45.83%</td>
+</tr>
+<tr>
+<td>R27C46</td>
+<td>26.39%</td>
+</tr>
+<tr>
+<td>R25C49</td>
+<td>25.00%</td>
+</tr>
+<tr>
+<td>R27C53</td>
+<td>23.61%</td>
+</tr>
+<tr>
+<td>R25C50</td>
+<td>22.22%</td>
+</tr>
+<tr>
+<td>R27C50</td>
+<td>20.83%</td>
+</tr>
+<tr>
+<td>R23C46</td>
+<td>20.83%</td>
+</tr>
+<tr>
+<td>R25C46</td>
+<td>20.83%</td>
+</tr>
+<tr>
+<td>R25C47</td>
+<td>20.83%</td>
+</tr>
+<tr>
+<td>R24C56</td>
+<td>19.44%</td>
+</tr>
+</table>
+<h2><a name="Timing_Exceptions_Report">Timing Exceptions Report:</a></h2>
+<h3><a name="Setup_Analysis_Exceptions">Setup Analysis Report</a></h3>
+<h4>Report Command:report_exceptions -setup -max_paths 5 -max_common_paths 1</h4>
+<h4>No timing exceptions to report!</h4>
+<h3><a name="Hold_Analysis_Exceptions">Hold Analysis Report</a></h3>
+<h4>Report Command:report_exceptions -hold -max_paths 5 -max_common_paths 1</h4>
+<h4>No timing exceptions to report!</h4>
+<h3><a name="Recovery_Analysis_Exceptions">Recovery Analysis Report</a></h3>
+<h4>Report Command:report_exceptions -recovery -max_paths 5 -max_common_paths 1</h4>
+<h4>No timing exceptions to report!</h4>
+<h3><a name="Removal_Analysis_Exceptions">Removal Analysis Report</a></h3>
+<h4>Report Command:report_exceptions -removal -max_paths 5 -max_common_paths 1</h4>
+<h4>No timing exceptions to report!</h4>
+<h2><a name="SDC_Report">Timing Constraints Report:</a></h2>
+<table class="detail_table">
+<tr>
+<th class="label">SDC Command Type</th>
+<th class="label">State</th>
+<th class="label">Detail Command</th>
+</tr>
+<tr>
+<td>TC_CLOCK</td>
+<td>Actived</td>
+<td>create_clock -name sys_clk -period 20 -waveform {0 10} [get_ports {clk}]</td>
+</tr>
+</table>
+</div><!-- content -->
+</body>
+</html>

@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Module name="test_gen" Register="10" Alu="9" Lut="1" T_Register="10(10)" T_Alu="9(9)" T_Lut="529(1)">
+ <SubModule name="rom_i" Lut="528" T_Lut="528(528)"/>
+</Module>
