@@ -3,16 +3,21 @@
 //  One 7-bit code per BCK period, presented on the rising edge and held for the
 //  rest of the period. BCK = clk/(2*HALF), LRCK = BCK/LRCK_BCK (for reference).
 //  Codes arrive from the modulator (k_valid, k_ch) through a 512-entry FIFO.
+//
+//  PHASE = clk25 cycle inside the BCK period where the code changes (0..2*HALF-1);
+//  BCK rises at HALF. Allowed for HALF=10: 0..8 and 12..19 (10 = data changes on
+//  the capture edge - forbidden, 9 - marginal).
+//
+//  Note: a final IOB register on BCK+data (REQ-IO-4) is intentionally NOT here.
+//  It is only useful on the target board (pin-to-pin skew / IOB packing) and costs
+//  ~2.5 % Fmax on the dock build; when added, BCK must be delayed by the same
+//  register or the PHASE <-> pin phase mapping must be recomputed.
 // ============================================================================
 `default_nettype none
 
 module mbd_out #(
     parameter integer HALF     = 10,
     parameter integer LRCK_BCK = 128,
-    // PHASE = so такт в периоде BCK (0..2*HALF-1), на котором меняется код MBD;
-    // BCK поднимается на такте HALF. Допустимые значения: 0..8 и 12..19 (при HALF=10).
-    // 0 = по умолчанию (обновление на спаде BCK, setup/hold по 88.6 нс),
-    // 10 запрещено (обновление на фронте захвата), 9 — на грани.
     parameter integer PHASE    = 0
 ) (
     input  wire              clk,

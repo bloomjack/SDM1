@@ -67,7 +67,8 @@ module dac_top (
 
     always @(posedge clk25) begin
         if (rst) begin
-            tick <= 12'd0; addr <= 10'd0; pend_l <= 1'b0; pend_r <= 1'b0; smp <= 24'sd0; smp_neg <= 24'sd0;
+            tick <= 12'd0; addr <= 10'd0; pend_l <= 1'b0; pend_r <= 1'b0;
+            smp <= 24'sd0; smp_neg <= 24'sd0; sin_d <= 18'd0;
         end else begin
             tick <= (tick == 12'd2559) ? 12'd0 : tick + 12'd1;
             // rev B: clear the channel that was actually fed (feed_ch=0 -> L), set wins

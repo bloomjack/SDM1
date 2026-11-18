@@ -85,10 +85,8 @@ module hb_stage #(
     assign out_data  = (st == 4'd7) ? ev_sat : odd_r;
 
     // ---- circular read addresses for index i1 ----
-    wire [AWX-1:0] i1 = (st == 4'd4) ? (j + {{(AWX-AW){1'b0}}, 1'b1})
-                                     : {{(AWX-AW){1'b0}}, j};
-    wire [AWX:0] tA = {1'b0, wpw} + L - {1'b0, i1} - 1'b1;   // (wpw-1-i1) mod L
-    wire [AWX:0] tB = {1'b0, wpw} + {1'b0, i1};              // (wpw+i1) mod L
+    wire [AWX:0] tA = {1'b0, wpw} + L - {1'b0, ji} - 1'b1;   // (wpw-1-ji) mod L
+    wire [AWX:0] tB = {1'b0, wpw} + {1'b0, ji};              // (wpw+ji) mod L
     wire [AWX-1:0] addrA = (tA >= L) ? (tA - L) : tA[AWX-1:0];
     wire [AWX-1:0] addrB = (tB >= L) ? (tB - L) : tB[AWX-1:0];
 

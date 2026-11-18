@@ -93,6 +93,7 @@ module dt_chain #(
     reg signed [25:0] fd_r;
     reg               fch_r, av, av2;
     reg signed [32:0] p63_r;
+    wire signed [32:0] fd_se = {{7{fd_r[25]}}, fd_r};   // 26 -> 33 bit, x63 without losing MSBs
     wire signed [32:0] psh = (p63_r + 33'sd4) >>> 3;
     wire signed [28:0] xint_c = (psh > 33'sd268435455)  ? 29'sd268435455 :
                                 (psh < -33'sd268435456) ? -29'sd268435456 : psh[28:0];
@@ -124,7 +125,7 @@ module dt_chain #(
             end else begin
                 av <= 1'b0;
             end
-            p63_r <= (fd_r <<< 6) - fd_r;      // exactly x63 (64x - x); verified bit-exact by T5
+            p63_r <= (fd_se <<< 6) - fd_se;    // exactly x63 in 33 bits (64x - x); verified by T5
             av2   <= av;
             xq    <= xint_c;
             xq_ch <= fch_r;

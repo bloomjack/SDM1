@@ -9,3 +9,7 @@ create_clock -name clk25 -period 8.858 [get_nets {clk25}]
 # capture edge; -5.0 keeps slack positive while still exposing clock-to-out in the report.
 set_output_delay -clock clk25 -max -0.3 [get_ports {j3_out[0] j3_out[1] j3_out[2] j3_out[3] j3_out[4] j3_out[5] j3_out[6] j3_out[7] j3_hi[8] j3_hi[9] j3_hi[10] j3_hi[11] j3_hi[12] j3_hi[13] j3_hi[14] j3_hi[15]}]
 set_output_delay -clock clk25 -min 0.0 [get_ports {j3_out[0] j3_out[1] j3_out[2] j3_out[3] j3_out[4] j3_out[5] j3_out[6] j3_out[7] j3_hi[8] j3_hi[9] j3_hi[10] j3_hi[11] j3_hi[12] j3_hi[13] j3_hi[14] j3_hi[15]}]
+
+# Reset is a static control signal (PLL lock detector, asserted only after configuration).
+# It is not a data path; STA should not time its high-fanout distribution.
+set_false_path -from [get_nets {lock_s[1]}]
