@@ -20,3 +20,6 @@ rtl/*.rpt.txt
 # legacy synth project build outputs
 synth/impl/
 *.fs
+
+# Gowin per-user UI state
+*.gprj.user
