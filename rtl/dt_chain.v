@@ -26,6 +26,7 @@ module dt_chain #(
     input  wire               pcm_valid,
     input  wire               pcm_ch,
     input  wire signed [23:0] pcm,
+    input  wire        [17:0] gain,          // Q1.17 fade coefficient (nominal 87556 = 0.668)
     output wire               pcm_ready,
     output wire signed [7:0]  k_out,
     output wire               k_valid,
@@ -58,7 +59,7 @@ module dt_chain #(
             gpr_r <= 44'sd0; gch <= 1'b0; gv <= 1'b0;
         end else begin
             if (accept) begin
-                gpr_r <= x26 * 18'sd87556;
+                gpr_r <= x26 * $signed(gain);
                 gch   <= pcm_ch;
                 gv    <= 1'b1;
             end else if (feed_v) begin

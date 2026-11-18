@@ -54,13 +54,43 @@ module dac_top (
     wire signed [7:0]  k_out;
     wire               k_valid, k_ch;
 
+    // ---- digital fade + stream supervision (rev F) -------------------------
+    // gain 0.668 is a register now: it ramps 0..87556 so that a stream loss/re-acquire
+    // never produces a step. stream_ok is the ASRC detector output; until the ASRC
+    // exists it is tied to 1 (the NCO always has data).
+    localparam [17:0] GAIN_NOM  = 18'd87556;   // 0.668 in Q1.17
+    localparam [17:0] GAIN_STEP = 18'd995;     // full ramp in ~88 fs ticks = 2 ms
+    reg  [17:0] gain_r;
+    reg         stream_ok;
+    reg  [2:0]  mst;
+    reg [15:0]  hold_cnt;
+    reg         muten_r;
+
+    always @(posedge clk25) begin
+        if (rst) begin
+            gain_r    <= 18'd0;
+            stream_ok <= 1'b0;
+        end else begin
+            stream_ok <= 1'b1;                 // ASRC detector placeholder (always a frame)
+            if (fs_tick) begin
+                if (stream_ok && (mst == 3'd2 || mst == 3'd3)) begin   // FADEIN/IDLE
+                    if (gain_r > GAIN_NOM - GAIN_STEP) gain_r <= GAIN_NOM;
+                    else                                gain_r <= gain_r + GAIN_STEP;
+                end else if (!stream_ok) begin                     // FADEOUT
+                    if (gain_r < GAIN_STEP) gain_r <= 18'd0;
+                    else                    gain_r <= gain_r - GAIN_STEP;
+                end
+            end
+        end
+    end
+
     wire               feed_ch    = ~pend_l;                    // L first, then R
     wire               feed_valid = (pend_l | pend_r) & pcm_ready;
     wire signed [23:0] feed_pcm   = feed_ch ? smp : smp_neg;   // ch0/L inverted, R = +smp
 
     dt_chain #(.MS(10)) chain (
         .clk(clk25), .rst(rst),
-        .pcm_valid(feed_valid), .pcm_ch(feed_ch), .pcm(feed_pcm),
+        .pcm_valid(feed_valid), .pcm_ch(feed_ch), .pcm(feed_pcm), .gain(gain_r),
         .pcm_ready(pcm_ready), .k_out(k_out), .k_valid(k_valid), .k_ch(k_ch),
         .dbg_iv(), .dbg_ich(), .dbg_xint(), .dbg_v0(), .dbg_v1()
     );
@@ -162,17 +192,60 @@ module dac_top (
     assign j3_hi[13]   = mbd_w[4];   // J3.26 H1  MBD5
     assign j3_hi[14]   = mbd_w[5];   // J3.27 J7  MBD6
     assign j3_hi[15]   = mbd_w[6];   // J3.28 K7  MBD7 (sign)
-    // ---- MUTEN pin: released after SPI init and once the stream is running ----
-    reg        muten_r;
-    reg [6:0]  mut_cnt;
+    // ---- MUTEN pin FSM (rev F): hard mute only while the data is already zero ----
+    // loss: stream_ok low -> fade-out -> zeros -> MUTEN low (>=100 us)
+    // return: stream_ok stable -> MUTEN high at zero data -> ~0.2 ms -> fade-in
+    localparam [2:0] M_MUTED = 3'd0, M_UNMUTE = 3'd1, M_FADEIN = 3'd2,
+                     M_IDLE  = 3'd3, M_FADEOUT = 3'd4;
+    wire       gain_zero = (gain_r == 18'd0);
+    wire       gain_nom  = (gain_r == GAIN_NOM);
+
     always @(posedge clk25) begin
         if (rst) begin
-            muten_r <= 1'b0; mut_cnt <= 7'd0;
-        end else if (!spi_done) begin
-            muten_r <= 1'b0; mut_cnt <= 7'd0;
-        end else if (!muten_r && pcm_stb) begin
-            if (mut_cnt == 7'd64) muten_r <= 1'b1;   // 64 PCM samples after init
-            else                  mut_cnt <= mut_cnt + 7'd1;
+            mst <= M_MUTED; muten_r <= 1'b0; hold_cnt <= 16'd0;
+        end else begin
+            case (mst)
+            M_MUTED: begin
+                muten_r <= 1'b0;
+                if (spi_done && stream_ok && hold_cnt >= 16'd8) begin
+                    hold_cnt <= 16'd0;
+                    mst      <= M_UNMUTE;
+                end else if (hold_cnt != 16'hFFFF) begin
+                    hold_cnt <= hold_cnt + 16'd1;
+                end
+            end
+            M_UNMUTE: begin
+                muten_r <= 1'b1;
+                if (fs_tick) begin
+                    if (hold_cnt >= 16'd8) begin
+                        hold_cnt <= 16'd0;
+                        mst      <= M_FADEIN;
+                    end else begin
+                        hold_cnt <= hold_cnt + 16'd1;
+                    end
+                end
+            end
+            M_FADEIN: begin
+                muten_r <= 1'b1;
+                if (!stream_ok)  mst <= M_FADEOUT;
+                else if (gain_nom) mst <= M_IDLE;
+            end
+            M_IDLE: begin
+                muten_r <= 1'b1;
+                if (!stream_ok) mst <= M_FADEOUT;
+            end
+            M_FADEOUT: begin
+                muten_r <= 1'b1;                 // stay open while the fade is running
+                if (stream_ok) begin
+                    mst <= M_FADEIN;
+                end else if (gain_zero) begin
+                    muten_r  <= 1'b0;            // hard mute only at zero data
+                    hold_cnt <= 16'd0;
+                    mst      <= M_MUTED;
+                end
+            end
+            default: mst <= M_MUTED;
+            endcase
         end
     end
     assign j3_hi[16]    = muten_r;   // J3.29 L8  MUTEN pin

@@ -16,7 +16,7 @@ module tb_dt_chain_mono;
     wire signed [28:0] dbg_xint;
 
     dt_chain #(.MS(12)) dut (
-        .clk(clk), .rst(rst), .pcm_valid(pcm_valid), .pcm_ch(1'b0), .pcm(pcm),
+        .clk(clk), .rst(rst), .pcm_valid(pcm_valid), .pcm_ch(1'b0), .pcm(pcm), .gain(18'd87556),
         .pcm_ready(pcm_ready), .k_out(k_out), .k_valid(k_valid), .k_ch(k_ch),
         .dbg_iv(dbg_iv), .dbg_ich(dbg_ich), .dbg_xint(dbg_xint), .dbg_v0(dbg_v0), .dbg_v1(dbg_v1)
     );
