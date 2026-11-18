@@ -52,7 +52,7 @@ def emit(stage, c, half, path):
     lines.append('    always @(*) begin')
     lines.append('        case (addr)')
     for i, v in enumerate(c):
-        lines.append("        %d'd%d: data = 26'sd%d;" % (addr_bits, i, int(v)))
+        lines.append("        %d'd%d: data = %s;" % (addr_bits, i, ("26'sd%d" % v) if v >= 0 else ("-26'sd%d" % -v)))
     lines.append('        default: data = 26\'sd0;')
     lines.append('        endcase')
     lines.append('    end')

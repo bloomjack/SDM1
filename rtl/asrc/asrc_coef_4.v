@@ -7,15 +7,15 @@ module asrc_coef_4 (input wire [3:0] addr, output reg signed [25:0] data);
         case (addr)
         4'd0: data = 26'sd6;
         4'd1: data = 26'sd0;
-        4'd2: data = 26'sd-1915;
+        4'd2: data = -26'sd1915;
         4'd3: data = 26'sd0;
         4'd4: data = 26'sd28230;
         4'd5: data = 26'sd0;
-        4'd6: data = 26'sd-183153;
+        4'd6: data = -26'sd183153;
         4'd7: data = 26'sd0;
         4'd8: data = 26'sd756325;
         4'd9: data = 26'sd0;
-        4'd10: data = 26'sd-2472244;
+        4'd10: data = -26'sd2472244;
         4'd11: data = 26'sd0;
         4'd12: data = 26'sd10261360;
         default: data = 26'sd0;
