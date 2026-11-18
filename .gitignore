@@ -16,3 +16,7 @@ rtl/hb0_got.txt
 rtl/hb6_got.txt
 rtl/coef0.txt
 rtl/*.rpt.txt
+
+# legacy synth project build outputs
+synth/impl/
+*.fs
