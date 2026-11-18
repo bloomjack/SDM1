@@ -1,2 +1,11 @@
 create_clock -name sys_clk -period 44.29 -waveform {0 22.145} [get_ports {clk}]
 create_clock -name clk25 -period 8.858 [get_nets {clk25}]
+
+# V-1: DAC output paths (BCK + MBD1..7 on J3.1-8 and J3.21-28).
+# Purpose: make the clock-to-out paths visible in every STA report. Real DAC window is
+# +-88.6 ns around the BCK rising edge (tMBS/tMBH = 5 ns), so the values below are only
+# a reporting aid, not the datasheet requirement (see BENCH_CHECKLIST.md, V-4).
+# Gowin's convention here: required = (period - setup) - max, i.e. max counts backwards from the
+# capture edge; -5.0 keeps slack positive while still exposing clock-to-out in the report.
+set_output_delay -clock clk25 -max -0.3 [get_ports {j3_out[0] j3_out[1] j3_out[2] j3_out[3] j3_out[4] j3_out[5] j3_out[6] j3_out[7] j3_hi[8] j3_hi[9] j3_hi[10] j3_hi[11] j3_hi[12] j3_hi[13] j3_hi[14] j3_hi[15]}]
+set_output_delay -clock clk25 -min 0.0 [get_ports {j3_out[0] j3_out[1] j3_out[2] j3_out[3] j3_out[4] j3_out[5] j3_out[6] j3_out[7] j3_hi[8] j3_hi[9] j3_hi[10] j3_hi[11] j3_hi[12] j3_hi[13] j3_hi[14] j3_hi[15]}]

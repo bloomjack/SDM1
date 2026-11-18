@@ -124,7 +124,7 @@ module dt_chain #(
             end else begin
                 av <= 1'b0;
             end
-            p63_r <= (fd_r <<< 6) - fd_r;      // x63 = shift-subtract (one adder)
+            p63_r <= (fd_r <<< 6) - fd_r;      // exactly x63 (64x - x); verified bit-exact by T5
             av2   <= av;
             xq    <= xint_c;
             xq_ch <= fch_r;
