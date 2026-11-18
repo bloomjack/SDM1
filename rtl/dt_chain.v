@@ -124,7 +124,7 @@ module dt_chain #(
             end else begin
                 av <= 1'b0;
             end
-            p63_r <= fd_r * 8'sd63;
+            p63_r <= (fd_r <<< 6) - fd_r;      // x63 = shift-subtract (one adder)
             av2   <= av;
             xq    <= xint_c;
             xq_ch <= fch_r;

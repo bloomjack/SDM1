@@ -41,8 +41,8 @@ module spi_init #(
             case (i)
                 3'd0: cmdv = 16'h0240;       // 02H = 0x40
                 3'd1: cmdv = 16'h0100;       // 01H = 0x00
-                3'd2: cmdv = 16'h0060;       // 00H config, MONO (STME=0)
-                3'd3: cmdv = 16'h0061;       // 00H MUTEN=1, MONO
+                3'd2: cmdv = 16'h0020;       // 00H: OSR128, MONO (STME=0), VTSEL=0
+                3'd3: cmdv = 16'h0021;       // 00H MUTEN=1
                 default: cmdv = 16'h0000;
             endcase
         end
