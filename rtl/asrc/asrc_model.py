@@ -1,4 +1,5 @@
-"""ASRC bit-exact reference model (matches rtl/asrc/*.v).
+"""ASRC bit-exact reference model (matches rtl/asrc/*.v) - rev B (verifier, 2026-11-19):
+hb_stage = true polyphase x2 (non-zero 27-bit ROM, history 2K, >>26); golden at full scale.
 
 Contents
   hb_stage()   : one halfband x2 stage, 26-bit Q1.25 data, 26-bit Q2.25 folded
@@ -29,27 +30,27 @@ def sat26(v):
 
 # --------------------------------------------------------------------- halfband
 def hb_stage(x, c, centre=None):
-    """x: list of ints (26-bit), c: folded coefficients (Q2.25). Returns [even, odd]."""
-    L = 2 * len(c) + 1
-    if centre is None:
-        centre = (L - 1) // 2
-    h = list(x)                                   # newest first, index 0 = newest
+    """rev B (verifier): polyphase halfband x2, identical to asrc_hb.v rev B.
+    c: the K NON-ZERO side taps (addr 0 = farthest), 27-bit, scale 2^27 of h (= Q1.26 of 2h).
+    x: history, newest first, at least 2K samples. Returns [even (mid-point), odd (centre)].
+    rev A paired h[j]/h[L-1-j] over a ROM that still held the zero taps, with L = full tap
+    count and >>25: even output centred on the odd one with gain 0.5 (image -9.5 dBc)."""
+    K = len(c)
+    L = 2 * K
+    h = list(x)
     acc = 0
-    for j in range(len(c)):
+    for j in range(K):
         acc += c[j] * (h[j] + h[L - 1 - j])
-    even = sat26((acc + (1 << 24)) >> 25)
-    odd = h[centre]
+    even = sat26((acc + (1 << 25)) >> 26)
+    odd = h[K - 1] if centre is None else h[centre]
     return [even, odd]
 
 
 def hb_cascade(x, coefs):
+    """Streams x through the stages in coefs (each a non-zero-tap list)."""
     y = list(x)
     for c in coefs:
-        out = []
-        for v in y:
-            out.extend(hb_stage([v] + out[:0], c)) if False else None
-        # proper streaming cascade: keep a history per stage
-        history = [0] * (2 * len(c) + 1)
+        history = [0] * (2 * len(c))
         out = []
         for v in y:
             history = [v] + history[:-1]
@@ -145,7 +146,9 @@ def load_coef(path):
         if "'d" in s and 'data = ' in s and 'default' not in s:
             try:
                 addr = int(s.split("'d")[1].split(':')[0])
-                v = int(s.split('data = ')[1].split(';')[0].replace("26'sd", ''))
+                t = s.split('data = ')[1].split(';')[0]
+                neg = t.startswith('-')
+                v = int(t.split("'sd")[1]) * (-1 if neg else 1)
                 vals[addr] = v
             except ValueError:
                 pass
@@ -161,18 +164,37 @@ def selftest():
     c2 = load_coef(os.path.join(HERE, 'asrc_coef_2.v'))
     imp = [1 << 20] + [0] * 200
     y = []
-    hist = [0] * (2 * len(c2) + 1)
+    hist = [0] * (2 * len(c2))
     for v in imp:
         hist = [v] + hist[:-1]
         y.extend(hb_stage(hist, c2))
     print('hb stage2 impulse: nz=%d  max=%d  (DC gain check below)' % (sum(1 for t in y if t), max(y)))
     dc = [1 << 20] * 400
-    hist = [0] * (2 * len(c2) + 1)
+    hist = [0] * (2 * len(c2))
     y = []
     for v in dc:
         hist = [v] + hist[:-1]
         y.extend(hb_stage(hist, c2))
-    print('hb stage2 DC in/out: %d -> %d (expect equal)' % (dc[0], y[-1]))
+    print('hb stage2 DC in/out: %d -> even %d, odd %d (expect both equal)' % (dc[0], y[-2], y[-1]))
+    # rev B: spectral check - every stage at its own input rate, images must be <= -130 dBc
+    for st in (1, 2, 3, 4):
+        c = load_coef(os.path.join(HERE, 'asrc_coef_%d.v' % st))
+        fs = 44100.0 * 2 ** (st - 1)
+        worst = -999.0
+        for f0 in (1000.0, 10000.0, 19000.0):
+            n = np.arange(8192 + 4 * len(c))
+            x = np.round(0.5 * (1 << 25) * np.sin(2 * np.pi * f0 * n / fs)).astype(np.int64)
+            hist = [0] * (2 * len(c)); y = []
+            for v in x:
+                hist = [int(v)] + hist[:-1]
+                y.extend(hb_stage(hist, c))
+            y = np.array(y[8 * len(c):8 * len(c) + 16384], float)
+            Y = np.abs(np.fft.rfft(y * np.blackman(len(y))))
+            f = np.fft.rfftfreq(len(y), 1 / (2 * fs))
+            img = 20 * np.log10(Y[np.argmin(abs(f - (fs - f0)))] / Y[np.argmin(abs(f - f0))])
+            worst = max(worst, img)
+        print('hb stage%d @ %.1f kHz: worst image (1/10/19 kHz) %.1f dBc %s'
+              % (st, fs / 1e3, worst, 'OK' if worst <= -130 else 'FAIL'))
     # Lagrange: a slow ramp must interpolate linearly
     d = [(i - 2) << 12 for i in range(6)]
     print('lagrange ramp mu=0:', lagrange(d, 0, fq), ' mu=0.5:', lagrange(d, 1 << 23, fq),
@@ -194,11 +216,11 @@ if __name__ == '__main__':
         fq = lagrange_fixed()
         # halfband stage 2 golden
         c2 = load_coef(os.path.join(HERE, 'asrc_coef_2.v'))
-        hist = [0] * (2 * len(c2) + 1)
+        hist = [0] * (2 * len(c2))
         with open(os.path.join(a.emit_golden, 'hb2_in.txt'), 'w') as fi, \
              open(os.path.join(a.emit_golden, 'hb2_out.txt'), 'w') as fo:
             for n in range(300):
-                v = int(rng.integers(-(1 << 20), 1 << 20))
+                v = int(rng.integers(-(1 << 25), 1 << 25))   # rev B: full scale
                 fi.write('%d\n' % v)
                 hist = [v] + hist[:-1]
                 for t in hb_stage(hist, c2):
@@ -207,7 +229,7 @@ if __name__ == '__main__':
         with open(os.path.join(a.emit_golden, 'lag_in.txt'), 'w') as fi, \
              open(os.path.join(a.emit_golden, 'lag_out.txt'), 'w') as fo:
             for n in range(300):
-                d = [int(rng.integers(-(1 << 20), 1 << 20)) for _ in range(6)]
+                d = [int(rng.integers(-(1 << 25), 1 << 25)) for _ in range(6)]   # rev B: full scale
                 mu = int(rng.integers(0, 1 << 24))
                 fi.write('%d %d %d %d %d %d %d\n' % (d[0], d[1], d[2], d[3], d[4], d[5], mu))
                 fo.write('%d\n' % lagrange(d, mu, fq))

@@ -7,6 +7,14 @@
 //      F_m = (sum f*d + 2^21) >> 22 (rounded),  r = F5,
 //      r   = ((r*mu) >> 24) + F_m  for m = 4..0
 //  Functional load-and-go interface for verification.
+//
+//  rev B (verifier, 2026-11-19), vs rev A (tb_asrc_lag 129/300 FAIL):
+//   * mu_r was `reg signed [23:0]`: mu in [0,1) has its MSB set for mu >= 0.5, so r*mu_r
+//     multiplied by a NEGATIVE number -> exactly the 129 golden vectors with mu >= 2^23
+//     failed. mu_r is unsigned now, product with $signed({1'b0, mu_r});
+//   * Fm[] was 26 bit: |F_m| <= sum|f[m][k]| * FS = 2.67 * 2^25 -> needs 28 bit. Hidden
+//     by the rev A golden (data +-2^20); with full-scale data rev A' (mu fixed only)
+//     fails 228/300. Fm[] is 28 bit now; golden is full scale.
 // ============================================================================
 `default_nettype none
 
@@ -23,11 +31,11 @@ module asrc_lag (
     localparam signed [25:0] SMIN = -26'sd33554432;
 
     reg signed [25:0] dx [0:5];
-    reg signed [23:0] mu_r;
+    reg        [23:0] mu_r;              // rev B: mu in [0,1) is UNSIGNED
     wire signed [25:0] cd;
 
     reg signed [53:0] facc;              // exact accumulator (54 bit)
-    reg signed [25:0] Fm [0:5];
+    reg signed [27:0] Fm [0:5];          // rev B: |F_m| <= 2.67*FS -> 28 bit
     reg signed [53:0] r;
     reg [2:0]         m, k;
     reg [1:0]         st;                // 0 idle, 1 Fm, 2 horner
@@ -37,7 +45,7 @@ module asrc_lag (
     wire signed [25:0] dsel = dx[k];
     wire signed [53:0] fmacc = facc + cd * dsel;
     wire signed [53:0] fmout = (fmacc + 54'sd2097152) >>> 22;   // incl. the k=5 term
-    wire signed [77:0] hacc  = r * mu_r;                 // exact product
+    wire signed [78:0] hacc  = r * $signed({1'b0, mu_r}); // rev B: zero-extend mu, exact product
     wire signed [53:0] hval  = (hacc >>> 24) + Fm[m];
     asrc_lag_coef rom(.addr(ca), .data(cd));
 
