@@ -7,6 +7,17 @@
 //  win_go: 1-clk pulse ~20 clk after a tick in PRESET/RUN, with n_o/mu_o = window of
 //          this tick (phi before the update). The core presents the result at the next tick.
 //
+//  rev B (verifier, 2026-11-19) — timing at 112.9 MHz, bit-exact with rev A / the model:
+//   * every compute step has ONE wide adder per clock: C_W (west), C_K (west - (4+S_T)<<40),
+//     C_E (e = that - phi), C_I (I += e), C_R1 (R0 + e>>>kp), C_R2 (+ I>>>ki), C_UPD (phi += R);
+//   * R0 is computed one clock AFTER DPC (separate register, so synthesis cannot fold
+//     R0 = DPC*2560 into a combinational adder behind DPC);
+//   * rate_ok is registered in two steps (dR = R - R0, then |dR| < R0>>10);
+//   * gear test uses nrun >= GEAR_N-1 (no adder); DPC exported for an fs range check;
+//   * the PI shifts are constant shifts selected by 'geared' (rev A: barrel shifter by the
+//     kp/ki registers in the same clock as the adder).
+//   rev A at 112.9 MHz: DPC -> (folded R0 adder) -> R-R0 -> compare -> rate_ok -> stream_ok
+//   -> feeder mux -> dt_chain DSP = 13 levels, ~10 ns (Fmax 75.9 MHz).
 //  Arithmetic: phi, W_est, e mod 2^56 (16 int + 40 frac). No DSP:
 //    dt*DPC = 16-step shift-add, 2^(44+ACQ_LOG2)/PN = restoring divider (once per
 //    acquisition), R0 = DPC*2560 = (DPC<<11) + (DPC<<9).
@@ -35,11 +46,13 @@ module asrc_servo #(
     output wire               rate_ok,
     output reg                timeout,
     output reg  signed [55:0] e_o,          // telemetry
-    output reg  signed [55:0] R_o
+    output reg  signed [55:0] R_o,
+    output wire        [35:0] dpc_o         // dense/clk (Q40) = 16/P: fs range check outside
 );
     localparam integer ACQ_N = 1 << ACQ_LOG2;
     localparam [1:0] P_ACQ = 2'd0, P_PRESET = 2'd1, P_RUN = 2'd2;
-    localparam [3:0] C_IDLE = 4'd0, C_MUL = 4'd1, C_E = 4'd2, C_PI = 4'd3, C_UPD = 4'd4;
+    localparam [3:0] C_IDLE = 4'd0, C_MUL = 4'd1, C_W = 4'd2, C_K = 4'd3, C_E = 4'd4,
+                     C_I = 4'd5, C_R1 = 4'd6, C_R2 = 4'd7, C_UPD = 4'd8;
 
     reg  [39:0] tcnt;
     reg  [31:0] k;                 // frame index (first frame -> 0)
@@ -72,17 +85,16 @@ module asrc_servo #(
     reg  [31:0] nrun;
     reg  [15:0] lockcnt;
     reg         preset_tick;
-    reg  [5:0]  kp, ki;
 
-    wire [55:0] west    = {k_s, 4'b0, 40'd0} + macc;                       // mod 2^56
-    wire [55:0] pre_phi = west - ((4 + S_T) * (56'd1 << 40));
-    wire signed [55:0] e_n = west - ((4 + S_T) * (56'd1 << 40)) - phi;
-    wire signed [79:0] e_x = {{24{e_r[55]}}, e_r};
-    wire signed [79:0] I_n = I + e_x;
-    wire signed [55:0] R_n = $signed(R0) + (e_r >>> kp) + $signed(I_n >>> ki);
-    wire signed [55:0] dR  = R - $signed(R0);
+    localparam [55:0] K52 = (4 + S_T) * (56'd1 << 40);
+    reg  [55:0] west_r, wk_r;                 // W_est, W_est - (4+S_T)<<40
+    reg  signed [55:0] rp_r;                  // R0 + e>>>kp
+    reg  signed [55:0] dR_r;                  // R - R0 (rate check)
+    reg         r0_pend, rate_ok_r, rchk;
+    wire signed [79:0] e_x  = {{24{e_r[55]}}, e_r};
     wire signed [55:0] rlim = $signed({10'd0, R0[55:10]});            // R0 >> 10 = 977 ppm
-    assign rate_ok = run && (dR < rlim) && (dR > -rlim);
+    assign rate_ok = rate_ok_r;
+    assign dpc_o   = DPC;
     assign run = (ph == P_RUN);
 
     always @(posedge clk) begin
@@ -93,7 +105,9 @@ module asrc_servo #(
             DPC <= 36'd0; R0 <= 56'd0;
             cs <= C_IDLE; dt_s <= 16'd0; k_s <= 12'd0; mcnt <= 5'd0; macc <= 56'd0; mpp <= 56'd0;
             phi <= 56'd0; e_r <= 56'sd0; I <= 80'sd0; R <= 56'sd0; nrun <= 32'd0; lockcnt <= 16'd0;
-            preset_tick <= 1'b0; kp <= KP1[5:0]; ki <= KI1[5:0];
+            preset_tick <= 1'b0;
+            west_r <= 56'd0; wk_r <= 56'd0; rp_r <= 56'sd0; dR_r <= 56'sd0;
+            r0_pend <= 1'b0; rate_ok_r <= 1'b0; rchk <= 1'b0;
             win_go <= 1'b0; n_o <= 16'd0; mu_o <= 24'd0; locked <= 1'b0; geared <= 1'b0;
             e_o <= 56'sd0; R_o <= 56'sd0;
         end else begin
@@ -117,16 +131,16 @@ module asrc_servo #(
                 if (since != 24'hFFFFFF) since <= since + 24'd1;
                 if (since >= TMAX[23:0] && !timeout) begin           // stream lost -> reacquire
                     timeout <= 1'b1; ph <= P_ACQ; acq <= 16'd0; locked <= 1'b0; geared <= 1'b0;
-                    lockcnt <= 16'd0; nrun <= 32'd0; kp <= KP1[5:0]; ki <= KI1[5:0];
+                    lockcnt <= 16'd0; nrun <= 32'd0;
                 end
             end
 
             // ---------- divider (restoring, MSB first) ----------
             if (dbusy) begin
                 if (dcnt == 7'd0) begin
-                    dbusy <= 1'b0;
-                    DPC   <= q;
-                    R0    <= ({20'd0, q} << 11) + ({20'd0, q} << 9);   // * 2560
+                    dbusy   <= 1'b0;
+                    DPC     <= q;
+                    r0_pend <= 1'b1;
                 end else begin
                     if ({rem[39:0], dvd[dcnt-1]} >= {1'b0, dvs}) begin
                         rem <= {rem[39:0], dvd[dcnt-1]} - {1'b0, dvs};
@@ -138,6 +152,17 @@ module asrc_servo #(
                     dcnt <= dcnt - 7'd1;
                 end
             end
+
+            if (r0_pend) begin                                        // R0 = DPC * 2560, own clock
+                R0 <= ({20'd0, DPC} << 11) + ({20'd0, DPC} << 9);
+                r0_pend <= 1'b0;
+            end
+            // rate check, two registered steps (once per tick, after C_UPD)
+            if (rchk) begin
+                rate_ok_r <= (ph == P_RUN) && (dR_r < rlim) && (dR_r > -rlim);
+                rchk <= 1'b0;
+            end
+            if (ph != P_RUN) rate_ok_r <= 1'b0;
 
             // ---------- per-tick compute ----------
             case (cs)
@@ -151,40 +176,44 @@ module asrc_servo #(
             C_MUL: begin                                              // macc = dt * DPC
                 if (dt_s[mcnt[3:0]]) macc <= macc + mpp;
                 mpp  <= mpp << 1;
-                if (mcnt == 5'd15) cs <= C_E;
+                if (mcnt == 5'd15) cs <= C_W;
                 mcnt <= mcnt + 5'd1;
             end
+            C_W: begin west_r <= {k_s, 4'b0, 40'd0} + macc; cs <= C_K; end      // W_est
+            C_K: begin wk_r   <= west_r - K52;              cs <= C_E; end      // W_est - 52<<40
             C_E: begin
                 if (preset_tick) begin
-                    phi <= pre_phi; e_r <= 56'sd0; I <= 80'sd0;
-                    n_o <= pre_phi[55:40]; mu_o <= pre_phi[39:16];
+                    phi <= wk_r; e_r <= 56'sd0; I <= 80'sd0;
+                    n_o <= wk_r[55:40]; mu_o <= wk_r[39:16];
                     ph  <= P_RUN;                            // run rises together with win_go
                 end else begin
-                    e_r <= e_n;
+                    e_r <= wk_r - phi;
                     n_o <= phi[55:40]; mu_o <= phi[39:16];
                 end
                 win_go <= 1'b1;
-                cs <= C_PI;
+                cs <= C_I;
             end
-            C_PI: begin
-                if (preset_tick) begin
-                    R <= $signed(R0);
-                end else begin
-                    I <= I_n;
-                    R <= R_n;
-                end
+            C_I: begin
+                if (!preset_tick) I <= I + e_x;
                 lockcnt <= (e_r < $signed(56'd1 << 38) && e_r > -$signed(56'd1 << 38))
                            ? ((lockcnt == 16'hFFFF) ? lockcnt : lockcnt + 16'd1) : 16'd0;
+                cs <= C_R1;
+            end
+            C_R1: begin rp_r <= $signed(R0) + (geared ? (e_r >>> KP2) : (e_r >>> KP1)); cs <= C_R2; end
+            C_R2: begin
+                R  <= preset_tick ? $signed(R0)
+                                  : rp_r + $signed(geared ? (I >>> KI2) : (I >>> KI1));
                 cs <= C_UPD;
             end
             C_UPD: begin
                 phi  <= phi + R;
                 e_o  <= e_r; R_o <= R;
+                dR_r <= R - $signed(R0); rchk <= 1'b1;
                 if (lockcnt >= LOCK_N[15:0]) locked <= 1'b1;
                 nrun <= nrun + 32'd1;
-                if (!geared && nrun + 32'd1 >= GEAR_N[31:0]) begin
+                if (!geared && nrun >= GEAR_N[31:0] - 32'd1) begin
                     I  <= (I >>> KI1) <<< KI2;
-                    kp <= KP2[5:0]; ki <= KI2[5:0];
+
                     geared <= 1'b1;
                 end
                 cs <= C_IDLE;

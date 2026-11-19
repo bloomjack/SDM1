@@ -1,15 +1,35 @@
 // ============================================================================
-//  asrc_feeder — final stereo path input stage
+//  asrc_feeder — final stereo path input stage                 rev B (verifier)
 //
-//  External I2S (BCK/LRCK/DIN, J3.30/J3.31/J3.32) -> asrc_rx_i2s (rev B)
-//  -> asrc_core_t (x16 + ring + Lagrange, tick mode) with asrc_servo on the
-//  input frame timestamps -> one L/R pair per fs tick.
+//  External I2S -> asrc_rx_i2s (rev B) -> asrc_core_t (tick mode) + asrc_servo (rev B)
+//  -> one L/R pair per fs tick.
 //
-//  stream_ok = run & locked & !timeout & !udf & !ovf & rate_ok
+//  stream_ok (REGISTERED, it feeds the fade logic and the data mux in dac_top):
+//    ok_raw = run & locked & (geared | !USE_GEARED) & !timeout & rate_ok & fs_ok
+//             & !udf & !ovf & !late & !rx_ovf & !slot_err
+//    falls on the clock after ok_raw falls; rises only after ok_raw has been 1 for UP_TICKS
+//    fs ticks (hysteresis).
+//  fs_ok : DPC (16/P*2^40) within [DPC_MIN, DPC_MAX]  -> fs_in 32..48 kHz (rev 3 core
+//          has no pre-decimation; 96 kHz must stay muted).
+//  rx_ovf: a received word arrived while the cascade was not ready (word lost) - sticky,
+//          cleared on the next servo preset (rising edge of run).
+//
+//  rev B vs rev A: stream_ok was combinational (DPC -> R0 -> rate_ok -> stream_ok ->
+//  dac_top mux -> dt_chain DSP, 13 levels, Fmax 75.9 MHz); no fs range, no lost-word
+//  detection, no late/slot_err, no hysteresis.
 // ============================================================================
 `default_nettype none
 
-module asrc_feeder (
+module asrc_feeder #(
+    parameter integer USE_GEARED = 1,            // open only after the bandwidth switch (~2 s)
+    parameter integer UP_TICKS   = 2205,         // 50 ms of continuous ok before opening
+    parameter [35:0]  DPC_MIN    = 36'd4900000000,   // ~32.8 kHz
+    parameter [35:0]  DPC_MAX    = 36'd7600000000,   // ~48.8 kHz
+    // servo parameters (hardware defaults; a tb may shorten them)
+    parameter integer LOCK_N     = 4410,
+    parameter integer GEAR_N     = 88200,
+    parameter integer ACQ_LOG2   = 10
+) (
     input  wire               clk,
     input  wire               rst,
     input  wire               tick,             // fs tick (1 clk pulse)
@@ -19,27 +39,32 @@ module asrc_feeder (
     output wire signed [25:0] out_l,
     output wire signed [25:0] out_r,
     output wire               out_valid,
-    output wire               stream_ok,
+    output reg                stream_ok,
     output wire               dbg_locked,
     output wire               dbg_timeout,
-    output wire               dbg_frame
+    output wire               dbg_frame,
+    output wire        [15:0] dbg_status         // {ok_raw,run,locked,geared,timeout,rate_ok,
+                                                 //  fs_ok,udf,ovf,late,rx_ovf,slot_err,4'b0}
 );
     // ---------------- receiver ----------------
     wire signed [25:0] smp;
-    wire               sv, sch, frame;
+    wire               sv, sch, frame, slot_err;
     wire [39:0]        ts;
     asrc_rx_i2s rx(.clk(clk), .rst(rst), .bck_i(bck_i), .lrck_i(lrck_i), .din_i(din_i),
-        .sample(smp), .sample_valid(sv), .sample_ch(sch), .frame(frame), .ts(ts));
+        .sample(smp), .sample_valid(sv), .sample_ch(sch), .frame(frame), .ts(ts),
+        .slot_err(slot_err));
 
     // ---------------- servo ----------------
     wire        win_go, run, locked, geared, rate_ok, timeout;
     wire [15:0] n_s;
     wire [23:0] mu_s;
+    wire [35:0] dpc;
     wire signed [55:0] e_s, R_s;
-
-    asrc_servo servo(.clk(clk), .rst(rst), .frame(frame), .tick(tick),
+    asrc_servo #(.LOCK_N(LOCK_N), .GEAR_N(GEAR_N), .ACQ_LOG2(ACQ_LOG2)) servo(
+        .clk(clk), .rst(rst), .frame(frame), .tick(tick),
         .win_go(win_go), .n_o(n_s), .mu_o(mu_s), .run(run), .locked(locked),
-        .geared(geared), .rate_ok(rate_ok), .timeout(timeout), .e_o(e_s), .R_o(R_s));
+        .geared(geared), .rate_ok(rate_ok), .timeout(timeout), .e_o(e_s), .R_o(R_s),
+        .dpc_o(dpc));
 
     // ---------------- core ----------------
     wire signed [25:0] yl, yr;
@@ -47,20 +72,43 @@ module asrc_feeder (
     wire signed [15:0] slack_l;
     wire [7:0]         udf_n, ovf_n;
     wire               dbg_dense;
-
     asrc_core_t core(.clk(clk), .rst(rst),
         .in_valid(sv), .in_data(smp), .in_ch(sch), .in_ready(in_ready),
         .tick(tick), .win_go(win_go), .n_i(n_s), .mu_i(mu_s), .err_clr(1'b0), .en(run),
         .out_l(yl), .out_r(yr), .out_valid(yv), .udf(udf), .ovf(ovf), .late(late),
         .slack_l(slack_l), .udf_n(udf_n), .ovf_n(ovf_n), .dbg_dense(dbg_dense));
 
+    // ---------------- supervision (all registered) ----------------
+    reg        fs_ok, rx_ovf, run_q, ok_raw;
+    reg [15:0] upcnt;
+    always @(posedge clk) begin
+        if (rst) begin
+            fs_ok <= 1'b0; rx_ovf <= 1'b0; run_q <= 1'b0; ok_raw <= 1'b0;
+            upcnt <= 16'd0; stream_ok <= 1'b0;
+        end else begin
+            run_q  <= run;
+            fs_ok  <= (dpc >= DPC_MIN) && (dpc <= DPC_MAX);
+            if (run && !run_q)       rx_ovf <= 1'b0;           // cleared on every preset
+            else if (sv && !in_ready) rx_ovf <= 1'b1;          // word lost
+            ok_raw <= run & locked & (geared | (USE_GEARED == 0)) & !timeout & rate_ok & fs_ok
+                      & !udf & !ovf & !late & !rx_ovf & !slot_err;
+            if (!ok_raw) begin
+                stream_ok <= 1'b0; upcnt <= 16'd0;
+            end else if (!stream_ok && tick) begin
+                if (upcnt >= UP_TICKS[15:0] - 16'd1) stream_ok <= 1'b1;
+                upcnt <= upcnt + 16'd1;
+            end
+        end
+    end
+
     assign out_l       = yl;
     assign out_r       = yr;
     assign out_valid   = yv;
-    assign stream_ok   = run & locked & !timeout & !udf & !ovf & rate_ok;
     assign dbg_locked  = locked;
     assign dbg_timeout = timeout;
     assign dbg_frame   = frame;
+    assign dbg_status  = {ok_raw, run, locked, geared, timeout, rate_ok, fs_ok,
+                          udf, ovf, late, rx_ovf, slot_err, 4'b0};
 
 endmodule
 
