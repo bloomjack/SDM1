@@ -25,18 +25,19 @@ module asrc_rx_i2s (
 );
     // synchronisers
     reg [3:0] bck_s;               // 4 stages: rise detected one clk after the LRCK edge
-    reg [2:0] lrck_s, din_s;
+    reg [3:0] lrck_s;              // same depth as BCK: identical latency
+    reg [2:0] din_s;
     always @(posedge clk) begin
         if (rst) begin bck_s <= 3'd0; lrck_s <= 3'd0; din_s <= 3'd0; end
         else begin
             bck_s  <= {bck_s[2:0],  bck_i};
-            lrck_s <= {lrck_s[1:0], lrck_i};
+            lrck_s <= {lrck_s[2:0], lrck_i};
             din_s  <= {din_s[1:0],  din_i};
         end
     end
     wire bck_rise = bck_s[3] & ~bck_s[2];
-    wire lrck_e   = lrck_s[2] ^ lrck_s[1];      // any edge -> half-frame start (bit counter)
-    wire frame_e  = lrck_s[2] & ~lrck_s[1];     // L->R edge -> one pulse per input frame
+    wire lrck_e   = lrck_s[3] ^ lrck_s[2];      // any edge -> half-frame start (bit counter)
+    wire frame_e  = lrck_s[3] & ~lrck_s[2];     // L->R edge -> one pulse per input frame
 
     reg [39:0] tcnt;
     reg [5:0]  bitc;
@@ -52,20 +53,23 @@ module asrc_rx_i2s (
             tcnt <= tcnt + 40'd1;
             frame <= 1'b0;
             sample_valid <= 1'b0;
-            lrck_q <= lrck_s[2];
+            lrck_q <= lrck_s[3];
             if (lrck_e) begin
                 bitc <= 6'd0;
             end
+            // a BCK rise coincident with the LRCK edge is bit 0 of the new slot
             if (frame_e) begin
                 frame <= 1'b1;                 // one pulse per frame (L+R)
                 ts    <= tcnt;
             end
-            if (bck_rise && !lrck_e) begin
+            if (bck_rise) begin
                 sh <= {sh[30:0], din_s[2]};
-                if (bitc == 6'd31) begin
+                if (lrck_e) begin
+                    bitc <= 6'd1;
+                end else if (bitc == 6'd31) begin
                     // 32-bit slot done: 24 MSBs are the sample (after 1-bit delay the
                     // first bit is the previous frame's LSB, so use sh[30:7] carefully)
-                    sample       <= {sh[29:6], 2'b00};        // 24-bit Q1.23 -> 26-bit Q1.25 (measured slot phase)
+                    sample       <= {sh[30:7], 2'b00};        // 24-bit Q1.23 -> 26-bit Q1.25 (measured slot phase)
                     sample_valid <= 1'b1;
                     sample_ch    <= lrck_q;
                     bitc         <= 6'd0;

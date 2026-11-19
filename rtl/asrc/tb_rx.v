@@ -19,7 +19,7 @@ module tb_rx;
     .sample(sample), .sample_valid(sv), .sample_ch(sc), .frame(fr), .ts(ts));
   integer n=0, err=0, nf=0;
   always @(posedge clk) if (!rst && fr) nf = nf + 1;
-  always @(posedge clk) if (!rst && sv) begin
+  always @(negedge clk) if (!rst && dut.sample_valid) begin
     n = n + 1;
     if (n<=3) $display("dbg n=%0d sh=%h bitc=%0d", n, dut.sh, dut.bitc);
     if (sc) begin if ($signed(sample) !== ((-r*1000) << 2)) begin err=err+1; if(err<=5) $display("R bad %0d got %0d exp %0d", r, sample, (-r*1000)<<2); end r=r+1; end
