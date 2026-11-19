@@ -272,7 +272,12 @@ module dac_top (
         end
     end
     assign j3_hi[16]    = muten_r;   // J3.29 L8  MUTEN pin
-    assign j3_hi[27:17] = 11'd0;     // J3.30..J3.40 spare
+    // LA taps: the ASRC input as seen by the FPGA + stream_ok
+    assign j3_hi[20]    = i2s_bck;    // J3.33 K9  BCK_IN echo
+    assign j3_hi[21]    = i2s_lrck;   // J3.34 L9  LRCK_IN echo
+    assign j3_hi[22]    = i2s_din;    // J3.35 K8  DIN_IN echo
+    assign j3_hi[23]    = stream_ok; // J3.36 J8  ASRC open
+    assign j3_hi[27:24] = 4'd0;       // J3.37..J3.40 spare
 
 
 endmodule
