@@ -24,16 +24,17 @@ module asrc_rx_i2s (
     output reg  [39:0]        ts             // timestamp of that edge
 );
     // synchronisers
-    reg [2:0] bck_s, lrck_s, din_s;
+    reg [3:0] bck_s;               // 4 stages: rise detected one clk after the LRCK edge
+    reg [2:0] lrck_s, din_s;
     always @(posedge clk) begin
         if (rst) begin bck_s <= 3'd0; lrck_s <= 3'd0; din_s <= 3'd0; end
         else begin
-            bck_s  <= {bck_s[1:0],  bck_i};
+            bck_s  <= {bck_s[2:0],  bck_i};
             lrck_s <= {lrck_s[1:0], lrck_i};
             din_s  <= {din_s[1:0],  din_i};
         end
     end
-    wire bck_rise = bck_s[2] & ~bck_s[1];
+    wire bck_rise = bck_s[3] & ~bck_s[2];
     wire lrck_e   = lrck_s[2] ^ lrck_s[1];      // any edge -> half-frame start (bit counter)
     wire frame_e  = lrck_s[2] & ~lrck_s[1];     // L->R edge -> one pulse per input frame
 
@@ -45,7 +46,7 @@ module asrc_rx_i2s (
     always @(posedge clk) begin
         if (rst) begin
             tcnt <= 40'd0; bitc <= 6'd0; sh <= 32'd0; lrck_q <= 1'b0;
-            sample <= 26'sd0; sample_valid <= 1'b0; sample_ch <= 1'b0;
+            sample <= {sh[30:7], 2'b00};        // 24-bit Q1.23 -> Q1.25
             frame <= 1'b0; ts <= 40'd0;
         end else begin
             tcnt <= tcnt + 40'd1;
