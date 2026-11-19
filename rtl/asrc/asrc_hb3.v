@@ -61,7 +61,7 @@ module asrc_hb3 #(
     wire signed [43:0]  prod_hi = c_r * s[26:9];
     wire signed [53:0]  acc_n = acc + {{10{p_lo[43]}}, p_lo}
                                     + ({{16{prod_hi[37]}}, prod_hi[37:0]} <<< 9);
-    wire signed [53:0]  shr   = (acc + 54'sd33554432) >>> 26;
+    wire signed [53:0]  shr   = (acc_n + 54'sd33554432) >>> 26;   // includes the last tap
     wire signed [25:0]  satv  = (shr > 54'sd33554431)  ? SMAX :
                                 (shr < -54'sd33554432) ? SMIN : shr[25:0];
 
