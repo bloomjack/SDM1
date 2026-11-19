@@ -21,8 +21,9 @@ module tb_rx;
   always @(posedge clk) if (!rst && fr) nf = nf + 1;
   always @(posedge clk) if (!rst && sv) begin
     n = n + 1;
-    if (sc) begin if (sample !== (-r*1000) << 2) begin err=err+1; if(err<=5) $display("R bad %0d got %0d exp %0d", r, sample, (-r*1000)<<2); end r=r+1; end
-    else    begin if (sample !== ( l*1000) << 2) begin err=err+1; if(err<=5) $display("L bad %0d got %0d exp %0d", l, sample, (l*1000)<<2); end l=l+1; end
+    if (n<=3) $display("dbg n=%0d sh=%h bitc=%0d", n, dut.sh, dut.bitc);
+    if (sc) begin if ($signed(sample) !== ((-r*1000) << 2)) begin err=err+1; if(err<=5) $display("R bad %0d got %0d exp %0d", r, sample, (-r*1000)<<2); end r=r+1; end
+    else    begin if ($signed(sample) !== (( l*1000) << 2)) begin err=err+1; if(err<=5) $display("L bad %0d got %0d exp %0d", l, sample, (l*1000)<<2); end l=l+1; end
   end
   integer i;
   initial begin
