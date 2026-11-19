@@ -48,12 +48,7 @@ module dac_top (
     wire rst = ~lock_s[1];
     always @(posedge clk25) lock_s <= {lock_s[0], pll_lock};
 
-    // ---- 1 kHz test tone: ROM address step 42 (1024 points) ----
-    reg [9:0]  addr;
-    wire [17:0] sin_rom;
-    reg  [17:0] sin_d;
-    sine_rom_lut rom_i (.addr(addr), .data(sin_rom));
-    wire signed [23:0] pcm_src = {sin_rom, 6'b000000};
+    // ---- NCO removed: final path is external I2S -> ASRC ----
 
     reg  [11:0] tick;                   // fs = clk25/2560 = 44.1 kHz
     wire        fs_tick = (tick == 12'd0);
@@ -113,7 +108,7 @@ module dac_top (
 
     always @(posedge clk25) begin
         if (rst) begin
-            tick <= 12'd0; addr <= 10'd0; pend_l <= 1'b0; pend_r <= 1'b0;
+            tick <= 12'd0; pend_l <= 1'b0; pend_r <= 1'b0;
             asrc_l_r <= 24'sd0; asrc_r_r <= 24'sd0;
         end else begin
             tick <= (tick == 12'd2559) ? 12'd0 : tick + 12'd1;
@@ -188,12 +183,10 @@ module dac_top (
     assign j3_out[7] = mbd_w[6];   // J3.8 G2  MBD7 (sign)
 
     // ---- J3.13..J3.40: AK4499EX interface + spares (j3_hi[0] = J3.13) ----
-    reg mclk_div;
-    always @(posedge clk25) mclk_div <= ~mclk_div;     // 12.5 MHz provisional MCLK
     assign j3_hi[0]    = bck;        // J3.13 C2  BCK
     assign j3_hi[1]    = lrck;       // J3.14 B2  LRCK (unused by 4499)
     assign j3_hi[2]    = sdout;      // J3.15 F1  DIN
-    assign j3_hi[3]    = mclk_div;   // J3.16 F2  MCLK 12.5 MHz (provisional)
+    assign j3_hi[3]    = 1'b0;       // J3.16 free (MCLK comes from the DAC board)
     assign j3_hi[4]    = pd_n;       // J3.17 A1  PDN
     assign j3_hi[5]    = cs_n;       // J3.18 E1  CSN
     assign j3_hi[6]    = sclk_c;     // J3.19 D1  CCLK
