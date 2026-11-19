@@ -55,7 +55,9 @@ module dac_top (
     reg  [11:0] tick;                   // fs = clk25/2560 = 44.1 kHz
     wire        fs_tick = (tick == 12'd0);
     reg         pend_l, pend_r;
-    reg  signed [23:0] smp, smp_neg;
+    reg  signed [23:0] asrc_l_r, asrc_r_r;      // ASRC outputs latched at fs_tick
+    wire signed [25:0] asrc_l, asrc_r;
+    wire               asrc_valid;
 
     wire               pcm_ready;
     wire signed [7:0]  k_out;
@@ -68,7 +70,7 @@ module dac_top (
     localparam [17:0] GAIN_NOM  = 18'd87556;   // 0.668 in Q1.17
     localparam [17:0] GAIN_STEP = 18'd995;     // full ramp in ~88 fs ticks = 2 ms
     reg  [17:0] gain_r;
-    reg         stream_ok;
+    wire        stream_ok;                 // from asrc_feeder
     reg  [2:0]  mst;
     reg [15:0]  hold_cnt;
     reg         muten_r;
@@ -76,9 +78,7 @@ module dac_top (
     always @(posedge clk25) begin
         if (rst) begin
             gain_r    <= 18'd0;
-            stream_ok <= 1'b0;
         end else begin
-            stream_ok <= 1'b1;                 // ASRC detector placeholder (always a frame)
             if (fs_tick) begin
                 if (stream_ok && (mst == 3'd2 || mst == 3'd3)) begin   // FADEIN/IDLE
                     if (gain_r > GAIN_NOM - GAIN_STEP) gain_r <= GAIN_NOM;
@@ -93,7 +93,12 @@ module dac_top (
 
     wire               feed_ch    = ~pend_l;                    // L first, then R
     wire               feed_valid = (pend_l | pend_r) & pcm_ready;
-    wire signed [23:0] feed_pcm   = feed_ch ? smp : smp_neg;   // ch0/L inverted, R = +smp
+    wire signed [23:0] feed_pcm   = feed_ch ? (stream_ok ? asrc_r_r : 24'sd0)
+                                            : (stream_ok ? asrc_l_r : 24'sd0);
+
+    asrc_feeder af(.clk(clk25), .rst(rst), .tick(fs_tick),
+        .out_l(asrc_l), .out_r(asrc_r), .out_valid(asrc_valid), .stream_ok(stream_ok),
+        .dbg_locked(), .dbg_timeout());
 
     dt_chain #(.MS(10)) chain (
         .clk(clk25), .rst(rst),
@@ -105,17 +110,15 @@ module dac_top (
     always @(posedge clk25) begin
         if (rst) begin
             tick <= 12'd0; addr <= 10'd0; pend_l <= 1'b0; pend_r <= 1'b0;
-            smp <= 24'sd0; smp_neg <= 24'sd0; sin_d <= 18'd0;
+            asrc_l_r <= 24'sd0; asrc_r_r <= 24'sd0;
         end else begin
             tick <= (tick == 12'd2559) ? 12'd0 : tick + 12'd1;
             // rev B: clear the channel that was actually fed (feed_ch=0 -> L), set wins
             pend_l <= fs_tick | (pend_l & ~(feed_valid & ~feed_ch));
             pend_r <= fs_tick | (pend_r & ~(feed_valid &  feed_ch));
             if (fs_tick) begin
-                sin_d   <= sin_rom;                 // breaks pROM -> multiply path
-                smp     <= {sin_d, 6'b000000};
-                smp_neg <= -{sin_d, 6'b000000};
-                addr   <= addr + 10'd23;            // ~991 Hz at 44.1 kHz
+                asrc_l_r <= asrc_l[25:2];          // Q1.25 -> Q1.23
+                asrc_r_r <= asrc_r[25:2];
             end
         end
     end

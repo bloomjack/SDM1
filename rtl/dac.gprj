@@ -18,5 +18,14 @@
         <File path="sine_rom_lut.v" type="file.verilog" enable="1"/>
         <File path="dac.cst" type="file.cst" enable="1"/>
         <File path="i2s.sdc" type="file.sdc" enable="1"/>
-    </FileList>
+        <File path="asrc/asrc_feeder.v" type="file.verilog" enable="1"/>
+        <File path="asrc/asrc_core_t.v" type="file.verilog" enable="1"/>
+        <File path="asrc/asrc_servo.v" type="file.verilog" enable="1"/>
+        <File path="asrc/asrc_hb3s.v" type="file.verilog" enable="1"/>
+        <File path="asrc/asrc_lag.v" type="file.verilog" enable="1"/>
+        <File path="asrc/asrc_lag_coef.v" type="file.verilog" enable="1"/>
+        <File path="asrc/asrc_coef_1.v" type="file.verilog" enable="1"/>
+        <File path="asrc/asrc_coef_2.v" type="file.verilog" enable="1"/>
+        <File path="asrc/asrc_coef_3.v" type="file.verilog" enable="1"/>
+        <File path="asrc/asrc_coef_4.v" type="file.verilog" enable="1"/>    </FileList>
 </Project>
