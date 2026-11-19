@@ -18,7 +18,7 @@
         <File path="sine_rom_lut.v" type="file.verilog" enable="1"/>
         <File path="dac.cst" type="file.cst" enable="1"/>
         <File path="i2s.sdc" type="file.sdc" enable="1"/>
-        <File path="asrc/asrc_feeder.v" type="file.verilog" enable="1"/>
+        <File path="asrc/asrc_feeder.v" type="file.verilog" enable="1"/>`n        <File path="asrc/asrc_rx_i2s.v" type="file.verilog" enable="1"/>
         <File path="asrc/asrc_core_t.v" type="file.verilog" enable="1"/>
         <File path="asrc/asrc_servo.v" type="file.verilog" enable="1"/>
         <File path="asrc/asrc_hb3s.v" type="file.verilog" enable="1"/>

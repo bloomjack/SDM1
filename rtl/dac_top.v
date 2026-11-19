@@ -21,6 +21,9 @@
 
 module dac_top (
     input  wire       clk,
+    input  wire       i2s_bck,     // I2S input from the transport (J3.30)
+    input  wire       i2s_lrck,    //                              (J3.31)
+    input  wire       i2s_din,     //                              (J3.32)
     output wire [7:0] j3_out,
     output wire [27:0] j3_hi       // J3.13 .. J3.40
 );
@@ -97,8 +100,9 @@ module dac_top (
                                             : (stream_ok ? asrc_l_r : 24'sd0);
 
     asrc_feeder af(.clk(clk25), .rst(rst), .tick(fs_tick),
+        .bck_i(i2s_bck), .lrck_i(i2s_lrck), .din_i(i2s_din),
         .out_l(asrc_l), .out_r(asrc_r), .out_valid(asrc_valid), .stream_ok(stream_ok),
-        .dbg_locked(), .dbg_timeout());
+        .dbg_locked(), .dbg_timeout(), .dbg_frame());
 
     dt_chain #(.MS(10)) chain (
         .clk(clk25), .rst(rst),
