@@ -9,10 +9,17 @@
 //      window = d[n-2]..d[n+3];  legal iff n + 3 <= W - 1
 //      y = lagrange(window, mu);  phi += R  (R = 16*fs_in/fs_out*2^40, servo trims it)
 //  phi starts at 2<<40 (first legal window starts at d[0]).
+//
+//  rev 2a (verifier, 2026-11-19):
+//   * legal = modular 16-bit slack (rev 2: absolute 33-bit compare fired early when W
+//     wrapped after 2^32 dense samples = 1.55 h @ 48k -> one output from unwritten cells);
+//   * parameter OFS: reset value offset of W and phi for the wrap test (0 in hardware).
 // ============================================================================
 `default_nettype none
 
-module asrc_top (
+module asrc_top #(
+    parameter [31:0] OFS = 32'd0          // test only: start W / n at OFS (wrap test)
+) (
     input  wire               clk,
     input  wire               rst,
     input  wire               in_valid,
@@ -55,7 +62,7 @@ module asrc_top (
     integer i;
     always @(posedge clk) begin
         if (rst) begin
-            W <= 32'd0;
+            W <= OFS;
             for (i = 0; i < DEPTH; i = i + 1) ring[i] <= 26'sd0;
         end else if (v3) begin
             ring[W[6:0]] <= y3;
@@ -80,9 +87,12 @@ module asrc_top (
         .d0(win[0]), .d1(win[1]), .d2(win[2]), .d3(win[3]), .d4(win[4]), .d5(win[5]),
         .mu(mu_r), .y(lag_y), .done(lag_done));
 
-    wire [32:0] n_plus3 = {1'b0, n} + 33'd3;
-    wire [32:0] w_m1    = {1'b0, W} - 33'd1;
-    wire        legal   = (n_plus3 <= w_m1);
+    // rev 2a (verifier): MODULAR slack. W and n are free-running counters that wrap
+    // (W after 2^32 dense samples = 1.55 h @ 48k); an absolute compare fires early at
+    // the wrap (W-1 -> 2^33-1) and reads unwritten ring cells (one bad output, a click).
+    // slack = (W-1) - (n+3) in 16-bit two's complement; |slack| << 2^15 always.
+    wire [15:0] slack   = W[15:0] - n[15:0] - 16'd4;
+    wire        legal   = !slack[15];
 
     // window read (combinational, addressed by n)
     wire [6:0] a0 = n[6:0] - 7'd2;
@@ -94,8 +104,8 @@ module asrc_top (
 
     always @(posedge clk) begin
         if (rst) begin
-            phi <= 72'd2199023255552;                 // 2 << 40 (first legal window at d[0])
-            n <= 32'd2;                              // phi0 = 2<<40
+            phi <= ({40'd0, OFS} + 72'd2) << 40;     // 2 << 40 (first legal window at d[0])
+            n <= OFS + 32'd2;                        // phi0 = 2<<40
             mu_r <= 24'd0;
             lag_start <= 1'b0;
             busy <= 1'b0;
