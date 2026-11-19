@@ -23,6 +23,15 @@
 //   M5  odd output was a combinational read mem[addrO] -> prevents BSRAM inference;
 //       now all reads through the single registered port;
 //   M6  prod_lo / prod_hi were two multiplier expressions (2 DSP); now one, operand mux.
+//
+//  rev 3b (verifier, 2026-11-19) — timing (rev 3a core Fmax 80.3 MHz, all worst paths:
+//  BSRAM DO -> s_n adder -> m_b mux -> DSP (combinational) -> acc_n -> satv -> ev_sat):
+//   * every stage registered: s_r (pre-add) | opb (operand) | prod (DSP output reg) |
+//     acc (accumulate) | rnd_r (round+shift) | ev_sat (saturate);
+//   * per folded MAC 5 clk issue: RA, RB, SUM, P0 (low partial), P1 (high partial);
+//     product/accumulate run in a 2-stage tail that overlaps the next MAC's reads;
+//   * after the last MAC: DRAIN (2 clk) -> RND -> SAT -> EV/OD.
+//   Per input: 1 + 5K + 5 clk (ST1: 256).  Bit-exact with rev 3a / rev B.
 // ============================================================================
 `default_nettype none
 
@@ -46,20 +55,25 @@ module asrc_hb3 #(
     localparam signed [25:0] SMAX = 26'sd33554431;
     localparam signed [25:0] SMIN = -26'sd33554432;
 
-    localparam [2:0] S_IDLE = 3'd0, S_RA = 3'd1, S_RB = 3'd2, S_LO = 3'd3, S_HI = 3'd4,
-                     S_EV = 3'd5, S_OD = 3'd6, S_CLR = 3'd7;
+    localparam [3:0] S_IDLE = 4'd0, S_RA = 4'd1, S_RB = 4'd2, S_SUM = 4'd3, S_P0 = 4'd4,
+                     S_P1 = 4'd5, S_DR = 4'd6, S_RND = 4'd7, S_SAT = 4'd8, S_EV = 4'd9,
+                     S_OD = 4'd10, S_CLR = 4'd11;
 
     reg signed [25:0] mem [0:L-1];
     reg signed [25:0] rdq;               // registered read data (BSRAM output)
     reg [AWL-1:0]     wp;                // next write position
     reg [AWL-1:0]     j;                 // folded MAC index
-    reg [2:0]         st;
+    reg [3:0]         st;
+    reg [1:0]         dr;                // drain counter
     reg signed [25:0] a_r;
     reg signed [26:0] c_r, s_r;
-    reg signed [25:0] ev_sat;
+    reg signed [26:0] opa;               // DSP A (coef)
+    reg signed [17:0] opb;               // DSP B (low / high part of s)
+    reg               v1, h1, v2, h2;    // tail valid / high-part tags
+    reg signed [44:0] prod;              // DSP output register
     reg signed [53:0] acc;               // |acc| <= ~1.3*FS*2^26 < 2^52
-    reg signed [44:0] p_lo;
-    integer i;
+    reg signed [53:0] rnd_r;
+    reg signed [25:0] ev_sat;
 
     // ---- circular addresses ----
     wire [AWL:0]   ia    = {1'b0, wp} - {1'b0, j} - 1'b1;          // wp-1-j
@@ -69,7 +83,7 @@ module asrc_hb3 #(
     wire [AWL-1:0] addrB = (ib >= L) ? (ib - L) : ib[AWL-1:0];
     wire [AWL-1:0] addrO = (io >= L) ? (io - L) : io[AWL-1:0];
 
-    // ---- single read port: address by state, data one clock later in rdq ----
+    // ---- single read port ----
     wire [AWL-1:0] raddr = (st == S_RA) ? addrA : (st == S_RB) ? addrB : addrO;
     always @(posedge clk) rdq <= mem[raddr];
 
@@ -81,57 +95,55 @@ module asrc_hb3 #(
     assign in_ready  = (st == S_IDLE);
     assign caddr     = j[AW-1:0];
     assign out_valid = (st == S_EV) || (st == S_OD);
-    assign out_data  = (st == S_EV) ? ev_sat : rdq;          // rdq = mem[addrO] in S_EV/S_OD
+    assign out_data  = (st == S_EV) ? ev_sat : rdq;          // rdq = mem[addrO] after the MACs
 
-    // ---- MAC ----
-    wire signed [26:0] s_n     = a_r + rdq;                   // in S_LO: a_r = A, rdq = B
-    wire signed [17:0] s_lo    = {9'b0, s_n[8:0]};
-    wire signed [17:0] s_hi    = s_r[26:9];
-    // ONE multiplier: B operand muxed by state (S_LO: low part, S_HI: high part)
-    wire signed [17:0] m_b     = (st == S_LO) ? s_lo : s_hi;
-    wire signed [44:0] prod    = c_r * m_b;
-    wire signed [53:0] acc_n   = acc + {{9{p_lo[44]}}, p_lo} + ({{9{prod[44]}}, prod} <<< 9);
-    wire signed [53:0] shr     = (acc_n + 54'sd33554432) >>> 26;
-    wire signed [25:0] satv    = (shr > 54'sd33554431)  ? SMAX :
-                                 (shr < -54'sd33554432) ? SMIN : shr[25:0];
+    // ---- tail: product and accumulate (registered) ----
+    wire signed [17:0] s_lo  = {9'b0, s_r[8:0]};
+    wire signed [17:0] s_hi  = s_r[26:9];
+    wire signed [53:0] acc_n = acc + (h2 ? ({{9{prod[44]}}, prod} <<< 9) : {{9{prod[44]}}, prod});
 
     always @(posedge clk) begin
         if (rst) begin
-            st <= S_CLR; wp <= {AWL{1'b0}}; j <= {AWL{1'b0}};
-            acc <= 54'sd0; ev_sat <= 26'sd0;
-            a_r <= 26'sd0; c_r <= 27'sd0; s_r <= 27'sd0; p_lo <= 45'sd0;
+            st <= S_CLR; wp <= {AWL{1'b0}}; j <= {AWL{1'b0}}; dr <= 2'd0;
+            a_r <= 26'sd0; c_r <= 27'sd0; s_r <= 27'sd0; opa <= 27'sd0; opb <= 18'sd0;
+            v1 <= 1'b0; h1 <= 1'b0; v2 <= 1'b0; h2 <= 1'b0; prod <= 45'sd0;
+            acc <= 54'sd0; rnd_r <= 54'sd0; ev_sat <= 26'sd0;
         end else begin
+            // tail (always running)
+            v1   <= 1'b0;
+            prod <= opa * opb;
+            v2   <= v1; h2 <= h1;
+            if (v2) acc <= acc_n;
+
             case (st)
-            S_CLR: begin                                       // mem[wp] <= 0 (write port)
+            S_CLR: begin
                 if (wp == L - 1) begin wp <= {AWL{1'b0}}; st <= S_IDLE; end
                 else wp <= wp + 1'b1;
             end
-            S_IDLE: if (in_valid) begin                        // mem[wp] <= in_data
+            S_IDLE: if (in_valid) begin
                 wp  <= (wp == L - 1) ? {AWL{1'b0}} : wp + 1'b1;
                 j   <= {AWL{1'b0}};
                 acc <= 54'sd0;
                 st  <= S_RA;
             end
-            S_RA: st <= S_RB;                                   // raddr = A
-            S_RB: begin                                         // raddr = B, rdq = A
-                a_r <= rdq;
-                c_r <= coef;
-                st  <= S_LO;
+            S_RA:  st <= S_RB;                                   // raddr = A
+            S_RB:  begin a_r <= rdq; c_r <= coef; st <= S_SUM; end   // raddr = B, rdq = A
+            S_SUM: begin s_r <= a_r + rdq; st <= S_P0; end      // rdq = B
+            S_P0:  begin opa <= c_r; opb <= s_lo; v1 <= 1'b1; h1 <= 1'b0; st <= S_P1; end
+            S_P1:  begin
+                opa <= c_r; opb <= s_hi; v1 <= 1'b1; h1 <= 1'b1;
+                if (j == K - 1) begin dr <= 2'd0; st <= S_DR; end
+                else begin j <= j + 1'b1; st <= S_RA; end
             end
-            S_LO: begin                                         // rdq = B
-                s_r  <= s_n;
-                p_lo <= prod;
-                st   <= S_HI;
+            S_DR:  begin                                         // let the last partials reach acc
+                if (dr == 2'd2) st <= S_RND;
+                dr <= dr + 2'd1;
             end
-            S_HI: begin                                         // raddr = O (default)
-                if (j == K - 1) begin
-                    ev_sat <= satv;
-                    st     <= S_EV;
-                end else begin
-                    acc <= acc_n;
-                    j   <= j + 1'b1;
-                    st  <= S_RA;
-                end
+            S_RND: begin rnd_r <= (acc + 54'sd33554432) >>> 26; st <= S_SAT; end
+            S_SAT: begin
+                ev_sat <= (rnd_r > 54'sd33554431)  ? SMAX :
+                          (rnd_r < -54'sd33554432) ? SMIN : rnd_r[25:0];
+                st <= S_EV;
             end
             S_EV: if (out_ready) st <= S_OD;
             S_OD: if (out_ready) st <= S_IDLE;

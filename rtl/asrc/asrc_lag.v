@@ -15,6 +15,10 @@
 //   * r is 30 bit: |r| <= sum|F_m| <= 8.18*FS = 2^28.03 (rigorous, mu < 1) -> exact;
 //     F_m stored 28 bit (|F_m| <= 2.67*FS).
 //   Latency: start -> done = 72 + 3 (F) + 5 x 5 (H) + 2 ~ 103 clk.
+//  rev C1 (verifier, 2026-11-19) — timing: two more register cuts, bit-exact with rev C:
+//   * F: the row sum is registered (fsum_r) and rounded/written to Fm one clk later;
+//   * H: mu*r is registered (hsum_r) and r = (hsum_r >>> 24) + F_m one clk later
+//     (uses the spare Horner micro-step).  Latency 103 clk.
 // ============================================================================
 `default_nettype none
 
@@ -58,6 +62,8 @@ module asrc_lag (
     reg signed [55:0] facc;        // F accumulator: |sum| <= 1.25*2^25*2^22*6 < 2^53
     reg               hv1, hp1, hv2, hp2;          // Horner partial tags
     reg signed [55:0] hacc;        // mu*r: < 2^24 * 2^29 = 2^53
+    reg signed [55:0] fsum_r, hsum_r;
+    reg               fpend; reg [2:0] fm_r;
 
     wire signed [25:0] dk     = dx[k];
     wire signed [17:0] d_lo   = {10'b0, dk[7:0]};
@@ -67,9 +73,9 @@ module asrc_lag (
 
     wire signed [55:0] prod_x = {{11{prod[44]}}, prod};
     wire signed [55:0] facc_n = facc + (p2 ? (prod_x <<< 8) : prod_x);
-    wire signed [55:0] fround = (facc_n + 56'sd2097152) >>> 22;
+    wire signed [55:0] fround = (fsum_r + 56'sd2097152) >>> 22;
     wire signed [55:0] hacc_n = hacc + (hp2 ? (prod_x <<< 12) : prod_x);
-    wire signed [29:0] r_next = (hacc_n >>> 24) + Fm[hm];
+    wire signed [29:0] r_next = (hsum_r >>> 24) + Fm[hm];
 
     integer i;
     always @(posedge clk) begin
@@ -81,7 +87,7 @@ module asrc_lag (
             v1 <= 1'b0; p1 <= 1'b0; l1 <= 1'b0; m1 <= 3'd0;
             v2 <= 1'b0; p2 <= 1'b0; l2 <= 1'b0; m2 <= 3'd0;
             hv1 <= 1'b0; hp1 <= 1'b0; hv2 <= 1'b0; hp2 <= 1'b0;
-            facc <= 56'sd0; hacc <= 56'sd0;
+            facc <= 56'sd0; hacc <= 56'sd0; fsum_r <= 56'sd0; hsum_r <= 56'sd0; fpend <= 1'b0; fm_r <= 3'd0;
             for (i = 0; i < 6; i = i + 1) Fm[i] <= 28'sd0;
         end else begin
             done <= 1'b0;
@@ -114,7 +120,7 @@ module asrc_lag (
                             k <= k + 3'd1; ca <= ca + 6'd1;
                         end
                     end else part <= 1'b1;
-                end else if (!v1 && !v2) begin
+                end else if (!v1 && !v2 && !fpend) begin
                     // pipeline drained (last F_m written) -> Horner
                     r <= Fm[5][27] ? {{2{1'b1}}, Fm[5]} : {2'b00, Fm[5]};
                     hm <= 3'd4; hstep <= 3'd0; hacc <= 56'sd0;
@@ -127,7 +133,8 @@ module asrc_lag (
                 3'd1: begin opa <= {3'b0, mu_r}; opb <= r_hi; hv1 <= 1'b1; hp1 <= 1'b1; hstep <= 3'd2; end
                 3'd2: hstep <= 3'd3;                         // products in flight
                 3'd3: hstep <= 3'd4;
-                default: begin                               // hstep 4: both partials accumulated
+                default: begin                               // hstep 4: hsum_r valid -> r
+                    r <= r_next;
                     hstep <= 3'd0; hacc <= 56'sd0;
                     if (hm == 3'd0) st <= S_END;
                     else hm <= hm - 3'd1;
@@ -147,16 +154,18 @@ module asrc_lag (
             hv2 <= hv1; hp2 <= hp1;
 
             // ---------- stage 3: accumulate ----------
+            fpend <= 1'b0;
             if (v2) begin
                 if (l2) begin
-                    Fm[m2] <= fround[27:0];
+                    fsum_r <= facc_n; fm_r <= m2; fpend <= 1'b1;   // row complete
                     facc   <= 56'sd0;
                 end else
                     facc <= facc_n;
             end
+            if (fpend) Fm[fm_r] <= fround[27:0];
             if (hv2) begin
-                if (hp2) r <= r_next;                        // second partial: r updated
-                else     hacc <= hacc_n;
+                if (hp2) hsum_r <= hacc_n;                   // mu*r complete
+                else     hacc   <= hacc_n;
             end
         end
     end
