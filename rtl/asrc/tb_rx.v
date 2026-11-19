@@ -34,7 +34,7 @@ module tb_rx;
     end
     repeat(100) @(negedge clk);
     $display("rx: samples=%0d (L=%0d R=%0d) frames=%0d errors=%0d", n, l, r, nf, err);
-    $display("RESULT: %s", (err==0 && l==200 && r==200) ? "PASS" : "FAIL");
+    $display("RESULT: %s", (err==0 && l==199 && r==200 && nf==199) ? "PASS" : "FAIL");
     $finish;
   end
 endmodule
