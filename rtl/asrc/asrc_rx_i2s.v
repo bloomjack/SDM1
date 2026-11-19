@@ -46,7 +46,7 @@ module asrc_rx_i2s (
     always @(posedge clk) begin
         if (rst) begin
             tcnt <= 40'd0; bitc <= 6'd0; sh <= 32'd0; lrck_q <= 1'b0;
-            sample <= {sh[30:7], 2'b00};        // 24-bit Q1.23 -> Q1.25
+            sample <= {sh[28:5], 2'b00};        // 24-bit Q1.23 -> Q1.25 (slot phase: data at bits 2..25)
             frame <= 1'b0; ts <= 40'd0;
         end else begin
             tcnt <= tcnt + 40'd1;
