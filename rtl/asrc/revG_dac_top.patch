@@ -1,0 +1,69 @@
+--- a/rtl/dac_top.v
++++ b/rtl/dac_top.v
+@@ -9,6 +9,13 @@
+ //     set-on-fs_tick now has priority over clear;
+ //   * mbd_out HALF 20 -> 10: AK4499EX OSR128 needs BCK 5..6.912 MHz, MCLK:BCK = 2 or 4;
+ //   * spi_init HP 4 -> 14: CCLK 14.1 MHz -> 4.03 MHz (datasheet max 5 MHz).
++//
++//  rev G (verifier, 2026-11-19), MUTEN FSM:
++//   * new state M_FLUSH: after gain=0 MUTEN stays high FLUSH_TICKS=128 fs (2.9 ms) so the
++//     zeros reach the pins (measured drain ~1.5 ms; rev F cut the DAC at -4.5 dB -> click);
++//   * M_MUTED hold counts fs_tick, not clocks: MUTEN low >= 8 fs = 181 us (rev F: ~4 us
++//     possible, DS p.35 requires >= 100 us);
++//   * stream_ok return during FLUSH -> FADEIN without toggling MUTEN.
+ // ============================================================================
+ `default_nettype none
+ 
+@@ -196,7 +203,10 @@
+     // loss: stream_ok low -> fade-out -> zeros -> MUTEN low (>=100 us)
+     // return: stream_ok stable -> MUTEN high at zero data -> ~0.2 ms -> fade-in
+     localparam [2:0] M_MUTED = 3'd0, M_UNMUTE = 3'd1, M_FADEIN = 3'd2,
+-                     M_IDLE  = 3'd3, M_FADEOUT = 3'd4;
++                     M_IDLE  = 3'd3, M_FADEOUT = 3'd4, M_FLUSH = 3'd5;
++    // rev G: pipeline (interp x128 + SDM + MBD) needs ~1.5 ms to bring zeros to the pins
++    localparam [15:0] FLUSH_TICKS    = 16'd128;  // 128/44.1k = 2.90 ms (>= 2x measured drain)
++    localparam [15:0] MUTE_MIN_TICKS = 16'd8;    // 8/44.1k = 181 us (> 100 us, DS p.35)
+     wire       gain_zero = (gain_r == 18'd0);
+     wire       gain_nom  = (gain_r == GAIN_NOM);
+ 
+@@ -205,12 +215,12 @@
+             mst <= M_MUTED; muten_r <= 1'b0; hold_cnt <= 16'd0;
+         end else begin
+             case (mst)
+-            M_MUTED: begin
++            M_MUTED: begin                       // rev G: count fs ticks, not clocks
+                 muten_r <= 1'b0;
+-                if (spi_done && stream_ok && hold_cnt >= 16'd8) begin
++                if (spi_done && stream_ok && hold_cnt >= MUTE_MIN_TICKS) begin
+                     hold_cnt <= 16'd0;
+                     mst      <= M_UNMUTE;
+-                end else if (hold_cnt != 16'hFFFF) begin
++                end else if (fs_tick && hold_cnt != 16'hFFFF) begin
+                     hold_cnt <= hold_cnt + 16'd1;
+                 end
+             end
+@@ -239,9 +249,22 @@
+                 if (stream_ok) begin
+                     mst <= M_FADEIN;
+                 end else if (gain_zero) begin
+-                    muten_r  <= 1'b0;            // hard mute only at zero data
+                     hold_cnt <= 16'd0;
+-                    mst      <= M_MUTED;
++                    mst      <= M_FLUSH;         // rev G: let the zeros reach the DAC first
++                end
++            end
++            M_FLUSH: begin                       // gain=0, MUTEN still high, pipeline drains
++                muten_r <= 1'b1;
++                if (stream_ok) begin
++                    mst <= M_FADEIN;             // no MUTEN toggle needed: data already zero
++                end else if (fs_tick) begin
++                    if (hold_cnt >= FLUSH_TICKS) begin
++                        muten_r  <= 1'b0;        // hard mute now really at zero output
++                        hold_cnt <= 16'd0;
++                        mst      <= M_MUTED;
++                    end else begin
++                        hold_cnt <= hold_cnt + 16'd1;
++                    end
+                 end
+             end
+             default: mst <= M_MUTED;

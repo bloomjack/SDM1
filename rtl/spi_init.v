@@ -5,9 +5,11 @@
 //    PDN low >=600 ns -> high, wait 10 ms
 //    02H = 0x40  (DSEL[3:0]="0100")
 //    01H = 0x00  (SC=0, measurement mode)
-//    00H = 0x70  (MSTBN=0 VTSEL=1 OSR=1 STME=1 ... MUTEN=0)
+//    00H = 0x20  (OSR128, MONO: STME=0, VTSEL=0 = low MCLK threshold, MUTEN=0)
 //    wait 100 us
-//    00H = 0x71  (MUTEN=1)
+//    00H = 0x21  (MUTEN=1)
+//    (rev G: comment synced with cmdv 0240/0100/0020/0021; VTSEL may only change with
+//     STBY=1 + MCLK stopped + mute, DS note 19 -> kept 0)
 //  Wire: CSN low for 16 bits (addr MSB first, then data), data set while CCLK
 //  is low and latched by the DAC on the rising edge. CCLK = clk/(2*HP).
 //

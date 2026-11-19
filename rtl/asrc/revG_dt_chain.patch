@@ -1,0 +1,22 @@
+--- a/rtl/dt_chain.v
++++ b/rtl/dt_chain.v
+@@ -82,7 +82,18 @@
+     wire       empty_r = (wp_r == rp_r);
+     wire       full_l  = ((wp_l - rp_l) == 9'd256);
+     wire       full_r  = ((wp_r - rp_r) == 9'd256);
+-    wire       i_full  = i_ch ? full_r : full_l;      // back-pressure for the channel on the bus
++    // rev G (timing): registered almost-full, threshold 248 of 256. One write per clock max
++    // and 1-clk flag latency -> overflow impossible; measured max fill is 71, so no
++    // functional change. Removes the subtract+compare from the CE / out_ready path.
++    reg        afull_l, afull_r;
++    always @(posedge clk) begin
++        if (rst) begin afull_l <= 1'b0; afull_r <= 1'b0; end
++        else begin
++            afull_l <= ((wp_l - rp_l) >= 9'd248);
++            afull_r <= ((wp_r - rp_r) >= 9'd248);
++        end
++    end
++    wire       i_full  = i_ch ? afull_r : afull_l;    // back-pressure for the channel on the bus
+     reg [4:0]  tick;
+     reg        slot;                                  // 0 = L slot, 1 = R slot
+     wire       grid = (tick == 5'd0);

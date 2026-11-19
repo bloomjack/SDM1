@@ -1,0 +1,131 @@
+// ============================================================================
+//  spi_init — AK4499EX 3-wire control master + power-up sequencer
+//
+//  Sequence (AK4499EX datasheet, Register Map):
+//    PDN low >=600 ns -> high, wait 10 ms
+//    02H = 0x40  (DSEL[3:0]="0100")
+//    01H = 0x00  (SC=0, measurement mode)
+//    00H = 0x70  (MSTBN=0 VTSEL=1 OSR=1 STME=1 ... MUTEN=0)
+//    wait 100 us
+//    00H = 0x71  (MUTEN=1)
+//  Wire: CSN low for 16 bits (addr MSB first, then data), data set while CCLK
+//  is low and latched by the DAC on the rising edge. CCLK = clk/(2*HP).
+//
+//  rev B (verifier, 2026-11-18), checked against AK4499EX datasheet (3-wire mode):
+//   * st widened to 3 bits: rev A wrote 2'd4 -> 0 and re-ran the whole sequence
+//     (PDN pulse + 4 writes) every ~2.3 ms forever;
+//   * PDN low = PDN_LO clk (default 1129 = 10 us @112.896 MHz; datasheet tAPD >= 600 ns,
+//     rev A gave 25 clk = 221 ns);
+//   * CSN is held low HP clk after the last CCLK fall (tCSH >= 50 ns; rev A: 0 ns);
+//   * ph widened to 8 bits (rev A: 4 bits, so HP > 8 hung in the first bit);
+//   * CCLK must stay <= 5 MHz (tCCK >= 200 ns): use HP >= 12 at 112.896 MHz (HP=14 -> 4.03 MHz).
+// ============================================================================
+`default_nettype none
+
+module spi_init #(
+    parameter integer HP     = 14,           // CCLK half-period in clk cycles (14 -> 4.03 MHz @112.896)
+    parameter integer PDN_LO = 1129,         // PDN low time, clk cycles (>= 600 ns)
+    parameter integer PDN_HI = 250000        // wait after PDN high, clk cycles (2.2 ms @112.896)
+) (
+    input  wire clk,
+    input  wire rst,
+    output reg  pd_n,
+    output reg  cs_n,
+    output reg  sclk,
+    output reg  mosi,
+    output reg  done
+);
+    function [15:0] cmdv;
+        input [2:0] i;
+        begin
+            case (i)
+                3'd0: cmdv = 16'h0240;       // 02H = 0x40
+                3'd1: cmdv = 16'h0100;       // 01H = 0x00
+                3'd2: cmdv = 16'h0020;       // 00H: OSR128, MONO (STME=0), VTSEL=0
+                3'd3: cmdv = 16'h0021;       // 00H MUTEN=1
+                default: cmdv = 16'h0000;
+            endcase
+        end
+    endfunction
+
+    localparam integer GAP     = 2*16*HP;     // gap between frames = one 2-byte frame time
+    localparam integer GAP_MUTE = 11290;      // 100 us mute pause before the MUTEN write
+
+    reg [2:0]  ci;
+    reg [4:0]  bitc;
+    reg [7:0]  ph;                           // rev B: was 4 bits -> wrapped for HP > 8 (HP=14 never finished a bit)
+    reg [31:0] cnt;
+    reg [2:0]  st;                           // rev B: 3 bits (state 4 = done)
+    reg [15:0] sh;
+    wire [15:0] fcmd  = cmdv(3'd0);
+    wire [15:0] nxcmd = cmdv(ci + 3'd1);
+
+    always @(posedge clk) begin
+        if (rst) begin
+            st <= 3'd0; ci <= 3'd0; bitc <= 5'd0; ph <= 8'd0; cnt <= 32'd0;
+            pd_n <= 1'b0; cs_n <= 1'b1; sclk <= 1'b0; mosi <= 1'b0; done <= 1'b0;
+            sh <= 16'd0;
+        end else begin
+            case (st)
+            3'd0: begin                                  // PDN low pulse
+                pd_n <= 1'b0; cs_n <= 1'b1; sclk <= 1'b0;
+                if (cnt == PDN_LO - 1) begin cnt <= 32'd0; pd_n <= 1'b1; st <= 3'd1; end
+                else cnt <= cnt + 32'd1;
+            end
+            3'd1: begin                                  // PDN high, wait PDN_HI
+                if (cnt == PDN_HI - 1) begin
+                    cnt <= 32'd0; ci <= 3'd0; bitc <= 5'd0; ph <= 8'd0;
+                    sh <= fcmd; cs_n <= 1'b0; mosi <= fcmd[15];
+                    st <= 3'd2;
+                end else cnt <= cnt + 32'd1;
+            end
+            3'd2: begin                                  // 16 bits, CSN low
+                cs_n <= 1'b0;
+                if (ph < HP - 1) begin
+                    ph <= ph + 8'd1;
+                    sclk <= 1'b0;
+                end else if (ph == HP - 1) begin
+                    ph <= ph + 8'd1;
+                    sclk <= 1'b1;                        // DAC latches MSB.. on this edge
+                end else if (ph < 2 * HP - 1) begin
+                    ph <= ph + 8'd1;
+                    sclk <= 1'b1;
+                end else begin
+                    ph <= 8'd0;
+                    sclk <= 1'b0;
+                    sh   <= {sh[14:0], 1'b0};
+                    mosi <= sh[14];
+                    if (bitc == 5'd15) begin
+                        bitc <= 5'd0;                    // CSN stays low here (tCSH), raised in state 3
+                        cnt  <= 32'd0;
+                        st   <= 3'd3;
+                    end else begin
+                        bitc <= bitc + 5'd1;
+                    end
+                end
+            end
+            3'd3: begin                                  // CSN hold HP clk, then inter-command gap
+                cs_n <= (cnt < HP - 1) ? 1'b0 : 1'b1; sclk <= 1'b0;
+                if (cnt == (((ci == 3'd2) ? GAP_MUTE : GAP) - 1)) begin
+                    cnt <= 32'd0;
+                    if (ci == 3'd3) begin
+                        st <= 3'd4; done <= 1'b1;
+                    end else begin
+                        ci <= ci + 3'd1;
+                        bitc <= 5'd0; ph <= 8'd0;
+                        sh   <= nxcmd;
+                        cs_n <= 1'b0; mosi <= nxcmd[15];
+                        st <= 3'd2;
+                    end
+                end else cnt <= cnt + 32'd1;
+            end
+            default: begin                               // done: idle high
+                cs_n <= 1'b1; sclk <= 1'b0; pd_n <= 1'b1; done <= 1'b1;
+            end
+            endcase
+        end
+    end
+
+endmodule
+
+`default_nettype wire
