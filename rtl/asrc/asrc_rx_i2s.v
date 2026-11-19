@@ -34,7 +34,8 @@ module asrc_rx_i2s (
         end
     end
     wire bck_rise = bck_s[2] & ~bck_s[1];
-    wire lrck_e   = lrck_s[2] ^ lrck_s[1];
+    wire lrck_e   = lrck_s[2] ^ lrck_s[1];      // any edge -> half-frame start (bit counter)
+    wire frame_e  = lrck_s[2] & ~lrck_s[1];     // L->R edge -> one pulse per input frame
 
     reg [39:0] tcnt;
     reg [5:0]  bitc;
@@ -52,10 +53,13 @@ module asrc_rx_i2s (
             sample_valid <= 1'b0;
             lrck_q <= lrck_s[2];
             if (lrck_e) begin
-                frame <= 1'b1;                 // frames for asrc_pd/servo
+                bitc <= 6'd0;
+            end
+            if (frame_e) begin
+                frame <= 1'b1;                 // one pulse per frame (L+R)
                 ts    <= tcnt;
-                bitc  <= 6'd0;
-            end else if (bck_rise) begin
+            end
+            if (bck_rise && !lrck_e) begin
                 sh <= {sh[30:0], din_s[2]};
                 if (bitc == 6'd31) begin
                     // 32-bit slot done: 24 MSBs are the sample (after 1-bit delay the
