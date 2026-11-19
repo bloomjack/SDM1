@@ -56,6 +56,7 @@ module dac_top (
     reg  signed [23:0] asrc_l_r, asrc_r_r;      // ASRC outputs latched at fs_tick
     wire signed [25:0] asrc_l, asrc_r;
     wire               asrc_valid;
+    wire        [15:0] dbg_status;
 
     wire               pcm_ready;
     wire signed [7:0]  k_out;
@@ -97,7 +98,7 @@ module dac_top (
     asrc_feeder af(.clk(clk25), .rst(rst), .tick(fs_tick),
         .bck_i(i2s_bck), .lrck_i(i2s_lrck), .din_i(i2s_din),
         .out_l(asrc_l), .out_r(asrc_r), .out_valid(asrc_valid), .stream_ok(stream_ok),
-        .dbg_locked(), .dbg_timeout(), .dbg_frame());
+        .dbg_locked(), .dbg_timeout(), .dbg_frame(), .dbg_status(dbg_status));
 
     dt_chain #(.MS(10)) chain (
         .clk(clk25), .rst(rst),
@@ -273,9 +274,9 @@ module dac_top (
     end
     assign j3_hi[16]    = muten_r;   // J3.29 L8  MUTEN pin
     // LA taps: the ASRC input as seen by the FPGA + stream_ok
-    assign j3_hi[20]    = i2s_bck;    // J3.33 K9  BCK_IN echo
-    assign j3_hi[21]    = i2s_lrck;   // J3.34 L9  LRCK_IN echo
-    assign j3_hi[22]    = i2s_din;    // J3.35 K8  DIN_IN echo
+    assign j3_hi[20]    = dbg_status[15]; // J3.33 K9  ok_raw
+    assign j3_hi[21]    = dbg_status[13]; // J3.34 L9  locked
+    assign j3_hi[22]    = dbg_status[9];  // J3.35 K8  fs_ok
     assign j3_hi[23]    = stream_ok; // J3.36 J8  ASRC open
     assign j3_hi[27:24] = 4'd0;       // J3.37..J3.40 spare
 
