@@ -98,7 +98,23 @@ python rtl\asrc\analyze_sr_i2s.py cap.sr
 
 ---
 
-## 4. Грабли (проверено на своей шкуре)
+## 4. ЛА (SLogic16U3) — как снимаем (проверено 20.11.2026)
+
+Полный мануал: `.kilo/skills/slogic16u3/SKILL.md` (+ `references/`). Кратко для этого проекта:
+
+- Запуск — через лаунчер `C:\Users\HOME\Downloads\sigrok-cli-SLogic-2.3.2-windows-x86_64.exe`
+  (аргументы форвардятся; временная распаковка в %TEMP% может исчезнуть).
+- Self-test без проб: `--config 'logic_channels=4:samplerate=10m:pattern=Emulation'` →
+  D0=1010…, D1=1100…, D2=11110000… (проверяет сэмплер/упаковку/USB).
+- **Триггер хост-сайд** (`--triggers 'D12=r' --wait-trigger`), пре-триггер `captureratio=50`.
+  Варнинг `Device only sent N samples` бывает ложным — проверять по файлу (в `.sr` был полный счёт).
+- `logic_channels=N` ставить до `samplerate`; 16 каналов на Windows безопасно до 100 МГц.
+- Порог `voltage_threshold=LOW-HIGH` 0..6 В/0.1 В (для 1.8 В логики DAC — опускать, напр. 0.9-0.9).
+- Генератора в ЛА нет; `pattern` — внутренние источники, на пинах их не видно.
+- Раскладка отводов (прошитый diag-билд): J3.33=BCK echo, J3.34=LRCK echo, J3.35=DIN echo,
+  J3.36=stream_ok, J3.37=dmode (dbg_status[3]), J3.38=locked, J3.39=fs_ok, J3.40=dbg_slow.
+
+## 5. Грабли (проверено на своей шкуре)
 
 1. **Правки RTL через inline Python в PowerShell ломаются** на обратных кавычках/кавычках
    (`'`, `` `n ``, `1'b0`). Надёжно: писать скрипт-файл инструментом write и запускать `python file.py`
@@ -136,7 +152,7 @@ python rtl\asrc\analyze_sr_i2s.py cap.sr
 
 ---
 
-## 5. Ближайшие шаги (по порядку)
+## 6. Ближайшие шаги (по порядку)
 
 1. Тон на 44.1k и 48k подтверждён ✔. Осталось (по желанию): измерить MBD на J3.21–28
    (BCK 2.8224 МГц) и MUTEN J3.29 = 1 осциллографом/ЛА; проверить 32k (нижняя граница fs_ok).
