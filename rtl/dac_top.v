@@ -57,6 +57,7 @@ module dac_top (
     wire signed [25:0] asrc_l, asrc_r;
     wire               asrc_valid;
     wire        [15:0] dbg_status;
+    wire               dbg_slow;
 
     wire               pcm_ready;
     wire signed [7:0]  k_out;
@@ -98,7 +99,7 @@ module dac_top (
     asrc_feeder af(.clk(clk25), .rst(rst), .tick(fs_tick),
         .bck_i(i2s_bck), .lrck_i(i2s_lrck), .din_i(i2s_din),
         .out_l(asrc_l), .out_r(asrc_r), .out_valid(asrc_valid), .stream_ok(stream_ok),
-        .dbg_locked(), .dbg_timeout(), .dbg_frame(), .dbg_status(dbg_status));
+        .dbg_locked(), .dbg_timeout(), .dbg_frame(), .dbg_slow(dbg_slow), .dbg_status(dbg_status));
 
     dt_chain #(.MS(10)) chain (
         .clk(clk25), .rst(rst),
@@ -273,11 +274,51 @@ module dac_top (
         end
     end
     assign j3_hi[16]    = muten_r;   // J3.29 L8  MUTEN pin
-    // LA taps: the ASRC input as seen by the FPGA + stream_ok
-    assign j3_hi[20]    = dbg_status[15]; // J3.33 K9  ok_raw
-    assign j3_hi[21]    = dbg_status[13]; // J3.34 L9  locked
-    assign j3_hi[22]    = dbg_status[9];  // J3.35 K8  fs_ok
-    assign j3_hi[23]    = stream_ok; // J3.36 J8  ASRC open
+
+    // ---- diagnostic: input data activity (DIN != 0), sticky over 2^16 clk ----
+    reg  [15:0] din_cnt;
+    reg         din_acc, din_act;
+    always @(posedge clk25) begin
+        if (rst) begin
+            din_cnt <= 16'd0; din_acc <= 1'b0; din_act <= 1'b0;
+        end else begin
+            din_acc <= din_acc | i2s_din;
+            if (din_cnt == 16'hFFFF) begin
+                din_act <= din_acc | i2s_din;
+                din_acc <= 1'b0;
+                din_cnt <= 16'd0;
+            end else din_cnt <= din_cnt + 16'd1;
+        end
+    end
+
+    // ---- diagnostic: ASRC output data activity, sticky over 2^16 clk (0.58 ms) ----
+    wire        nz  = (asrc_l[25:12] != 16'sd0) || (asrc_r[25:12] != 16'sd0);
+    reg  [15:0] act_cnt;
+    reg         act_acc, act;
+    reg         sgn_d, ac_acc, ac_act;
+    wire        sgn = asrc_l[25];
+    always @(posedge clk25) begin
+        if (rst) begin
+            act_cnt <= 16'd0; act_acc <= 1'b0; act <= 1'b0;
+            sgn_d <= 1'b0; ac_acc <= 1'b0; ac_act <= 1'b0;
+        end else begin
+            act_acc <= act_acc | nz;
+            if (sgn != sgn_d) ac_acc <= 1'b1;
+            sgn_d <= sgn;
+            if (act_cnt == 16'hFFFF) begin
+                act     <= act_acc | nz;
+                ac_act  <= ac_acc | (sgn != sgn_d);
+                act_acc <= 1'b0;
+                ac_acc  <= 1'b0;
+                act_cnt <= 16'd0;
+            end else act_cnt <= act_cnt + 16'd1;
+        end
+    end
+    // LA taps: input DIN activity / ASRC output activity / rate / stream_ok
+    assign j3_hi[20]    = din_act;        // J3.33 K9  DIN != 0 (sticky 0.58 ms)
+    assign j3_hi[21]    = ac_act;         // J3.34 L9  ASRC output sign toggles (AC audio)
+    assign j3_hi[22]    = dbg_slow;       // J3.35 K8  1 = fs ~44.1k, 0 = fs ~48k
+    assign j3_hi[23]    = stream_ok;      // J3.36 J8  ASRC open
     assign j3_hi[27:24] = 4'd0;       // J3.37..J3.40 spare
 
 

@@ -43,6 +43,7 @@ module asrc_feeder #(
     output wire               dbg_locked,
     output wire               dbg_timeout,
     output wire               dbg_frame,
+    output wire               dbg_slow,          // diagnostic: measured fs < ~46 kHz
     output wire        [15:0] dbg_status         // {ok_raw,run,locked,geared,timeout,rate_ok,
                                                  //  fs_ok,udf,ovf,late,rx_ovf,slot_err,4'b0}
 );
@@ -107,6 +108,7 @@ module asrc_feeder #(
     assign dbg_locked  = locked;
     assign dbg_timeout = timeout;
     assign dbg_frame   = frame;
+    assign dbg_slow    = (dpc > 36'd7100000000);   // 44.1k: 6.87e9, 48k: 7.47e9
     assign dbg_status  = {ok_raw, run, locked, geared, timeout, rate_ok, fs_ok,
                           udf, ovf, late, rx_ovf, slot_err, 4'b0};
 
