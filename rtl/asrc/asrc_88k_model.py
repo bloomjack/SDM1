@@ -1,21 +1,19 @@
 # -*- coding: utf-8 -*-
 """STATUS (20.11.2026): WIP — NOT a golden. Do not use for bit-exact comparison.
 
-The two-window + halfband structure runs and writes golden_88k_* files, but the measured
-SINAD is 44.3 dB (48k +100 ppm) and 36.3 dB (44.1k -250 ppm) instead of the 137...147 dB
-predicted by v1_hb_check.py, so something in the composition is wrong even though the
-servo locks and no window is rejected. The halfband itself is validated separately
-(gen_hb191.py: 136.9 dB stopband, integer SINAD 150.8 dB), and the v1 tick model is
-validated (T7 hashes), therefore the defect is in this wrapper.
+Confirmed by measurement (chk_88k.py, chk_stream88.py):
+  * the output halfband is fine on a clean stream: SINAD 150.8 dB (gen_hb191.py agrees);
+  * the servo phases are bit-identical to the validated asrc_tick_model: 0 of 1140
+    (n, mu) mismatches, 0 window rejects;
+  * the second window sits 8..9 dense samples after the first, as designed.
 
-Decisive next check (10 lines, do it first):
-  1. Run asrc_tick_model.write_golden() for the same case and compare its per-tick y with
-     this model's sL[2*i]. They must be bit-identical (same servo, same frames, same
-     Lagrange). If not, the frame feeding or the servo call differs from TM.run().
-  2. If they ARE identical, the stream is right and the bug is the halfband indexing:
-     check the decimation phase (even vs odd) and that the centre tap really lands on an
-     odd offset relative to the even output (s[i-95] with i even), and that `s` is indexed
-     in 88.2 kHz samples everywhere.
+Open: the composed output still measures 30..44 dB, and window 1 ALONE (which is the
+validated tick-model output) measures the same, so the suspicion is now the *measurement*,
+not the composition: a fixed-frequency sine fit on a short record under a ppm offset leaks
+badly, and the peak-estimating fit made it worse (30 dB). Next step is therefore a plain
+spectrum dump (top peaks of one output record, plus the same for asrc_tick_model.run on the
+same stimulus) instead of another SINAD variant, and a bitwise comparison of the model's
+window-1 samples against TM.run's y values (only (n, mu) has been compared so far).
 """
 """Bit-exact model of the adopted path (SPEC_ASRC_V2.md §10-11):
 
@@ -118,16 +116,33 @@ def run88(F, L, R, T0, n_ticks, servo):
     out = []
     for i in range(n_ticks):
         out.append((i, halfband(sL, 2 * i), halfband(sR, 2 * i)))
-    return out, trace, bad
+    return out, trace, bad, sL, sR
 
 
 def sinad(y, f, fs=44100.0):
+    """SINAD with a frequency estimate: the servo pulls the output tone by the ppm offset,
+    so fitting at the nominal frequency leaks (-40 dB on a 55 ms record) and looks like a
+    broken model. Estimate the peak first, then fit at that frequency."""
     y = np.asarray(y, dtype=float)
-    t = np.arange(len(y)) / fs
-    A = np.column_stack([np.sin(2 * np.pi * f * t), np.cos(2 * np.pi * f * t), np.ones_like(t)])
-    c, *_ = np.linalg.lstsq(A, y, rcond=None)
-    r = y - A @ c
-    return 10 * np.log10(np.sum((A[:, :2] @ c[:2]) ** 2) / np.sum(r ** 2))
+    n = len(y)
+    w = np.blackman(n)
+    S = np.abs(np.fft.rfft(y * w))
+    fr = np.fft.rfftfreq(n, 1.0 / fs)
+    k = int(np.argmin(np.abs(fr - f)))
+    lo, hi = max(1, k - 3), min(len(S) - 1, k + 3)
+    k = lo + int(np.argmax(S[lo:hi + 1]))
+    if 0 < k < len(S) - 1:                      # parabolic peak
+        a, b, c = S[k - 1], S[k], S[k + 1]
+        d = 0.5 * (a - c) / (a - 2 * b + c) if (a - 2 * b + c) != 0 else 0.0
+        fest = fr[k] + d * (fr[1] - fr[0])
+    else:
+        fest = fr[k]
+    t = np.arange(n) / fs
+    A = np.column_stack([np.sin(2 * np.pi * fest * t), np.cos(2 * np.pi * fest * t),
+                         np.ones_like(t)])
+    coef, *_ = np.linalg.lstsq(A, y, rcond=None)
+    r = y - A @ coef
+    return 10 * np.log10(np.sum((A[:, :2] @ coef[:2]) ** 2) / np.sum(r ** 2))
 
 
 def run_case(fs_in=48000.0, ppm=100.0, n_ticks=3000, dir_out=None,
@@ -135,7 +150,7 @@ def run_case(fs_in=48000.0, ppm=100.0, n_ticks=3000, dir_out=None,
     n_frames = int(n_ticks * TICK / (112.896e6 / fs_in)) + 400
     F, L, R = TM.make_stimulus(fs_in, ppm, n_frames)
     sv = TM.Servo(LOCK_N=LOCK_N, GEAR_N=GEAR_N, ACQ_LOG2=ACQ_LOG2)
-    out, tr, bad = run88(F, L, R, 500, n_ticks, sv)
+    out, tr, bad, sL, sR = run88(F, L, R, 500, n_ticks, sv)
     ok = [o for o in out if o[1] is not None]
     if verbose:
         print('fs_in=%.0f ppm=%+.0f: valid outputs %d/%d, window rejects %d, locked=%d'
