@@ -1,5 +1,10 @@
 # -*- coding: utf-8 -*-
-"""STATUS (20.11.2026): WIP — NOT a golden. Do not use for bit-exact comparison.
+"""STATUS (20.11.2026, verifier): model CORRECT. Window 1 == asrc_tick_model.run bit for bit
+(2939/2939, one-tick shift); HW params, 3 s: 145-146 dB both channels. The 30-44 dB was the
+SINAD measurement (nominal / peak-estimated frequency under a +-ppm offset), fixed below.
+Short tb params (ACQ 2^6, GEAR 1500) give ~94 dB: the loop has not settled - expected.
+
+Previous status text (kept for history):
 
 Confirmed by measurement (chk_88k.py, chk_stream88.py):
   * the output halfband is fine on a clean stream: SINAD 150.8 dB (gen_hb191.py agrees);
@@ -120,26 +125,13 @@ def run88(F, L, R, T0, n_ticks, servo):
 
 
 def sinad(y, f, fs=44100.0):
-    """SINAD with a frequency estimate: the servo pulls the output tone by the ppm offset,
-    so fitting at the nominal frequency leaks (-40 dB on a 55 ms record) and looks like a
-    broken model. Estimate the peak first, then fit at that frequency."""
+    """SINAD by a least-squares sine fit at the EXACT output tone frequency f (the caller
+    passes f_tone * (1 + ppm*1e-6): the stimulus runs at fs_in*(1+ppm), the output at
+    exactly clk/2560). Verifier rev: the previous FFT/parabolic peak estimate on a 1500-sample
+    Blackman record was off by ~0.1 Hz and alone limited the result to ~30 dB."""
     y = np.asarray(y, dtype=float)
-    n = len(y)
-    w = np.blackman(n)
-    S = np.abs(np.fft.rfft(y * w))
-    fr = np.fft.rfftfreq(n, 1.0 / fs)
-    k = int(np.argmin(np.abs(fr - f)))
-    lo, hi = max(1, k - 3), min(len(S) - 1, k + 3)
-    k = lo + int(np.argmax(S[lo:hi + 1]))
-    if 0 < k < len(S) - 1:                      # parabolic peak
-        a, b, c = S[k - 1], S[k], S[k + 1]
-        d = 0.5 * (a - c) / (a - 2 * b + c) if (a - 2 * b + c) != 0 else 0.0
-        fest = fr[k] + d * (fr[1] - fr[0])
-    else:
-        fest = fr[k]
-    t = np.arange(n) / fs
-    A = np.column_stack([np.sin(2 * np.pi * fest * t), np.cos(2 * np.pi * fest * t),
-                         np.ones_like(t)])
+    t = np.arange(len(y)) / fs
+    A = np.column_stack([np.sin(2 * np.pi * f * t), np.cos(2 * np.pi * f * t), np.ones_like(t)])
     coef, *_ = np.linalg.lstsq(A, y, rcond=None)
     r = y - A @ coef
     return 10 * np.log10(np.sum((A[:, :2] @ coef[:2]) ** 2) / np.sum(r ** 2))
@@ -159,8 +151,9 @@ def run_case(fs_in=48000.0, ppm=100.0, n_ticks=3000, dir_out=None,
     if len(ok) > 500:
         yl = [o[1] for o in ok][-1500:]
         yr = [o[2] for o in ok][-1500:]
-        res['sinad_l'] = sinad(yl, 997.0)
-        res['sinad_r'] = sinad(yr, 7000.0)
+        k = 1.0 + ppm * 1e-6                     # tone frequency as seen at the output
+        res['sinad_l'] = sinad(yl, 997.0 * k)
+        res['sinad_r'] = sinad(yr, 7000.0 * k)
         if verbose:
             print('  SINAD L(997 Hz) %.1f dB, R(7 kHz) %.1f dB' % (res['sinad_l'], res['sinad_r']))
     if dir_out:

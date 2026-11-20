@@ -33,13 +33,14 @@ out, tr, bad, sL, sR = VM.run88(F, L, R, 500, NT, sv)
 idx = [i for i, v in enumerate(sL) if v is not None]
 tail = idx[-6000:]
 y = [int(sL[i]) for i in tail]
-print('stream samples: %d, SINAD L(997 Hz) at 88.2 kHz: %.1f dB' % (len(y), sinad(y, 997.0, 88200.0)))
+fx = 997.0 * (1 + PPM * 1e-6)          # exact output tone frequency (verifier fix)
+print('stream samples: %d, SINAD L(997 Hz) at 88.2 kHz: %.1f dB' % (len(y), sinad(y, fx, 88200.0)))
 
 # even/odd halves separately: they come from the two different windows
 ev = [int(sL[i]) for i in tail if i % 2 == 0]
 od = [int(sL[i]) for i in tail if i % 2 == 1]
 print('  even (window 1): %.1f dB   odd (window 2): %.1f dB'
-      % (sinad(ev, 997.0, 44100.0), sinad(od, 997.0, 44100.0)))
+      % (sinad(ev, fx, 44100.0), sinad(od, fx, 44100.0)))
 
 # second-window phase check: (n2 - n1) must be ~8.7 dense samples per tick
 d = [r[3] - r[1] for r in tr]
