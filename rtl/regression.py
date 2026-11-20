@@ -13,6 +13,7 @@
   T12 asrc_dec2 DC gain                        constant in -> same constant out
   T13 fade/MUTEN sequencer                     cosine shape, 2 ms/10 ms, no click path
   T14 fault aggregator                         warn vs critical, kill hold, src history
+  T15 asrc_fd DC invariant                     3 kernels x 16 phases x 4 fractions
 
 Usage:  python regression.py [capture.sr]
 Exit code 0 iff every check passes.
@@ -325,6 +326,17 @@ if rc == 0:
         [l for l in log.splitlines() if 'RESULT' in l][-1] if 'RESULT' in log else lastline(log))
 else:
     rec('T14 fault aggregator', False, log.strip()[-200:])
+
+# ---------------- T15: asrc_fd DC invariant ----------------
+# The ASRC v2 core must reproduce a constant input for every kernel, phase and
+# fraction (sum of the phase's coefficients = 2^17). X on the output is a hard fail.
+rc, log = build('t_fd.vvp', ['asrc/asrc_fd.v', 'asrc/asrc_fd_coef.v', 'asrc/tb_asrc_fd.v'])
+if rc == 0:
+    rc, log = vvp('t_fd.vvp', timeout=1800)
+    rec('T15 asrc_fd DC invariant', 'RESULT: PASS' in log,
+        [l for l in log.splitlines() if 'RESULT' in l][-1] if 'RESULT' in log else lastline(log))
+else:
+    rec('T15 asrc_fd DC invariant', False, log.strip()[-200:])
 
 # ---------------- summary ----------------
 fails = [r for r in results if r[1] is False]

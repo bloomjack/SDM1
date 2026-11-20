@@ -35,8 +35,12 @@ def kaiser_beta(a_db):
 
 
 def design(fs_in):
-    fc = min(fs_in, FS_OUT) / 2.0
-    df = max(fc - F_PASS, fc * 0.10)
+    # Upsampling (fs_in < fs_out): the kernel must still reject the images above
+    # fs_in/2, so the cutoff has to sit BELOW fs_in/2. At exactly fs_in/2 the
+    # prototype degenerates to a one-tap delta of amplitude 1.0 (131072), which does
+    # not fit 18-bit signed and leaves no image rejection at all.
+    fc = 0.45 * fs_in if fs_in < FS_OUT else FS_OUT / 2.0
+    df = max(fc - min(F_PASS, 0.9 * fc), fc * 0.10)
     n = int(np.ceil((A_DB - 8.0) / (2.285 * 2 * np.pi * df / fs_in)))
     n = n + (n & 1)
     n = max(n, 16)
