@@ -1,8 +1,9 @@
-//  asrc_dec2 — stereo 2:1 halfband decimator (input front-end for 176.4/192k)
+//  asrc_dec2 — stereo 2:1 halfband decimator, RAM-based (hb3s pattern)
 //  63-tap halfband, Kaiser beta=9, fc=fs/4: passband 0..0.2*fs flat,
 //  stopband 0.3..0.5*fs <= -90 dB, DC gain 1 (sum of coefficients = 2^17).
-//  Consumes EVERY input word (both channels); emits every 2nd word per channel.
-//  Not performance critical: input <= 384k words/s, MAC = 32 clocks per output.
+//  History: 2 banks x 64 x 26 in one BSRAM (1 write port, 1 registered read port).
+//  Folded sequential MAC: 32 coefficient steps (~6 clk each) -> ~200 clk per output.
+//  Emits every 2nd input word per channel, with an out_ready valid/hold handshake.
 `default_nettype none
 
 module asrc_dec2 (
@@ -16,7 +17,7 @@ module asrc_dec2 (
     output reg                out_ch,
     input  wire               out_ready
 );
-    // pair coefficients c[s] for taps (s, 62-s); s = 31 is the centre tap
+    // pair coefficients c[s] for taps (s, 62-s); s = 31 is the centre tap (18-bit, /2^17)
     function signed [17:0] coef(input [5:0] s);
         case (s)
             6'd0:  coef = -18'sd1;
@@ -40,92 +41,114 @@ module asrc_dec2 (
         endcase
     endfunction
 
-    reg signed [25:0] h0 [0:63];
-    reg signed [25:0] h1 [0:63];
-    reg [5:0]  wp0, wp1;
+    // ---------------- history RAM (SDPB) ----------------
+    reg  signed [25:0] mem [0:127];
+    reg  signed [25:0] rdq;
+    reg         [6:0]  raddr;
+    always @(posedge clk) rdq <= mem[raddr];
+
+    reg  [5:0] wp0, wp1;
     reg        ph0, ph1;
-    reg [6:0]  cnt0, cnt1;
+    reg  [6:0] cnt0, cnt1;
     reg        pend0, pend1;
-    reg [5:0]  base0, base1;
-
-    reg [1:0]  ms;
-    reg [5:0]  s;
-    reg [8:0]  cool;                // output pacing: >= 300 clk between words
-    reg        ch_m;
-    reg [5:0]  base_m;
-    reg signed [56:0] acc;
-    reg signed [25:0] rr;
-
-    wire signed [25:0] xa = ch_m ? h1[(base_m - s) & 6'h3F] : h0[(base_m - s) & 6'h3F];
-    wire signed [25:0] xb = ch_m ? h1[(base_m + s + 6'd2) & 6'h3F] : h0[(base_m + s + 6'd2) & 6'h3F];
-    wire signed [26:0] xs = xa + xb;
-    wire signed [44:0] prod = coef(s) * (s == 6'd31 ? xa : xs);
-    wire signed [56:0] ysum = (acc + 57'sd65536) >>> 17;
-    wire signed [25:0] ysat = (ysum > 57'sd33554431) ? 26'sd33554431 :
-                              (ysum < -57'sd33554432) ? -26'sd33554432 : ysum[25:0];
+    reg  [5:0] base0, base1;
 
     always @(posedge clk) begin
         if (rst) begin
             wp0 <= 6'd0; wp1 <= 6'd0; ph0 <= 1'b0; ph1 <= 1'b0;
             cnt0 <= 7'd0; cnt1 <= 7'd0; pend0 <= 1'b0; pend1 <= 1'b0;
             base0 <= 6'd0; base1 <= 6'd0;
-            ms <= 2'd0; s <= 6'd0; ch_m <= 1'b0; base_m <= 6'd0; cool <= 9'd0;
-            acc <= 57'sd0; rr <= 26'sd0;
+        end else begin
+        if (in_valid) begin
+            if (in_ch) begin
+                mem[{1'b1, wp1}] <= in_data;
+                wp1 <= wp1 + 6'd1;
+                if (ph1 && cnt1 >= 7'd63) begin pend1 <= 1'b1; base1 <= wp1; end
+                ph1 <= ~ph1;
+                if (cnt1 != 7'd64) cnt1 <= cnt1 + 7'd1;
+            end else begin
+                mem[{1'b0, wp0}] <= in_data;
+                wp0 <= wp0 + 6'd1;
+                if (ph0 && cnt0 >= 7'd63) begin pend0 <= 1'b1; base0 <= wp0; end
+                ph0 <= ~ph0;
+                if (cnt0 != 7'd64) cnt0 <= cnt0 + 7'd1;
+            end
+        end
+        if (take0) pend0 <= 1'b0;
+        if (take1) pend1 <= 1'b0;
+        end
+    end
+
+    wire take0 = (st == S_IDLE) && pend0;
+    wire take1 = (st == S_IDLE) && !pend0 && pend1;
+
+    // ---------------- folded MAC FSM ----------------
+    localparam [3:0] S_IDLE = 4'd0, S_RA = 4'd1, S_RB = 4'd2, S_SUM = 4'd3,
+                     S_P = 4'd4, S_ACC = 4'd5, S_RND = 4'd6, S_EMIT = 4'd7;
+
+    reg  [3:0]  st;
+    reg  [5:0]  s;
+    reg         ch_m;
+    reg  [5:0]  base_m;
+    reg  signed [53:0] acc;
+    reg  signed [26:0] a_r, s_r, c_r;
+    reg  signed [44:0] prod;
+
+    wire [5:0] addrA = base_m - s;              // x[base - s]
+    wire [5:0] addrB = base_m + s + 6'd2;       // x[base + s + 2] == x[base - (62-s)] (mod 64)
+    wire signed [26:0] xs = a_r + rdq;
+
+    wire signed [53:0] ysum = (acc + 54'sd65536) >>> 17;
+    wire signed [25:0] ysat = (ysum > 54'sd33554431) ? 26'sd33554431 :
+                              (ysum < -54'sd33554432) ? -26'sd33554432 : ysum[25:0];
+
+    always @(posedge clk) begin
+        if (rst) begin
+            st <= S_IDLE; s <= 6'd0; ch_m <= 1'b0; base_m <= 6'd0;
+            acc <= 54'sd0; a_r <= 27'sd0; s_r <= 27'sd0; c_r <= 27'sd0; prod <= 45'sd0;
+            raddr <= 7'd0;
             out_valid <= 1'b0; out_data <= 26'sd0; out_ch <= 1'b0;
         end else begin
             out_valid <= 1'b0;
 
-            if (in_valid) begin
-                if (in_ch) begin
-                    h1[wp1] <= in_data;
-                    wp1 <= wp1 + 6'd1;
-                    if (ph1 && cnt1 >= 7'd63) begin
-                        pend1 <= 1'b1; base1 <= wp1;
-                    end
-                    ph1 <= ~ph1;
-                    if (cnt1 != 7'd64) cnt1 <= cnt1 + 7'd1;
-                end else begin
-                    h0[wp0] <= in_data;
-                    wp0 <= wp0 + 6'd1;
-                    if (ph0 && cnt0 >= 7'd63) begin
-                        pend0 <= 1'b1; base0 <= wp0;
-                    end
-                    ph0 <= ~ph0;
-                    if (cnt0 != 7'd64) cnt0 <= cnt0 + 7'd1;
-                end
-            end
-
-            case (ms)
-            2'd0: begin
-                if (cool != 9'd0) begin
-                    cool <= cool - 9'd1;
-                end else if (pend0) begin
-                    pend0 <= 1'b0; ch_m <= 1'b0; base_m <= base0;
-                    acc <= 57'sd0; s <= 6'd0; ms <= 2'd1;
+            case (st)
+            S_IDLE: begin
+                if (pend0) begin
+                    ch_m <= 1'b0; base_m <= base0;
+                    acc <= 54'sd0; s <= 6'd0; st <= S_RA;
                 end else if (pend1) begin
-                    pend1 <= 1'b0; ch_m <= 1'b1; base_m <= base1;
-                    acc <= 57'sd0; s <= 6'd0; ms <= 2'd1;
+                    ch_m <= 1'b1; base_m <= base1;
+                    acc <= 54'sd0; s <= 6'd0; st <= S_RA;
                 end
             end
-            2'd1: begin
+            S_RA: begin raddr <= {ch_m, addrA}; st <= S_RB; end
+            S_RB: begin
+                a_r <= rdq;                         // x[base - s]
+                if (s == 6'd31) st <= S_SUM;
+                else begin raddr <= {ch_m, addrB}; st <= S_SUM; end
+            end
+            S_SUM: begin
+                c_r <= coef(s);
+                if (s == 6'd31) s_r <= a_r;         // centre tap
+                else            s_r <= xs;          // x[base-s] + x[base+s+2]
+                st <= S_P;
+            end
+            S_P:   begin prod <= c_r * s_r; st <= S_ACC; end
+            S_ACC: begin
                 acc <= acc + prod;
-                if (s == 6'd31) ms <= 2'd2;
-                else s <= s + 6'd1;
+                if (s == 6'd31) st <= S_RND;
+                else begin s <= s + 6'd1; st <= S_RA; end
             end
-            2'd2: begin
-                out_data <= ysat;
-                out_ch   <= ch_m;
-                out_valid <= 1'b1;
-                ms <= 2'd3;
+            S_RND: begin
+                out_data <= ysat; out_ch <= ch_m; st <= S_EMIT;
             end
-            2'd3: begin                       // hold the word until accepted
+            S_EMIT: begin
                 if (out_ready) begin
-                    out_valid <= 1'b0;
-                    cool <= 9'd300;
-                    ms <= 2'd0;
-                end else out_valid <= 1'b1;
+                    out_valid <= 1'b1;              // 1-clk transfer pulse
+                    st <= S_IDLE;
+                end
             end
-            default: ms <= 2'd0;
+            default: st <= S_IDLE;
             endcase
         end
     end

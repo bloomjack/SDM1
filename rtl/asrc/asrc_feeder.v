@@ -57,23 +57,19 @@ module asrc_feeder #(
         .slot_err(slot_err));
 
     wire               in_ready;   // chain readiness (declared early for the handshake)
-    // ---------------- 4:1 decimating front-end for fs > ~125 kHz ----------------
-    wire               d2a_valid, d2a_ch, d2b_valid, d2b_ch;
-    wire signed [25:0] d2a_data, d2b_data;
-    asrc_dec2 dec_a(.clk(clk), .rst(drst), .in_valid(sv), .in_data(smp), .in_ch(sch),
-        .out_valid(d2a_valid), .out_data(d2a_data), .out_ch(d2a_ch), .out_ready(1'b1));
-    asrc_dec2 dec_b(.clk(clk), .rst(drst), .in_valid(d2a_valid), .in_data(d2a_data), .in_ch(d2a_ch),
+    // ---------------- 2:1 decimating front-end for fs > ~125 kHz ----------------
+    wire               d2b_valid, d2b_ch;
+    wire signed [25:0] d2b_data;
+    asrc_dec2 dec2(.clk(clk), .rst(drst), .in_valid(sv), .in_data(smp), .in_ch(sch),
         .out_valid(d2b_valid), .out_data(d2b_data), .out_ch(d2b_ch), .out_ready(in_ready));
 
     reg  [39:0] ts_prev;
     reg  [5:0]  fhi, flo;
     reg         dmode;          // 1 = decimate by 4 (176.4/192k family)
-    reg  [1:0]  fdiv;
-    reg         frame4;
+    reg         frame2;
     always @(posedge clk) begin
         if (rst) begin
             ts_prev <= 40'd0; fhi <= 6'd0; flo <= 6'd0; dmode <= 1'b0;
-            fdiv <= 2'd0;
         end else begin
             if (frame) begin
                 ts_prev <= ts;
@@ -84,25 +80,24 @@ module asrc_feeder #(
                 end else begin fhi <= 6'd0; flo <= 6'd0; end
                 if (fhi == 6'd63) dmode <= 1'b1;
                 if (flo == 6'd63) dmode <= 1'b0;
-                fdiv  <= fdiv + 2'd1;
             end
         end
     end
     wire               mx_valid = dmode ? d2b_valid : sv;
     wire signed [25:0] mx_data  = dmode ? d2b_data  : smp;
     wire               mx_ch    = dmode ? d2b_ch    : sch;
-    wire               mx_frame = dmode ? frame4    : frame;
+    wire               mx_frame = dmode ? frame2    : frame;
 
     // the decimated frame must be aligned to the data actually entering the core:
     // count accepted dec2 words, pulse on every completed L/R pair
     reg         tr_half;
     always @(posedge clk) begin
-        frame4 <= 1'b0;
+        frame2 <= 1'b0;
         if (rst) begin
             tr_half <= 1'b0;
         end else if (d2b_valid && in_ready) begin
             tr_half <= ~tr_half;
-            if (tr_half) frame4 <= 1'b1;
+            if (tr_half) frame2 <= 1'b1;
         end
     end
 
