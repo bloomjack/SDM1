@@ -1,25 +1,10 @@
-# build artifacts and temp files
-rtl/impl/gwsynthesis/
-rtl/impl/pnr/
-rtl/impl/*.html
-*.vvp
-*.sr
-*.log
-__pycache__/
-*.pyc
-# frozen release bundles (managed outside git)
-release_18.11.2026/
-release_*.zip
-# debug dumps
+# generated test artifacts (recreated by the benches / regression)
 rtl/got.txt
-rtl/hb0_got.txt
-rtl/hb6_got.txt
-rtl/coef0.txt
-rtl/*.rpt.txt
-
-# legacy synth project build outputs
-synth/impl/
-*.fs
-
-# Gowin per-user UI state
-*.gprj.user
+rtl/mbd_rx_l.txt
+rtl/interp_out.txt
+rtl/impl/
+*.vvp
+__pycache__/
+primer25k_sdm_verify_*.zip
+release_18.11.2026/
+rtl/*.user

@@ -353,6 +353,10 @@ else:
 # This must stay even though the v2 architecture itself was rejected on SINAD grounds
 # (fd_quality.py): it is the regression guard for the fractional-delay path.
 asrc_dir = os.path.join(RTL, 'asrc')
+# the vectors are derived from asrc_fd_coef.v; regenerate them so a table change cannot make
+# T16 fail falsely (same idea as T3 -> interp_design.py)
+subprocess.run([sys.executable, 'gen_fd_vectors.py', 'asrc_fd_coef.v'], cwd=asrc_dir,
+               capture_output=True, text=True)
 cc = subprocess.run([IVERILOG, '-g2005', '-o', 't_fd_b.vvp', 'asrc_fd.v', 'asrc_fd_coef.v',
                      'tb_asrc_fd_b.v'], cwd=asrc_dir, capture_output=True, text=True)
 if cc.returncode == 0:
