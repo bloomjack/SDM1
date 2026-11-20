@@ -8,3 +8,10 @@ __pycache__/
 primer25k_sdm_verify_*.zip
 release_18.11.2026/
 rtl/*.user
+*.log
+rtl/coef0.txt
+rtl/hb*_got.txt
+golden/
+synth/
+st/
+release_18.11.2026.zip
