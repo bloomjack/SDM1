@@ -48,6 +48,7 @@ module asrc_feeder #(
                                                  //  fs_ok,udf,ovf,late,rx_ovf,slot_err,4'b0}
 );
     wire               drst;       // local datapath reset on a mode change
+    reg                wdt;        // 1-clk watchdog reset pulse
     // ---------------- receiver ----------------
     wire signed [25:0] smp;
     wire               sv, sch, frame, slot_err;
@@ -114,7 +115,7 @@ module asrc_feeder #(
             else if (mrq != 3'd0) mrq <= mrq - 3'd1;
         end
     end
-    assign drst = rst | (mrq != 3'd0);
+    assign drst = rst | (mrq != 3'd0) | wdt;
     wire               mx_frame_s = mx_frame;
 
     // ---------------- servo ----------------
@@ -144,6 +145,19 @@ module asrc_feeder #(
     // ---------------- supervision (all registered) ----------------
     reg        fs_ok, rx_ovf, run_q, ok_raw;
     reg [15:0] upcnt;
+    reg [24:0] badc;
+    // a single sticky fault would mute forever: self-reset after 200 ms of
+    // ok_raw=0 while the servo runs on a live stream
+    always @(posedge clk) begin
+        if (rst) begin
+            badc <= 25'd0; wdt <= 1'b0;
+        end else if (!ok_raw && run && !timeout) begin
+            if (badc >= 25'd22579200) begin wdt <= 1'b1; badc <= 25'd0; end
+            else begin wdt <= 1'b0; badc <= badc + 25'd1; end
+        end else begin
+            badc <= 25'd0; wdt <= 1'b0;
+        end
+    end
     always @(posedge clk) begin
         if (rst) begin
             fs_ok <= 1'b0; rx_ovf <= 1'b0; run_q <= 1'b0; ok_raw <= 1'b0;
