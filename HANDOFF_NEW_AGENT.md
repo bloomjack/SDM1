@@ -63,7 +63,7 @@ python rtl\asrc\analyze_sr_i2s.py cap.sr
 - **Прошит** диагностический билд с быстрым открытием: отводы J3.33=`din_act` (DIN≠0, sticky 0.58 мс),
   J3.34=`ac_act` (знак выхода ASRC меняется = AC-звук), J3.35=`dbg_slow` (1 = fs > ~45.6 кГц),
   J3.36=`stream_ok`. Fmax **113.451 МГц**, TNS 0, Place_Option=2,
-  MD5 будет в commit'е (см. `git log --oneline -1`).
+  MD5 `C220F26659A2B5B51A214D9BA729D354`.
 - **Быстрое открытие потока** (`asrc_feeder` defaults): `USE_GEARED=0` (открытие по `locked`, переключение
   полосы идёт в фоне), `LOCK_N=2205` (50 мс), `ACQ_LOG2=9` (512 кадров), `UP_TICKS=441` (10 мс).
   Время до звука ≈ ACQ 11.6 мс + lock 50 мс + UP 10 мс ≈ **72 мс** вместо ~2.2 с.
