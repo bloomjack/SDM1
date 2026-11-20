@@ -26,9 +26,9 @@ module asrc_feeder #(
     parameter [35:0]  DPC_MIN    = 36'd4900000000,   // ~32.8 kHz
     parameter [35:0]  DPC_MAX    = 36'd7600000000,   // ~48.8 kHz
     // servo parameters (hardware defaults; a tb may shorten them)
-    parameter integer LOCK_N     = 4410,
+    parameter integer LOCK_N     = 2205,
     parameter integer GEAR_N     = 88200,
-    parameter integer ACQ_LOG2   = 10
+    parameter integer ACQ_LOG2   = 9
 ) (
     input  wire               clk,
     input  wire               rst,
