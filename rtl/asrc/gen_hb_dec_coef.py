@@ -18,7 +18,9 @@ from scipy.signal import freqz
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, 'hb_dec_coef.v')
-QB = 27
+QB = 17                       # 18-bit signed: fits the 27x18 multiplier
+                              # (a 27-bit coefficient cannot be used: the RTL
+                              #  multiplier has only 18 bits on that side)
 A_DB = 120.0
 
 SETS = [('HB63', 63, 176400.0, 20000.0, 68200.0),
@@ -65,15 +67,15 @@ if __name__ == '__main__':
           'module hb_dec_coef (',
           '    input  wire               sel,',
           '    input  wire [5:0]         i,',
-          '    output reg  signed [26:0] c',
+          '    output reg  signed [17:0] c',
           ');',
           '    always @(*) begin',
           '        case ({sel, i})']
     for s, (name, L, ntap, vals) in enumerate(rows):
         for k, v in enumerate(vals):
-            lit = ('-27\'sd%d' % (-v)) if v < 0 else ('27\'sd%d' % v)
+            lit = ('-18\'sd%d' % (-v)) if v < 0 else ('18\'sd%d' % v)
             L_.append('        7\'d%d: c = %s;   // %s k=%d' % ((s << 6) | k, lit, name, k))
-    L_ += ['        default: c = 27\'sd0;',
+    L_ += ['        default: c = 18\'sd0;',
            '        endcase',
            '    end',
            'endmodule', '',
