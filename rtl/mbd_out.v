@@ -39,18 +39,26 @@ module mbd_out #(
 
     reg [15:0] ph;
     wire       slot_end = (ph == (2 * HALF - 1));
-    wire       pop      = (ph == PHASE) && !empty;
+    // free-running registered read of the FIFO tail: the RAM->output path
+    // becomes RAM -> nx -> mbd (two registered hops); rp is stable inside a slot
+    reg [FW-1:0] raddr;
+    reg [7:0]    nx;
+    wire         pop = (ph == PHASE) && !empty;
     reg [6:0]  bitc;
 
     always @(posedge clk) begin
         if (rst) begin
             wp <= {(FW + 1){1'b0}};
             rp <= {(FW + 1){1'b0}};
+            raddr <= {FW{1'b0}};
+            nx <= 8'd0;
         end else begin
             if (k_valid && !full) begin
                 fifo[wp[FW - 1:0]] <= {k_ch, k_code[6:0]};
                 wp <= wp + 1'b1;
             end
+            raddr <= rp[FW - 1:0];
+            nx    <= fifo[raddr];
             if (pop) rp <= rp + 1'b1;
         end
     end
@@ -61,7 +69,7 @@ module mbd_out #(
         end else begin
             ph  <= slot_end ? 16'd0 : ph + 16'd1;
             bck <= (ph >= HALF);
-            if (pop) mbd <= fifo[rp[FW - 1:0]][6:0];
+            if (pop) mbd <= nx[6:0];
             if (slot_end) begin
                 if (bitc == (LRCK_BCK / 2 - 1)) begin
                     bitc <= 7'd0;

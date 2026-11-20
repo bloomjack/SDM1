@@ -314,12 +314,16 @@ module dac_top (
             end else act_cnt <= act_cnt + 16'd1;
         end
     end
-    // LA taps: input DIN activity / ASRC output activity / rate / stream_ok
-    assign j3_hi[20]    = din_act;        // J3.33 K9  DIN != 0 (sticky 0.58 ms)
-    assign j3_hi[21]    = ac_act;         // J3.34 L9  ASRC output sign toggles (AC audio)
-    assign j3_hi[22]    = dbg_slow;       // J3.35 K8  1 = fs ~44.1k, 0 = fs ~48k
+    // LA taps: input echo + status (8 channels on J3.33..J3.40)
+    assign j3_hi[20]    = i2s_bck;        // J3.33 K9  BCK echo
+    assign j3_hi[21]    = i2s_lrck;       // J3.34 L9  LRCK echo
+    assign j3_hi[22]    = i2s_din;        // J3.35 K8  DIN echo
     assign j3_hi[23]    = stream_ok;      // J3.36 J8  ASRC open
-    assign j3_hi[27:24] = 4'd0;       // J3.37..J3.40 spare
+    assign j3_hi[24]    = dbg_status[3];  // J3.37    1 = 2:1 decimator engaged
+    assign j3_hi[25]    = dbg_status[13]; // J3.38    locked
+    assign j3_hi[26]    = dbg_status[9];  // J3.39    fs_ok
+    assign j3_hi[27]    = dbg_slow;       // J3.40    measured fs discriminator
+
 
 
 endmodule

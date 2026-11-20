@@ -33,7 +33,7 @@ module asrc_dec2 (
             6'd20: coef = -18'sd2186;
             6'd22: coef =  18'sd3218;
             6'd24: coef = -18'sd4788;
-            6'd26: coef =  18'sd7467;
+            6'd26: coef = -18'sd7467;
             6'd28: coef = -18'sd13364;
             6'd30: coef =  18'sd41538;
             6'd31: coef =  18'sd65534;
@@ -53,36 +53,7 @@ module asrc_dec2 (
     reg        pend0, pend1;
     reg  [5:0] base0, base1;
 
-    always @(posedge clk) begin
-        if (rst) begin
-            wp0 <= 6'd0; wp1 <= 6'd0; ph0 <= 1'b0; ph1 <= 1'b0;
-            cnt0 <= 7'd0; cnt1 <= 7'd0; pend0 <= 1'b0; pend1 <= 1'b0;
-            base0 <= 6'd0; base1 <= 6'd0;
-        end else begin
-        if (in_valid) begin
-            if (in_ch) begin
-                mem[{1'b1, wp1}] <= in_data;
-                wp1 <= wp1 + 6'd1;
-                if (ph1 && cnt1 >= 7'd63) begin pend1 <= 1'b1; base1 <= wp1; end
-                ph1 <= ~ph1;
-                if (cnt1 != 7'd64) cnt1 <= cnt1 + 7'd1;
-            end else begin
-                mem[{1'b0, wp0}] <= in_data;
-                wp0 <= wp0 + 6'd1;
-                if (ph0 && cnt0 >= 7'd63) begin pend0 <= 1'b1; base0 <= wp0; end
-                ph0 <= ~ph0;
-                if (cnt0 != 7'd64) cnt0 <= cnt0 + 7'd1;
-            end
-        end
-        if (take0) pend0 <= 1'b0;
-        if (take1) pend1 <= 1'b0;
-        end
-    end
-
-    wire take0 = (st == S_IDLE) && pend0;
-    wire take1 = (st == S_IDLE) && !pend0 && pend1;
-
-    // ---------------- folded MAC FSM ----------------
+    // ---------------- folded MAC state / datapath (declared before use) ----------------
     localparam [3:0] S_IDLE = 4'd0, S_RA = 4'd1, S_RB = 4'd2, S_SUM = 4'd3,
                      S_P = 4'd4, S_ACC = 4'd5, S_RND = 4'd6, S_EMIT = 4'd7;
 
@@ -95,13 +66,44 @@ module asrc_dec2 (
     reg  signed [44:0] prod;
 
     wire [5:0] addrA = base_m - s;              // x[base - s]
-    wire [5:0] addrB = base_m + s + 6'd2;       // x[base + s + 2] == x[base - (62-s)] (mod 64)
+    wire [5:0] addrB = base_m + s + 6'd2;       // x[base - (62-s)] (mod 64)
     wire signed [26:0] xs = a_r + rdq;
 
     wire signed [53:0] ysum = (acc + 54'sd65536) >>> 17;
     wire signed [25:0] ysat = (ysum > 54'sd33554431) ? 26'sd33554431 :
                               (ysum < -54'sd33554432) ? -26'sd33554432 : ysum[25:0];
 
+    wire take0 = (st == S_IDLE) && pend0;
+    wire take1 = (st == S_IDLE) && !pend0 && pend1;
+
+
+    always @(posedge clk) begin
+        if (rst) begin
+            wp0 <= 6'd0; wp1 <= 6'd0; ph0 <= 1'b0; ph1 <= 1'b0;
+            cnt0 <= 7'd0; cnt1 <= 7'd0; pend0 <= 1'b0; pend1 <= 1'b0;
+            base0 <= 6'd0; base1 <= 6'd0;
+        end else begin
+            if (in_valid) begin
+                if (in_ch) begin
+                    mem[{1'b1, wp1}] <= in_data;
+                    wp1 <= wp1 + 6'd1;
+                    if (ph1 && cnt1 >= 7'd63) begin pend1 <= 1'b1; base1 <= wp1; end
+                    ph1 <= ~ph1;
+                    if (cnt1 != 7'd64) cnt1 <= cnt1 + 7'd1;
+                end else begin
+                    mem[{1'b0, wp0}] <= in_data;
+                    wp0 <= wp0 + 6'd1;
+                    if (ph0 && cnt0 >= 7'd63) begin pend0 <= 1'b1; base0 <= wp0; end
+                    ph0 <= ~ph0;
+                    if (cnt0 != 7'd64) cnt0 <= cnt0 + 7'd1;
+                end
+            end
+            if (take0) pend0 <= 1'b0;
+            if (take1) pend1 <= 1'b0;
+        end
+    end
+
+    // ---------------- MAC FSM ----------------
     always @(posedge clk) begin
         if (rst) begin
             st <= S_IDLE; s <= 6'd0; ch_m <= 1'b0; base_m <= 6'd0;

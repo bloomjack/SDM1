@@ -74,7 +74,30 @@ module asrc_rx_i2s (
                 if (!seen) begin
                     // first rise after reset: only learn LRCK (we may be mid-slot)
                 end else if (lr != lr_prev) begin                     // bit 0 (dummy) of a new slot
-                    if (synced && bitc < 6'd24) slot_err <= 1'b1;
+                    if (synced && bitc < 6'd15) slot_err <= 1'b1;   // < 15 data bits = error
+                    // short slot (16..23 bit words, e.g. 16-bit I2S = 32 BCK/frame):
+                    // the word was not emitted at bit 24 -> emit now, left-justified
+                    if (synced && bitc >= 6'd15 && bitc < 6'd24) begin
+                        case (bitc)
+                            6'd15: sample <= {sh[14:0], 9'd0, 2'b00};
+                            6'd16: sample <= {sh[15:0], 8'd0, 2'b00};
+                            6'd17: sample <= {sh[16:0], 7'd0, 2'b00};
+                            6'd18: sample <= {sh[17:0], 6'd0, 2'b00};
+                            6'd19: sample <= {sh[18:0], 5'd0, 2'b00};
+                            6'd20: sample <= {sh[19:0], 4'd0, 2'b00};
+                            6'd21: sample <= {sh[20:0], 3'd0, 2'b00};
+                            6'd22: sample <= {sh[21:0], 2'd0, 2'b00};
+                            default: sample <= {sh[22:0], 1'b0, 2'b00};
+                        endcase
+                        sample_valid <= 1'b1;
+                        sample_ch    <= ~lr;                    // slot that just ended
+                        if (lr) got_l <= 1'b1;                  // ended L -> got L
+                        else if (got_l) begin
+                            frame <= 1'b1;
+                            ts    <= tcnt;
+                            got_l <= 1'b0;
+                        end
+                    end
                     synced <= 1'b1;
                     bitc   <= 6'd0;
                     if (!lr) got_l <= 1'b0;                  // new L slot: pair restarts

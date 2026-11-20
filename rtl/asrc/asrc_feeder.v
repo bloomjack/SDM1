@@ -172,7 +172,7 @@ module asrc_feeder #(
     assign dbg_frame   = frame;
     assign dbg_slow    = (dpc > 36'd7100000000);   // 44.1k: 6.87e9, 48k: 7.47e9
     assign dbg_status  = {ok_raw, run, locked, geared, timeout, rate_ok, fs_ok,
-                          udf, ovf, late, rx_ovf, slot_err, 4'b0};
+                          udf, ovf, late, rx_ovf, slot_err, {1'b0, 1'b0, 1'b0, dmode}};
 
 endmodule
 
