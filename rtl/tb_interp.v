@@ -13,8 +13,9 @@ module tb_interp;
     wire signed [25:0] out_data;
     wire               out_ready = 1'b1;
 
-    interp_cascade dut (
-        .clk(clk), .rst(rst), .in_valid(in_valid), .in_ch(1'b0), .in_data(in_data), .in_ready(in_ready),
+    interp_cascade #(.SCALE0(0)) dut (
+        .clk(clk), .rst(rst), .in_valid(in_valid), .in_ch(1'b0), .in_data(in_data),
+    .gain(18'd87556), .in_ready(in_ready),
         .out_valid(out_valid), .out_ch(), .out_data(out_data), .out_ready(out_ready)
     );
 

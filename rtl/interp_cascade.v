@@ -6,12 +6,15 @@
 // ============================================================================
 `default_nettype none
 
-module interp_cascade (
+module interp_cascade #(
+    parameter integer SCALE0 = 1      // 1 = stage 0 applies the fade gain (dt_chain)
+) (
     input  wire               clk,
     input  wire               rst,
     input  wire               in_valid,
     input  wire               in_ch,
     input  wire signed [25:0] in_data,
+    input  wire signed [17:0] gain,      // fade, applied by stage 0
     output wire               in_ready,
     output wire               out_valid,
     output wire               out_ch,
@@ -47,25 +50,26 @@ module interp_cascade (
     assign r[7]      = out_ready;
 
 
-    hb_stage #(.L(100), .AW(6)) s0 (.clk(clk), .rst(rst), .in_valid(v[0]), .in_ch(c[0]), .in_data(d[0]),
+    hb_stage #(.L(100), .AW(6), .SCALE(SCALE0)) s0 (.clk(clk), .rst(rst), .in_valid(v[0]), .in_ch(c[0]),
+        .in_data(d[0]), .gain(gain),
         .in_ready(r[0]), .out_valid(v[1]), .out_ch(c[1]), .out_data(d[1]), .out_ready(r[1]),
         .caddr(ca0), .coef(cd0));
-    hb_stage #(.L(18), .AW(4))  s1 (.clk(clk), .rst(rst), .in_valid(v[1]), .in_ch(c[1]), .in_data(d[1]),
+    hb_stage #(.L(18), .AW(4))  s1 (.clk(clk), .rst(rst), .in_valid(v[1]), .in_ch(c[1]), .in_data(d[1]), .gain(18'sd0),
         .in_ready(r[1]), .out_valid(v[2]), .out_ch(c[2]), .out_data(d[2]), .out_ready(r[2]),
         .caddr(ca1), .coef(cd1));
-    hb_stage #(.L(14), .AW(3))  s2 (.clk(clk), .rst(rst), .in_valid(v[2]), .in_ch(c[2]), .in_data(d[2]),
+    hb_stage #(.L(14), .AW(3))  s2 (.clk(clk), .rst(rst), .in_valid(v[2]), .in_ch(c[2]), .in_data(d[2]), .gain(18'sd0),
         .in_ready(r[2]), .out_valid(v[3]), .out_ch(c[3]), .out_data(d[3]), .out_ready(r[3]),
         .caddr(ca2), .coef(cd2));
-    hb_stage #(.L(12), .AW(3))  s3 (.clk(clk), .rst(rst), .in_valid(v[3]), .in_ch(c[3]), .in_data(d[3]),
+    hb_stage #(.L(12), .AW(3))  s3 (.clk(clk), .rst(rst), .in_valid(v[3]), .in_ch(c[3]), .in_data(d[3]), .gain(18'sd0),
         .in_ready(r[3]), .out_valid(v[4]), .out_ch(c[4]), .out_data(d[4]), .out_ready(r[4]),
         .caddr(ca3), .coef(cd3));
-    hb_stage #(.L(12), .AW(3))  s4 (.clk(clk), .rst(rst), .in_valid(v[4]), .in_ch(c[4]), .in_data(d[4]),
+    hb_stage #(.L(12), .AW(3))  s4 (.clk(clk), .rst(rst), .in_valid(v[4]), .in_ch(c[4]), .in_data(d[4]), .gain(18'sd0),
         .in_ready(r[4]), .out_valid(v[5]), .out_ch(c[5]), .out_data(d[5]), .out_ready(r[5]),
         .caddr(ca4), .coef(cd4));
-    hb_stage #(.L(12), .AW(3))  s5 (.clk(clk), .rst(rst), .in_valid(v[5]), .in_ch(c[5]), .in_data(d[5]),
+    hb_stage #(.L(12), .AW(3))  s5 (.clk(clk), .rst(rst), .in_valid(v[5]), .in_ch(c[5]), .in_data(d[5]), .gain(18'sd0),
         .in_ready(r[5]), .out_valid(v[6]), .out_ch(c[6]), .out_data(d[6]), .out_ready(r[6]),
         .caddr(ca5), .coef(cd5));
-    hb_stage #(.L(12), .AW(3))  s6 (.clk(clk), .rst(rst), .in_valid(v[6]), .in_ch(c[6]), .in_data(d[6]),
+    hb_stage #(.L(12), .AW(3))  s6 (.clk(clk), .rst(rst), .in_valid(v[6]), .in_ch(c[6]), .in_data(d[6]), .gain(18'sd0),
         .in_ready(r[6]), .out_valid(v[7]), .out_ch(c[7]), .out_data(d[7]), .out_ready(r[7]),
         .caddr(ca6), .coef(cd6));
 

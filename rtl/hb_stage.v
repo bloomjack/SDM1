@@ -34,13 +34,15 @@
 
 module hb_stage #(
     parameter integer L  = 100,
-    parameter integer AW = 6
+    parameter integer AW = 6,
+    parameter integer SCALE = 0        // 1 = apply the fade gain here (stage 0), frees 1 DSP
 ) (
     input  wire               clk,
     input  wire               rst,
     input  wire               in_valid,
     input  wire               in_ch,
     input  wire signed [25:0] in_data,
+    input  wire signed [17:0] gain,    // Q1.17 fade coefficient, used only when SCALE=1
     output wire               in_ready,
     output wire               out_valid,
     output wire               out_ch,
@@ -100,14 +102,34 @@ module hb_stage #(
     end
 
     // ---- write port (new sample becomes index 0 of the window) ----
+    // SCALE=1: the fade gain is applied here with the stage-0 multiplier (idle ~92 % of
+    // the time), which removes the dedicated gain DSP from dt_chain. Arithmetic is the
+    // same as before: (x26 * gain + 65536) >>> 17, saturated to 26 bit.
+    reg [AWX-1:0]     wa_d;
+    reg               wch_d;
+    // SCALE=1: the product was registered in p_r during S_9, so this path is
+    // register -> add/shift/saturate -> BSRAM (no multiplier in the write path).
+    wire signed [44:0] gsh   = (p_r + 45'sd65536) >>> 17;
+    wire signed [25:0] gsatv = (gsh > 45'sd33554431)  ? SMAX :
+                               (gsh < -45'sd33554432) ? SMIN : gsh[25:0];
+
     always @(posedge clk) begin
-        if (in_valid && (st == 4'd0)) begin
+        if (in_valid && (st == 4'd0) && !SCALE) begin
             if (in_ch) begin
                 mema1[wpw_i] <= in_data;
                 memb1[wpw_i] <= in_data;
             end else begin
                 mema0[wpw_i] <= in_data;
                 memb0[wpw_i] <= in_data;
+            end
+        end
+        if (st == 4'd10) begin                    // SCALE=1: scaled sample written here
+            if (wch_d) begin
+                mema1[wa_d] <= gsatv;
+                memb1[wa_d] <= gsatv;
+            end else begin
+                mema0[wa_d] <= gsatv;
+                memb0[wa_d] <= gsatv;
             end
         end
     end
@@ -121,12 +143,17 @@ module hb_stage #(
     end
 
     // ---- MAC datapath ----
+    // ONE multiply expression: in S_9 the operands are the fade (in_data x gain), in the
+    // MAC loop they are (s_r x c_r). Muxing the operands - instead of writing a second
+    // '*' expression - is what lets the synthesizer keep a single MULTALU27X18 here.
+    wire signed [26:0]  ma      = (st == 4'd9) ? {{1{in_data[25]}}, in_data} : s_r;
+    wire signed [17:0]  mb      = (st == 4'd9) ? gain : c_r;
     wire signed [26:0]  xsum   = {{1{doa[25]}}, doa} + {{1{dob[25]}}, dob};
     wire signed [8:0]   c_a = {1'b0, c_r[7:0]};        // 0..255
     wire signed [9:0]   c_b = c_r[17:8];              // -512..511
     wire signed [44:0]  p_split = {{9{pa_r[35]}}, pa_r} +
                                    ({{8{pb_r[36]}}, pb_r} <<< 8);
-    wire signed [44:0]  p_comb = SPR ? p_split : (c_r * s_r);
+    wire signed [44:0]  p_comb = SPR ? p_split : (mb * ma);
     wire signed [54:0]  p_r_se = {{10{p_r[44]}}, p_r};
     wire signed [54:0]  acc_n  = pv ? (acc + p_r_se) : acc;
     wire signed [54:0]  shr    = (acc_f + 55'sd65536) >>> 17;
@@ -153,9 +180,21 @@ module hb_stage #(
                     ch_r <= in_ch;
                     acc  <= 55'sd0;
                     pv   <= 1'b0;
-                    st   <= 4'd1;
+                    if (SCALE) begin
+                        wa_d  <= wpw_i;          // write address of the incoming sample
+                        wch_d <= in_ch;
+                        st    <= 4'd9;           // gain multiply first (same DSP)
+                    end else begin
+                        st <= 4'd1;
+                    end
                 end
             end
+            4'd9: begin                             // SCALE=1: p_r = in_data * gain
+                p_r <= p_comb;                      // through the shared multiplier
+                pv  <= 1'b0;
+                st  <= 4'd10;
+            end
+            4'd10: st <= 4'd1;                      // scaled sample is written this cycle
             4'd1: begin                             // read for j = 0 issued; fetch coef(0)
                 c_r <= coef;
                 st  <= 4'd2;

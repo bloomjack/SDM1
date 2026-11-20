@@ -39,36 +39,16 @@ module dt_chain #(
     output reg                ovf,           // interp FIFO write refused - sticky
     output wire               sdm_sat        // OR of both modulators' clamp pulses
 );
-    // ---- headroom gain 0.668 (Q1.17), registered product (skid depth 1) ----
+    // ---- headroom gain 0.668 (Q1.17) is now applied by interp stage 0 (SCALE=1),
+    // which frees the dedicated 26x18 multiplier (DSP 28 -> 27). Same arithmetic:
+    // (x26 * gain + 65536) >>> 17, saturated, done in hb_stage before the MAC loop.
     wire signed [25:0] x26 = {pcm, 2'b00};                   // Q1.23 -> Q1.25
 
-    reg  signed [43:0] gpr_r;
-    reg                gch;
-    reg                gv;
-    wire               accept = pcm_valid & ~gv;
-
-    wire signed [43:0] gsh  = (gpr_r + 44'sd65536) >>> 17;
-    wire signed [25:0] gsat = (gsh > 44'sd33554431)  ? 26'sd33554431 :
-                              (gsh < -44'sd33554432) ? -26'sd33554432 : gsh[25:0];
-
     // ---- interpolator (channel-tagged, one MAC unit per stage) ----
+    // No skid stage any more: stage 0 applies the gain and needs in_valid for one cycle,
+    // so pcm_ready is simply the cascade's in_ready (the feeder holds pend until then).
     wire               i_ready, i_valid, i_ch;
     wire signed [25:0] i_data;
-    wire               feed_v = gv & i_ready;
-
-    always @(posedge clk) begin
-        if (rst) begin
-            gpr_r <= 44'sd0; gch <= 1'b0; gv <= 1'b0;
-        end else begin
-            if (accept) begin
-                gpr_r <= x26 * $signed(gain);
-                gch   <= pcm_ch;
-                gv    <= 1'b1;
-            end else if (feed_v) begin
-                gv <= 1'b0;
-            end
-        end
-    end
 
     // ---- per-channel burst FIFOs: interp -> modulator (rev B) ----
     // The interpolator emits 128 samples of ONE channel in a burst. rev A used a
@@ -151,10 +131,10 @@ module dt_chain #(
 
     interp_cascade interp (
         .clk(clk), .rst(rst),
-        .in_valid(feed_v), .in_ch(gch), .in_data(gsat), .in_ready(i_ready),
+        .in_valid(pcm_valid), .in_ch(pcm_ch), .in_data(x26), .gain(gain), .in_ready(i_ready),
         .out_valid(i_valid), .out_ch(i_ch), .out_data(i_data), .out_ready(!i_full)
     );
-    assign pcm_ready = ~gv;
+    assign pcm_ready = i_ready;
 
     // ---- two modulators ----
     wire signed [7:0] k0, k1;
