@@ -190,14 +190,17 @@ module dac_top (
 
     // ---- necessary signals only: I2S to DAC + SPI + LOCK ----
     // TEMP TEST MAP: AK4499EX MBD on the first LA pod (DAC I2S still on J3.13-15)
-    assign j3_out[0] = mbd_bck_w;  // J3.1 K2  MBD BCK 5.6448 MHz
-    assign j3_out[1] = mbd_w[0];   // J3.2 K1  MBD1
-    assign j3_out[2] = mbd_w[1];   // J3.3 L1  MBD2
-    assign j3_out[3] = mbd_w[2];   // J3.4 L2  MBD3
-    assign j3_out[4] = mbd_w[3];   // J3.5 K4  MBD4
-    assign j3_out[5] = mbd_w[4];   // J3.6 J4  MBD5
-    assign j3_out[6] = mbd_w[5];   // J3.7 G1  MBD6
-    assign j3_out[7] = mbd_w[6];   // J3.8 G2  MBD7 (sign)
+    // rev H2: the first LA pod (J3.1-8) carries the RAW transport input instead of the MBD
+    // duplicates - MBD was verified bit-exact (T9) and is still on J3.21-28 for the DAC.
+    // Tapped before the receiver's synchroniser, so the LA sees the true Reflex waveform.
+    assign j3_out[0] = i2s_bck;    // J3.1 K2  transport BCK
+    assign j3_out[1] = i2s_lrck;   // J3.2 K1  transport LRCK
+    assign j3_out[2] = i2s_din;    // J3.3 L1  transport DIN
+    assign j3_out[3] = 1'b0;       // J3.4 L2
+    assign j3_out[4] = 1'b0;       // J3.5 K4
+    assign j3_out[5] = 1'b0;       // J3.6 J4
+    assign j3_out[6] = 1'b0;       // J3.7 G1
+    assign j3_out[7] = 1'b0;       // J3.8 G2
 
     // ---- J3.13..J3.29: AK4499EX interface + MUTEN (j3_hi[0] = J3.13) ----
     assign j3_hi[0]    = bck;        // J3.13 C2  BCK
@@ -219,46 +222,7 @@ module dac_top (
     // ---- MUTEN pin: owned by fade_muten (fade -> flush -> mute at zero output) ----
     assign j3_hi[16]    = muten_r;   // J3.29 L8  MUTEN pin
 
-    // ---- diagnostic: input data activity (DIN != 0), sticky over 2^16 clk ----
-    reg  [15:0] din_cnt;
-    reg         din_acc, din_act;
-    always @(posedge clk25) begin
-        if (rst) begin
-            din_cnt <= 16'd0; din_acc <= 1'b0; din_act <= 1'b0;
-        end else begin
-            din_acc <= din_acc | i2s_din;
-            if (din_cnt == 16'hFFFF) begin
-                din_act <= din_acc | i2s_din;
-                din_acc <= 1'b0;
-                din_cnt <= 16'd0;
-            end else din_cnt <= din_cnt + 16'd1;
-        end
-    end
-
-    // ---- diagnostic: ASRC output data activity, sticky over 2^16 clk (0.58 ms) ----
-    wire        nz  = (asrc_l[25:12] != 16'sd0) || (asrc_r[25:12] != 16'sd0);
-    reg  [15:0] act_cnt;
-    reg         act_acc, act;
-    reg         sgn_d, ac_acc, ac_act;
-    wire        sgn = asrc_l[25];
-    always @(posedge clk25) begin
-        if (rst) begin
-            act_cnt <= 16'd0; act_acc <= 1'b0; act <= 1'b0;
-            sgn_d <= 1'b0; ac_acc <= 1'b0; ac_act <= 1'b0;
-        end else begin
-            act_acc <= act_acc | nz;
-            if (sgn != sgn_d) ac_acc <= 1'b1;
-            sgn_d <= sgn;
-            if (act_cnt == 16'hFFFF) begin
-                act     <= act_acc | nz;
-                ac_act  <= ac_acc | (sgn != sgn_d);
-                act_acc <= 1'b0;
-                ac_acc  <= 1'b0;
-                act_cnt <= 16'd0;
-            end else act_cnt <= act_cnt + 16'd1;
-        end
-    end
-    // LA taps (fault hunt) on J3.33..40; j3_dbg[0] = J3.33
+    // ---- LA taps (fault hunt) on J3.33..40; j3_dbg[0] = J3.33 ----
     assign j3_dbg[0]    = stream_ok;      // J3.33 K9  ASRC open
     assign j3_dbg[1]    = dbg_status[13]; // J3.34 L9  locked
     assign j3_dbg[2]    = dbg_status[9];  // J3.35 K8  fs_ok
