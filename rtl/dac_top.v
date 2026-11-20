@@ -314,15 +314,15 @@ module dac_top (
             end else act_cnt <= act_cnt + 16'd1;
         end
     end
-    // LA taps: input echo + status (8 channels on J3.33..J3.40)
-    assign j3_hi[20]    = i2s_bck;        // J3.33 K9  BCK echo
-    assign j3_hi[21]    = i2s_lrck;       // J3.34 L9  LRCK echo
-    assign j3_hi[22]    = i2s_din;        // J3.35 K8  DIN echo
-    assign j3_hi[23]    = stream_ok;      // J3.36 J8  ASRC open
-    assign j3_hi[24]    = dbg_status[3];  // J3.37    1 = 2:1 decimator engaged
-    assign j3_hi[25]    = dbg_status[13]; // J3.38    locked
-    assign j3_hi[26]    = dbg_status[9];  // J3.39    fs_ok
-    assign j3_hi[27]    = dbg_slow;       // J3.40    measured fs discriminator
+    // LA taps (fault hunt): stream_ok + sticky fault flags
+    assign j3_hi[20]    = stream_ok;      // J3.33 K9  ASRC open
+    assign j3_hi[21]    = dbg_status[13]; // J3.34 L9  locked
+    assign j3_hi[22]    = dbg_status[9];  // J3.35 K8  fs_ok
+    assign j3_hi[23]    = dbg_status[8];  // J3.36 J8  udf (sticky)
+    assign j3_hi[24]    = dbg_status[7];  // J3.37    ovf (sticky)
+    assign j3_hi[25]    = dbg_status[6];  // J3.38    late (sticky)
+    assign j3_hi[26]    = dbg_status[5];  // J3.39    rx_ovf (sticky)
+    assign j3_hi[27]    = dbg_status[4];  // J3.40    slot_err (sticky)
 
 
 
