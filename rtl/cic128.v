@@ -26,7 +26,12 @@ module cic128 #(
     output reg signed [23:0] pcm,
     output reg               pcm_stb
 );
-    localparam integer GROW = (N == 1) ? 7 : (N == 2) ? 14 : (N == 3) ? 21 : (N == 4) ? 28 : 35;
+    // CIC gain growth is N*log2(R). It used to be hard-coded for R=128 (28 bits), which
+    // would make the output 8 bits louder for R=32 and clip. Keep the formula so the
+    // parameter is safe to change when the PCM5102A path moves to CIC32 + halfbands.
+    localparam integer LOG2R = $clog2(R);
+    localparam integer GROW = (N == 1) ? LOG2R : (N == 2) ? 2 * LOG2R :
+                              (N == 3) ? 3 * LOG2R : (N == 4) ? 4 * LOG2R : 5 * LOG2R;
     localparam integer SH   = GROW - OS;             // bits to drop after the combs
 
     reg signed [47:0] integ0, integ1, integ2, integ3;
