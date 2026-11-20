@@ -9,7 +9,7 @@
 //             & !udf & !ovf & !late & !rx_ovf & !slot_err
 //    falls on the clock after ok_raw falls; rises only after ok_raw has been 1 for UP_TICKS
 //    fs ticks (hysteresis).
-//  fs_ok : DPC (16/P*2^40) within [DPC_MIN, DPC_MAX]  -> fs_in 32..48 kHz (rev 3 core
+//  fs_ok : DPC (16/P*2^40) within [DPC_MIN, DPC_MAX]  -> fs_in 32.8..103 kHz (rev 3 core
 //          has no pre-decimation; 96 kHz must stay muted).
 //  rx_ovf: a received word arrived while the cascade was not ready (word lost) - sticky,
 //          cleared on the next servo preset (rising edge of run).
@@ -24,7 +24,7 @@ module asrc_feeder #(
     parameter integer USE_GEARED = 0,            // open at lock; gear switch runs in the background
     parameter integer UP_TICKS   = 441,          // 10 ms of continuous ok before opening
     parameter [35:0]  DPC_MIN    = 36'd4900000000,   // ~32.8 kHz
-    parameter [35:0]  DPC_MAX    = 36'd7600000000,   // ~48.8 kHz
+    parameter [35:0]  DPC_MAX    = 36'd16500000000,  // ~103 kHz (covers 88.2/96)
     // servo parameters (hardware defaults; a tb may shorten them)
     parameter integer LOCK_N     = 2205,
     parameter integer GEAR_N     = 88200,
