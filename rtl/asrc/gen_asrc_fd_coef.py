@@ -27,7 +27,7 @@ F_PASS = 20000.0
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, 'asrc_fd_coef.v')
 
-KERNELS = [('K32', 32000.0), ('K48', 48000.0), ('K96', 96000.0)]
+KERNELS = [('K48', 48000.0), ('K96', 96000.0), ('K32', 32000.0)]   # order = RTL sel
 
 
 def kaiser_beta(a_db):
@@ -61,7 +61,14 @@ def make_kernel(fs_in):
     for i in range(P + 1):
         tab[i] = h(k0 + i / P - j)
     q = np.round(tab * (1 << 17)).astype(np.int64)      # Q1.17
-    return dict(n=n, fc=fc, df=df, tab=q, fs=fs_in, depth=(P + 1) * n)
+    # pad each phase to a power of two so the RTL address is (phase << SH) + j
+    stride = 128 if n <= 128 else 256
+    pad = np.zeros((P + 1, stride), dtype=np.int64)
+    pad[:, :n] = q
+    return dict(n=n, fc=fc, df=df, tab=pad, fs=fs_in, depth=(P + 1) * stride, stride=stride)
+
+def stride_shift(stride):
+    return int(round(np.log2(stride)))
 
 
 def emit(tabs):
@@ -78,18 +85,21 @@ def emit(tabs):
     L.append(') (')
     L.append('    input  wire               clk,')
     L.append('    input  wire [1:0]         sel,   // 0 = K48 (44.1/48k), 1 = K96, 2 = K32')
-    L.append('    input  wire [AW-1:0]      addr,')
+    L.append('    input  wire [AW-1:0]      addr,  // (phase << SH) + j')
     L.append('    output reg  signed [17:0] c')
     L.append(');')
     for idx, (name, t) in enumerate(tabs):
-        L.append('    // %s: N=%d, fc=%.2f kHz, depth=%d' % (name, t['n'], t['fc'] / 1e3, t['depth']))
+        L.append('    // %s: N=%d, fc=%.2f kHz, stride=%d (SH=%d), depth=%d'
+                 % (name, t['n'], t['fc'] / 1e3, t['stride'], stride_shift(t['stride']), t['depth']))
         L.append('    reg signed [17:0] rom%d [0:%d];' % (idx, t['depth'] - 1))
     L.append('')
     for idx, (name, t) in enumerate(tabs):
         flat = t['tab'].reshape(-1)
         L.append('    initial begin')
         for i, v in enumerate(flat):
-            L.append('        rom%d[%d] = 18\'sd%d;' % (idx, i, int(v)))
+            v = int(v)
+            lit = ('-18\'sd%d' % (-v)) if v < 0 else ('18\'sd%d' % v)
+            L.append('        rom%d[%d] = %s;' % (idx, i, lit))
         L.append('    end')
     L.append('')
     L.append('    always @(posedge clk) begin')
@@ -111,17 +121,17 @@ def verify(tabs):
           ('kernel', 'fs kHz', 'N', 'depth', 'DC err (max)', 'ROM kbit', 'cycles'))
     total = 0
     for name, t in tabs:
-        dc = t['tab'].sum(axis=1) / float(1 << 17)
+        dc = t['tab'][:, :t['n']].sum(axis=1) / float(1 << 17)
         err = np.abs(dc - 1.0).max()
         bits = t['depth'] * 18
         total += bits
-        cyc = (t['n'] + 4) * FS_OUT * 2 / 112.896e6 * 100
+        cyc = (3 * t['n'] + 6) * FS_OUT * 2 / 112.896e6 * 100
         print('%-6s %7.1f %5d %7d %13.2e %10.1f %8.0f%%'
               % (name, t['fs'] / 1e3, t['n'], t['depth'], err, bits / 1024.0, cyc))
         assert err < 5e-4, 'DC gain invariant broken in %s' % name
     print('total ROM = %.1f kbit = %d BSRAM blocks (18 kbit each, unpacked)'
           % (total / 1024.0, int(np.ceil(total / 1024.0 / 18))))
-    print('per-output cycles = N+4 at 88.2k outputs/s (both channels), one MAC per clk')
+    print('per-output cycles = 3N+6 (two reads and two MACs per tap), 88.2k outputs/s')
 
 
 if __name__ == '__main__':
