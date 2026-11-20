@@ -15,6 +15,7 @@
   T14 fault aggregator                         warn vs critical, kill hold, src history
   T15 asrc_fd DC invariant                     3 kernels x 16 phases x 4 fractions
   T16 asrc_fd rev B bit-exact                  verifier vectors: 720/720, ramps <= 3000 LSB
+  T17 88k path model                           window1 == tick model, halfband, SINAD
 
 Usage:  python regression.py [capture.sr]
 Exit code 0 iff every check passes.
@@ -366,6 +367,16 @@ if cc.returncode == 0:
         (out.strip().splitlines()[0] if out.strip() else 'no output')[:110])
 else:
     rec('T16 asrc_fd rev B bit-exact', False, (cc.stderr or '')[-200:])
+
+# ---------------- T17: 88.2 kHz path model (two windows + halfband) ----------------
+# Model-level gate before any RTL: window 1 must be bit-identical to asrc_tick_model.run,
+# the halfband must be clean on a synthetic stream, and the composed output must reach a
+# sane SINAD at the *exact* output frequency (the ppm offset makes a nominal-frequency fit
+# useless - that mistake cost a day). chk_88k.py prints RESULT: PASS/FAIL.
+r17 = subprocess.run([sys.executable, 'chk_88k.py'], cwd=asrc_dir, capture_output=True, text=True)
+o17 = (r17.stdout or '') + (r17.stderr or '')
+rec('T17 88k path model', 'RESULT: PASS' in o17,
+    ([l for l in o17.splitlines() if l.startswith('B)')] or ['no summary'])[0][:110])
 
 # ---------------- summary ----------------
 fails = [r for r in results if r[1] is False]

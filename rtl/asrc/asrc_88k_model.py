@@ -161,12 +161,17 @@ def run_case(fs_in=48000.0, ppm=100.0, n_ticks=3000, dir_out=None,
         with open(os.path.join(dir_out, 'frames.txt'), 'w') as f:
             for a, b, c in zip(F, L, R):
                 f.write('%d %d %d\n' % (a, b, c))
+        # Tick rule (agreed with the verifier): the windows are computed for tick i but the
+        # 44.1k sample is presented one tick later, exactly like asrc_tick_model.run(). The
+        # golden therefore carries the PRESENTATION tick, so the RTL testbench compares
+        # without any shift. If the RTL turns out to add another register stage, change it
+        # here once instead of shifting in the bench.
         with open(os.path.join(dir_out, 'out.txt'), 'w') as f:
-            f.write('# tick yl yr  fs_in=%.1f ppm=%+.1f LOCK_N=%d GEAR_N=%d ACQ_LOG2=%d\n'
+            f.write('# tick(presented) yl yr  fs_in=%.1f ppm=%+.1f LOCK_N=%d GEAR_N=%d ACQ_LOG2=%d\n'
                     % (fs_in, ppm, LOCK_N, GEAR_N, ACQ_LOG2))
             for (i, yl, yr) in out:
                 if yl is not None:
-                    f.write('%d %d %d\n' % (i, yl, yr))
+                    f.write('%d %d %d\n' % (i + 1, yl, yr))
         with open(os.path.join(dir_out, 'trace.txt'), 'w') as f:
             f.write('# tick n1 mu1 n2 mu2 e R locked\n')
             for row in tr:
