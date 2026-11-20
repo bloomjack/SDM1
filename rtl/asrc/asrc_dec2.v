@@ -33,7 +33,7 @@ module asrc_dec2 (
             6'd20: coef = -18'sd2186;
             6'd22: coef =  18'sd3218;
             6'd24: coef = -18'sd4788;
-            6'd26: coef = -18'sd7467;
+            6'd26: coef =  18'sd7467;
             6'd28: coef = -18'sd13364;
             6'd30: coef =  18'sd41538;
             6'd31: coef =  18'sd65534;

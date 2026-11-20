@@ -28,7 +28,8 @@ module mbd_out #(
     output wire              k_ready,
     output reg               bck,
     output reg               lrck,
-    output reg signed [6:0]  mbd
+    output reg signed [6:0]  mbd,
+    output reg               ovf            // a code was refused (FIFO full) - sticky
 );
     localparam integer FW = 9;                       // 512 entries
     reg [7:0]  fifo [0:(1 << FW) - 1];
@@ -50,12 +51,15 @@ module mbd_out #(
         if (rst) begin
             wp <= {(FW + 1){1'b0}};
             rp <= {(FW + 1){1'b0}};
-            raddr <= {FW{1'b0}};
+            raddr <= {(FW){1'b0}};
             nx <= 8'd0;
+            ovf <= 1'b0;
         end else begin
             if (k_valid && !full) begin
                 fifo[wp[FW - 1:0]] <= {k_ch, k_code[6:0]};
                 wp <= wp + 1'b1;
+            end else if (k_valid && full) begin
+                ovf <= 1'b1;                  // the producer outran the serializer
             end
             raddr <= rp[FW - 1:0];
             nx    <= fifo[raddr];

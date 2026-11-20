@@ -1,5 +1,8 @@
 // Self-checking testbench: sdm_core.v vs golden_vectors_clean.txt
-// (derived from golden_vectors.txt; one input per clk, output checked 1 clk later).
+// rev C: the core is a 10-clock pipeline and ignores in_valid while busy, so the
+// bench drives one vector, waits for the core's own out_valid, compares, and only
+// then applies the next one. (The old bench drove a vector every clock and sampled
+// the output one clock later - valid for the 1-cycle prototype, wrong since rev C.)
 `timescale 1ns/1ps
 
 module tb_sdm_core;
@@ -21,7 +24,7 @@ module tb_sdm_core;
 
     integer fd, r;
     reg [1023:0] vecname;
-    integer n = 0, errors = 0, nz = 0;
+    integer n = 0, errors = 0, nz = 0, guard;
     integer xi, ki;
     reg signed [7:0] exp_k;
 
@@ -45,8 +48,23 @@ module tb_sdm_core;
                 @(negedge clk);
                 x_in     = xi[28:0];
                 in_valid = 1'b1;
-                @(posedge clk);
-                #1;
+                @(posedge clk);          // core latches in_valid on this edge
+                @(negedge clk);
+                in_valid = 1'b0;         // deassert away from the sampling edge
+
+                // pipeline handshake: wait for this vector's out_valid
+                guard = 0;
+                while (!out_valid && guard < 64) begin
+                    @(posedge clk);
+                    #1;
+                    guard = guard + 1;
+                end
+                if (guard >= 64) begin
+                    $display("ERROR: no out_valid for vector %0d (core stuck)", n);
+                    errors = errors + 1;
+                    $finish;
+                end
+
                 exp_k = ki[7:0];
                 if (k_out !== exp_k) begin
                     errors = errors + 1;

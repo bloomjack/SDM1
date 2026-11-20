@@ -31,7 +31,8 @@ module sdm_core (
     input  wire               in_valid,
     input  wire signed [28:0] x_in,      // x * 63 * 2^22 (LSB units), signed
     output reg  signed [7:0]  k_out,     // -63..+63
-    output reg                out_valid
+    output reg                out_valid,
+    output reg                ovl         // 1-clk pulse when a state would have clamped
 );
 
     localparam signed [16:0] B1_0 = 17'sh1C000;   // -16384
@@ -108,11 +109,21 @@ module sdm_core (
     wire signed [29:0] T_B2_2_n = (PB2_2 + 44'sd8192) >>> 14;
     wire signed [29:0] T_A2_2_n = (PA2_2 + 44'sd8192) >>> 14;
 
-    wire signed [31:0] s1_0_nx = T_B1_0 - T_A1_0 + s2_0_se;
-    wire signed [31:0] s1_1_nx = T_B1_1 - T_A1_1 + s2_1_se;
+    wire signed [31:0] s1_0_nx = T_B1_0 - T_A1_0 + s2_0_se;    wire signed [31:0] s1_1_nx = T_B1_1 - T_A1_1 + s2_1_se;
     wire signed [31:0] s1_2_nx = T_B1_2 - T_A1_2 + s2_2_se;
     wire signed [31:0] s2_1_nx = T_B2_1 - T_A2_1;
     wire signed [31:0] s2_2_nx = T_B2_2 - T_A2_2;
+
+    // overload detection: a state outside [-2^23, +2^23] is what sat() clamps. Every
+    // legal value has top byte 0x00 (0..8388607) or 0xFF (-8388608..-1), so an 8-bit
+    // compare per state is enough and no wide comparator enters the state path.
+    wire [4:0] sat_hit = {
+        (s1_0_nx[31:24] != 8'h00) & (s1_0_nx[31:24] != 8'hFF),
+        (s1_1_nx[31:24] != 8'h00) & (s1_1_nx[31:24] != 8'hFF),
+        (s1_2_nx[31:24] != 8'h00) & (s1_2_nx[31:24] != 8'hFF),
+        (s2_1_nx[31:24] != 8'h00) & (s2_1_nx[31:24] != 8'hFF),
+        (s2_2_nx[31:24] != 8'h00) & (s2_2_nx[31:24] != 8'hFF)
+    };
 
     function signed [24:0] sat;
         input signed [31:0] v;
@@ -132,6 +143,7 @@ module sdm_core (
             out_valid <= 1'b0;
         end else begin
             out_valid <= 1'b0;
+            ovl       <= 1'b0;
             case (st)
             4'd0: if (in_valid) begin
                 xr  <= x_in;
@@ -198,6 +210,7 @@ module sdm_core (
                 s2_2 <= sat(s2_2_nx);
                 k_out <= k_r;
                 out_valid <= 1'b1;
+                ovl <= |sat_hit;
                 st <= 4'd0;
             end
             default: st <= 4'd0;

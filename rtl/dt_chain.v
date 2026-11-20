@@ -35,7 +35,9 @@ module dt_chain #(
     output wire               dbg_ich,
     output wire signed [28:0] dbg_xint,
     output wire               dbg_v0,
-    output wire               dbg_v1
+    output wire               dbg_v1,
+    output reg                ovf,           // interp FIFO write refused - sticky
+    output wire               sdm_sat        // OR of both modulators' clamp pulses
 );
     // ---- headroom gain 0.668 (Q1.17), registered product (skid depth 1) ----
     wire signed [25:0] x26 = {pcm, 2'b00};                   // Q1.23 -> Q1.25
@@ -118,11 +120,13 @@ module dt_chain #(
             wp_l <= 9'd0; rp_l <= 9'd0; wp_r <= 9'd0; rp_r <= 9'd0;
             tick <= 5'd0; slot <= 1'b0;
             fd_r <= 26'sd0; fch_r <= 1'b0; av <= 1'b0; av2 <= 1'b0; p63_r <= 33'sd0;
-            xq <= 29'sd0; xq_ch <= 1'b0; xq_v <= 1'b0;
+            xq <= 29'sd0; xq_ch <= 1'b0; xq_v <= 1'b0; ovf <= 1'b0;
         end else begin
             if (i_valid && !i_full) begin
                 if (i_ch) begin fifo_r[wp_r[7:0]] <= i_data; wp_r <= wp_r + 9'd1; end
                 else      begin fifo_l[wp_l[7:0]] <= i_data; wp_l <= wp_l + 9'd1; end
+            end else if (i_valid && i_full) begin
+                ovf <= 1'b1;                    // write refused -> a sample was lost
             end
             if (pop_l) rp_l <= rp_l + 9'd1;
             if (pop_r) rp_r <= rp_r + 9'd1;
@@ -154,12 +158,14 @@ module dt_chain #(
 
     // ---- two modulators ----
     wire signed [7:0] k0, k1;
-    wire              v0, v1;
+    wire              v0, v1, ovl0, ovl1;
+
+    assign sdm_sat = ovl0 | ovl1;
 
     sdm_core core0 (.clk(clk), .rst(rst), .in_valid(xq_v & ~xq_ch), .x_in(xq),
-                    .k_out(k0), .out_valid(v0));
+                    .k_out(k0), .out_valid(v0), .ovl(ovl0));
     sdm_core core1 (.clk(clk), .rst(rst), .in_valid(xq_v &  xq_ch), .x_in(xq),
-                    .k_out(k1), .out_valid(v1));
+                    .k_out(k1), .out_valid(v1), .ovl(ovl1));
 
     assign k_out   = v1 ? k1 : k0;
     assign k_valid = v0 | v1;

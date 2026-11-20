@@ -16,6 +16,14 @@
 //   * M_MUTED hold counts fs_tick, not clocks: MUTEN low >= 8 fs = 181 us (rev F: ~4 us
 //     possible, DS p.35 requires >= 100 us);
 //   * stream_ok return during FLUSH -> FADEIN without toggling MUTEN.
+//
+//  rev H (2026-11-20), fade topology:
+//   * fade/MUTEN moved to fade_muten.v + fade_lut.v; the ramps are raised-cosine, so the
+//     envelope's first sidelobe drops from ~-27 dB (linear) to ~-45 dB at the same length;
+//   * asymmetric: fade-out 2 ms (must finish inside the ~2.5 ms of valid audio still in
+//     the pipeline), fade-in 10 ms (nothing bounds it except time-to-sound);
+//   * a stream loss now HOLDS the last valid sample pair instead of injecting zeros, so
+//     the ramp acts on audio and the ending is a decay instead of a step.
 // ============================================================================
 `default_nettype none
 
@@ -25,7 +33,8 @@ module dac_top (
     input  wire       i2s_lrck,    //                              (J3.31)
     input  wire       i2s_din,     //                              (J3.32)
     output wire [7:0] j3_out,
-    output wire [27:0] j3_hi       // J3.13 .. J3.40
+    output wire [16:0] j3_hi,      // J3.13 .. J3.29 (AK4499EX + MUTEN)
+    output wire [7:0]  j3_dbg      // J3.33 .. J3.40 (LA diagnostic taps)
 );
     wire gw_gnd = 1'b0;
     wire clk25, pll_lock;
@@ -58,54 +67,60 @@ module dac_top (
     wire               asrc_valid;
     wire        [15:0] dbg_status;
     wire               dbg_slow;
+    wire               dt_ovf, mbd_ovf, sdm_sat;   // datapath faults
+    wire               fault_kill;
+    wire [1:0]         fault_level;
+    wire [7:0]         fault_src;
 
     wire               pcm_ready;
     wire signed [7:0]  k_out;
     wire               k_valid, k_ch;
 
-    // ---- digital fade + stream supervision (rev F) -------------------------
-    // gain 0.668 is a register now: it ramps 0..87556 so that a stream loss/re-acquire
-    // never produces a step. stream_ok is the ASRC detector output; until the ASRC
-    // exists it is tied to 1 (the NCO always has data).
-    localparam [17:0] GAIN_NOM  = 18'd87556;   // 0.668 in Q1.17
-    localparam [17:0] GAIN_STEP = 18'd995;     // full ramp in ~88 fs ticks = 2 ms
-    reg  [17:0] gain_r;
+    // ---- digital fade + MUTEN (rev H) --------------------------------------
+    // Raised-cosine ramps, hold-last-frame topology: fade-out 2 ms (bounded by the
+    // ~2.5 ms of valid audio still inside the pipeline), fade-in 10 ms. The DAC is
+    // hard-muted only after gain=0 and the zeros have reached the pins (fade_muten).
     wire        stream_ok;                 // from asrc_feeder
-    reg  [2:0]  mst;
-    reg [15:0]  hold_cnt;
-    reg         muten_r;
+    wire        spi_done;                  // from spi_init
+    wire [17:0] gain_r;
+    wire        muten_r;
+    wire [2:0]  fade_state;                // reserved for a debug tap
 
-    always @(posedge clk25) begin
-        if (rst) begin
-            gain_r    <= 18'd0;
-        end else begin
-            if (fs_tick) begin
-                if (stream_ok && (mst == 3'd2 || mst == 3'd3)) begin   // FADEIN/IDLE
-                    if (gain_r > GAIN_NOM - GAIN_STEP) gain_r <= GAIN_NOM;
-                    else                                gain_r <= gain_r + GAIN_STEP;
-                end else if (!stream_ok) begin                     // FADEOUT
-                    if (gain_r < GAIN_STEP) gain_r <= 18'd0;
-                    else                    gain_r <= gain_r - GAIN_STEP;
-                end
-            end
-        end
-    end
+    fade_muten fade (
+        .clk(clk25), .rst(rst), .tick(fs_tick),
+        .stream_ok(stream_ok), .spi_done(spi_done),
+        .gain(gain_r), .muten(muten_r), .state(fade_state), .kill(fault_kill)
+    );
 
     wire               feed_ch    = ~pend_l;                    // L first, then R
     wire               feed_valid = (pend_l | pend_r) & pcm_ready;
-    wire signed [23:0] feed_pcm   = feed_ch ? (stream_ok ? asrc_r_r : 24'sd0)
-                                            : (stream_ok ? asrc_l_r : 24'sd0);
+    // rev H: on loss the last VALID sample pair is held (sample-and-hold) instead of
+    // feeding zeros. The stream stays continuous, so the raised-cosine ramp is what
+    // brings the output to zero; feeding zeros made the ramp multiply silence and the
+    // audio stopped with a step at the dt_chain input.
+    wire signed [23:0] feed_pcm   = feed_ch ? asrc_r_r : asrc_l_r;
 
     asrc_feeder af(.clk(clk25), .rst(rst), .tick(fs_tick),
         .bck_i(i2s_bck), .lrck_i(i2s_lrck), .din_i(i2s_din),
         .out_l(asrc_l), .out_r(asrc_r), .out_valid(asrc_valid), .stream_ok(stream_ok),
         .dbg_locked(), .dbg_timeout(), .dbg_frame(), .dbg_slow(dbg_slow), .dbg_status(dbg_status));
 
+    // ---- fault policy: one place decides what a fault means -----------------
+    // critical (data already damaged) -> kill: mute now, no fade
+    // warning (legal during re-acquire) -> level only, audio keeps playing
+    fault_agg fagg (.clk(clk25), .rst(rst), .tick(fs_tick),
+        .run(dbg_status[14]),
+        .core_udf(dbg_status[8]), .core_ovf(dbg_status[7]), .core_late(dbg_status[6]),
+        .rx_ovf(dbg_status[5]), .slot_err(dbg_status[4]),
+        .dt_ovf(dt_ovf), .mbd_ovf(mbd_ovf), .sdm_sat(sdm_sat),
+        .kill(fault_kill), .level(fault_level), .src(fault_src));
+
     dt_chain #(.MS(10)) chain (
         .clk(clk25), .rst(rst),
         .pcm_valid(feed_valid), .pcm_ch(feed_ch), .pcm(feed_pcm), .gain(gain_r),
         .pcm_ready(pcm_ready), .k_out(k_out), .k_valid(k_valid), .k_ch(k_ch),
-        .dbg_iv(), .dbg_ich(), .dbg_xint(), .dbg_v0(), .dbg_v1()
+        .dbg_iv(), .dbg_ich(), .dbg_xint(), .dbg_v0(), .dbg_v1(),
+        .ovf(dt_ovf), .sdm_sat(sdm_sat)
     );
 
     always @(posedge clk25) begin
@@ -117,7 +132,7 @@ module dac_top (
             // rev B: clear the channel that was actually fed (feed_ch=0 -> L), set wins
             pend_l <= fs_tick | (pend_l & ~(feed_valid & ~feed_ch));
             pend_r <= fs_tick | (pend_r & ~(feed_valid &  feed_ch));
-            if (fs_tick) begin
+            if (fs_tick && stream_ok) begin         // rev H: hold the last VALID pair
                 asrc_l_r <= asrc_l[25:2];          // Q1.25 -> Q1.23
                 asrc_r_r <= asrc_r[25:2];
             end
@@ -144,7 +159,7 @@ module dac_top (
     wire signed [6:0] mbd_w;
     mbd_out #(.HALF(10), .LRCK_BCK(128), .PHASE(0)) mbd (       // rev B: BCK 5.6448 MHz
         .clk(clk25), .rst(rst), .k_valid(k_stb_l), .k_ch(k_ch), .k_code(k_out),
-        .k_ready(mbd_ready), .bck(mbd_bck_w), .lrck(mbd_lrck_w), .mbd(mbd_w)
+        .k_ready(mbd_ready), .bck(mbd_bck_w), .lrck(mbd_lrck_w), .mbd(mbd_w), .ovf(mbd_ovf)
     );
 
     // ---- I2S transmitter ----
@@ -167,7 +182,7 @@ module dac_top (
     );
 
     // ---- AK4499EX control (SPI) ----
-    wire pd_n, cs_n, sclk_c, mosi_w, spi_done;
+    wire pd_n, cs_n, sclk_c, mosi_w;
     spi_init #(.HP(14)) spi (                          // rev B: CCLK 4.03 MHz
         .clk(clk25), .rst(rst),
         .pd_n(pd_n), .cs_n(cs_n), .sclk(sclk_c), .mosi(mosi_w), .done(spi_done)
@@ -184,7 +199,7 @@ module dac_top (
     assign j3_out[6] = mbd_w[5];   // J3.7 G1  MBD6
     assign j3_out[7] = mbd_w[6];   // J3.8 G2  MBD7 (sign)
 
-    // ---- J3.13..J3.40: AK4499EX interface + spares (j3_hi[0] = J3.13) ----
+    // ---- J3.13..J3.29: AK4499EX interface + MUTEN (j3_hi[0] = J3.13) ----
     assign j3_hi[0]    = bck;        // J3.13 C2  BCK
     assign j3_hi[1]    = lrck;       // J3.14 B2  LRCK (unused by 4499)
     assign j3_hi[2]    = sdout;      // J3.15 F1  DIN
@@ -201,78 +216,7 @@ module dac_top (
     assign j3_hi[13]   = mbd_w[4];   // J3.26 H1  MBD5
     assign j3_hi[14]   = mbd_w[5];   // J3.27 J7  MBD6
     assign j3_hi[15]   = mbd_w[6];   // J3.28 K7  MBD7 (sign)
-    // ---- MUTEN pin FSM (rev F): hard mute only while the data is already zero ----
-    // loss: stream_ok low -> fade-out -> zeros -> MUTEN low (>=100 us)
-    // return: stream_ok stable -> MUTEN high at zero data -> ~0.2 ms -> fade-in
-    localparam [2:0] M_MUTED = 3'd0, M_UNMUTE = 3'd1, M_FADEIN = 3'd2,
-                     M_IDLE  = 3'd3, M_FADEOUT = 3'd4, M_FLUSH = 3'd5;
-    // rev G: pipeline (interp x128 + SDM + MBD) needs ~1.5 ms to bring zeros to the pins
-    localparam [15:0] FLUSH_TICKS    = 16'd128;  // 128/44.1k = 2.90 ms (>= 2x measured drain)
-    localparam [15:0] MUTE_MIN_TICKS = 16'd8;    // 8/44.1k = 181 us (> 100 us, DS p.35)
-    wire       gain_zero = (gain_r == 18'd0);
-    wire       gain_nom  = (gain_r == GAIN_NOM);
-
-    always @(posedge clk25) begin
-        if (rst) begin
-            mst <= M_MUTED; muten_r <= 1'b0; hold_cnt <= 16'd0;
-        end else begin
-            case (mst)
-            M_MUTED: begin                       // rev G: count fs ticks, not clocks
-                muten_r <= 1'b0;
-                if (spi_done && stream_ok && hold_cnt >= MUTE_MIN_TICKS) begin
-                    hold_cnt <= 16'd0;
-                    mst      <= M_UNMUTE;
-                end else if (fs_tick && hold_cnt != 16'hFFFF) begin
-                    hold_cnt <= hold_cnt + 16'd1;
-                end
-            end
-            M_UNMUTE: begin
-                muten_r <= 1'b1;
-                if (fs_tick) begin
-                    if (hold_cnt >= 16'd8) begin
-                        hold_cnt <= 16'd0;
-                        mst      <= M_FADEIN;
-                    end else begin
-                        hold_cnt <= hold_cnt + 16'd1;
-                    end
-                end
-            end
-            M_FADEIN: begin
-                muten_r <= 1'b1;
-                if (!stream_ok)  mst <= M_FADEOUT;
-                else if (gain_nom) mst <= M_IDLE;
-            end
-            M_IDLE: begin
-                muten_r <= 1'b1;
-                if (!stream_ok) mst <= M_FADEOUT;
-            end
-            M_FADEOUT: begin
-                muten_r <= 1'b1;                 // stay open while the fade is running
-                if (stream_ok) begin
-                    mst <= M_FADEIN;
-                end else if (gain_zero) begin
-                    hold_cnt <= 16'd0;
-                    mst      <= M_FLUSH;         // rev G: let the zeros reach the DAC first
-                end
-            end
-            M_FLUSH: begin                       // gain=0, MUTEN still high, pipeline drains
-                muten_r <= 1'b1;
-                if (stream_ok) begin
-                    mst <= M_FADEIN;             // no MUTEN toggle needed: data already zero
-                end else if (fs_tick) begin
-                    if (hold_cnt >= FLUSH_TICKS) begin
-                        muten_r  <= 1'b0;        // hard mute now really at zero output
-                        hold_cnt <= 16'd0;
-                        mst      <= M_MUTED;
-                    end else begin
-                        hold_cnt <= hold_cnt + 16'd1;
-                    end
-                end
-            end
-            default: mst <= M_MUTED;
-            endcase
-        end
-    end
+    // ---- MUTEN pin: owned by fade_muten (fade -> flush -> mute at zero output) ----
     assign j3_hi[16]    = muten_r;   // J3.29 L8  MUTEN pin
 
     // ---- diagnostic: input data activity (DIN != 0), sticky over 2^16 clk ----
@@ -314,15 +258,15 @@ module dac_top (
             end else act_cnt <= act_cnt + 16'd1;
         end
     end
-    // LA taps (fault hunt): stream_ok + sticky fault flags
-    assign j3_hi[20]    = stream_ok;      // J3.33 K9  ASRC open
-    assign j3_hi[21]    = dbg_status[13]; // J3.34 L9  locked
-    assign j3_hi[22]    = dbg_status[9];  // J3.35 K8  fs_ok
-    assign j3_hi[23]    = dbg_status[8];  // J3.36 J8  udf (sticky)
-    assign j3_hi[24]    = dbg_status[7];  // J3.37    ovf (sticky)
-    assign j3_hi[25]    = dbg_status[6];  // J3.38    late (sticky)
-    assign j3_hi[26]    = dbg_status[5];  // J3.39    rx_ovf (sticky)
-    assign j3_hi[27]    = dbg_status[4];  // J3.40    slot_err (sticky)
+    // LA taps (fault hunt) on J3.33..40; j3_dbg[0] = J3.33
+    assign j3_dbg[0]    = stream_ok;      // J3.33 K9  ASRC open
+    assign j3_dbg[1]    = dbg_status[13]; // J3.34 L9  locked
+    assign j3_dbg[2]    = dbg_status[9];  // J3.35 K8  fs_ok
+    assign j3_dbg[3]    = dbg_status[8];  // J3.36 J8  udf (sticky)
+    assign j3_dbg[4]    = dbg_status[7];  // J3.37 F6  ovf (sticky)
+    assign j3_dbg[5]    = dbg_status[6];  // J3.38 F7  late (sticky)
+    assign j3_dbg[6]    = dbg_status[5];  // J3.39 J10 rx_ovf (sticky)
+    assign j3_dbg[7]    = dbg_status[4];  // J3.40 J11 slot_err (sticky)
 
 
 
