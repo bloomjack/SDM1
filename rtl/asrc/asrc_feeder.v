@@ -9,7 +9,7 @@
 //             & !udf & !ovf & !late & !rx_ovf & !slot_err
 //    falls on the clock after ok_raw falls; rises only after ok_raw has been 1 for UP_TICKS
 //    fs ticks (hysteresis).
-//  fs_ok : DPC (16/P*2^40) within [DPC_MIN, DPC_MAX]  -> fs_in 32.8..103 kHz (rev 3 core
+//  fs_ok : DPC (16/P*2^40) within [DPC_MIN, DPC_MAX]  -> fs_in 32.8..200 kHz (rev 3 core
 //          has no pre-decimation; 96 kHz must stay muted).
 //  rx_ovf: a received word arrived while the cascade was not ready (word lost) - sticky,
 //          cleared on the next servo preset (rising edge of run).
@@ -24,7 +24,7 @@ module asrc_feeder #(
     parameter integer USE_GEARED = 0,            // open at lock; gear switch runs in the background
     parameter integer UP_TICKS   = 441,          // 10 ms of continuous ok before opening
     parameter [35:0]  DPC_MIN    = 36'd4900000000,   // ~32.8 kHz
-    parameter [35:0]  DPC_MAX    = 36'd16500000000,  // ~103 kHz (covers 88.2/96)
+    parameter [35:0]  DPC_MAX    = 36'd32000000000,  // ~200 kHz (covers 176.4/192)
     // servo parameters (hardware defaults; a tb may shorten them)
     parameter integer LOCK_N     = 2205,
     parameter integer GEAR_N     = 88200,
@@ -47,13 +47,80 @@ module asrc_feeder #(
     output wire        [15:0] dbg_status         // {ok_raw,run,locked,geared,timeout,rate_ok,
                                                  //  fs_ok,udf,ovf,late,rx_ovf,slot_err,4'b0}
 );
+    wire               drst;       // local datapath reset on a mode change
     // ---------------- receiver ----------------
     wire signed [25:0] smp;
     wire               sv, sch, frame, slot_err;
     wire [39:0]        ts;
-    asrc_rx_i2s rx(.clk(clk), .rst(rst), .bck_i(bck_i), .lrck_i(lrck_i), .din_i(din_i),
+    asrc_rx_i2s rx(.clk(clk), .rst(drst), .bck_i(bck_i), .lrck_i(lrck_i), .din_i(din_i),
         .sample(smp), .sample_valid(sv), .sample_ch(sch), .frame(frame), .ts(ts),
         .slot_err(slot_err));
+
+    wire               in_ready;   // chain readiness (declared early for the handshake)
+    // ---------------- 4:1 decimating front-end for fs > ~125 kHz ----------------
+    wire               d2a_valid, d2a_ch, d2b_valid, d2b_ch;
+    wire signed [25:0] d2a_data, d2b_data;
+    asrc_dec2 dec_a(.clk(clk), .rst(drst), .in_valid(sv), .in_data(smp), .in_ch(sch),
+        .out_valid(d2a_valid), .out_data(d2a_data), .out_ch(d2a_ch), .out_ready(1'b1));
+    asrc_dec2 dec_b(.clk(clk), .rst(drst), .in_valid(d2a_valid), .in_data(d2a_data), .in_ch(d2a_ch),
+        .out_valid(d2b_valid), .out_data(d2b_data), .out_ch(d2b_ch), .out_ready(in_ready));
+
+    reg  [39:0] ts_prev;
+    reg  [5:0]  fhi, flo;
+    reg         dmode;          // 1 = decimate by 4 (176.4/192k family)
+    reg  [1:0]  fdiv;
+    reg         frame4;
+    always @(posedge clk) begin
+        if (rst) begin
+            ts_prev <= 40'd0; fhi <= 6'd0; flo <= 6'd0; dmode <= 1'b0;
+            fdiv <= 2'd0;
+        end else begin
+            if (frame) begin
+                ts_prev <= ts;
+                if ((ts - ts_prev) < 40'd900) begin
+                    if (fhi != 6'd63) fhi <= fhi + 6'd1; flo <= 6'd0;
+                end else if ((ts - ts_prev) > 40'd1000) begin
+                    if (flo != 6'd63) flo <= flo + 6'd1; fhi <= 6'd0;
+                end else begin fhi <= 6'd0; flo <= 6'd0; end
+                if (fhi == 6'd63) dmode <= 1'b1;
+                if (flo == 6'd63) dmode <= 1'b0;
+                fdiv  <= fdiv + 2'd1;
+            end
+        end
+    end
+    wire               mx_valid = dmode ? d2b_valid : sv;
+    wire signed [25:0] mx_data  = dmode ? d2b_data  : smp;
+    wire               mx_ch    = dmode ? d2b_ch    : sch;
+    wire               mx_frame = dmode ? frame4    : frame;
+
+    // the decimated frame must be aligned to the data actually entering the core:
+    // count accepted dec2 words, pulse on every completed L/R pair
+    reg         tr_half;
+    always @(posedge clk) begin
+        frame4 <= 1'b0;
+        if (rst) begin
+            tr_half <= 1'b0;
+        end else if (d2b_valid && in_ready) begin
+            tr_half <= ~tr_half;
+            if (tr_half) frame4 <= 1'b1;
+        end
+    end
+
+    // a mode change invalidates the servo phase/rate estimate AND the ring write
+    // counter origin: restart the datapath locally so both start aligned
+    reg         dmode_q;
+    reg  [2:0]  mrq;
+    always @(posedge clk) begin
+        if (rst) begin
+            dmode_q <= 1'b0; mrq <= 3'd0;
+        end else begin
+            dmode_q <= dmode;
+            if (dmode != dmode_q) mrq <= 3'd7;
+            else if (mrq != 3'd0) mrq <= mrq - 3'd1;
+        end
+    end
+    assign drst = rst | (mrq != 3'd0);
+    wire               mx_frame_s = mx_frame;
 
     // ---------------- servo ----------------
     wire        win_go, run, locked, geared, rate_ok, timeout;
@@ -62,19 +129,19 @@ module asrc_feeder #(
     wire [35:0] dpc;
     wire signed [55:0] e_s, R_s;
     asrc_servo #(.LOCK_N(LOCK_N), .GEAR_N(GEAR_N), .ACQ_LOG2(ACQ_LOG2)) servo(
-        .clk(clk), .rst(rst), .frame(frame), .tick(tick),
+        .clk(clk), .rst(drst), .frame(mx_frame_s), .tick(tick),
         .win_go(win_go), .n_o(n_s), .mu_o(mu_s), .run(run), .locked(locked),
         .geared(geared), .rate_ok(rate_ok), .timeout(timeout), .e_o(e_s), .R_o(R_s),
         .dpc_o(dpc));
 
     // ---------------- core ----------------
     wire signed [25:0] yl, yr;
-    wire               yv, udf, ovf, late, in_ready;
+    wire               yv, udf, ovf, late;
     wire signed [15:0] slack_l;
     wire [7:0]         udf_n, ovf_n;
     wire               dbg_dense;
-    asrc_core_t core(.clk(clk), .rst(rst),
-        .in_valid(sv), .in_data(smp), .in_ch(sch), .in_ready(in_ready),
+    asrc_core_t core(.clk(clk), .rst(drst),
+        .in_valid(mx_valid), .in_data(mx_data), .in_ch(mx_ch), .in_ready(in_ready),
         .tick(tick), .win_go(win_go), .n_i(n_s), .mu_i(mu_s), .err_clr(1'b0), .en(run),
         .out_l(yl), .out_r(yr), .out_valid(yv), .udf(udf), .ovf(ovf), .late(late),
         .slack_l(slack_l), .udf_n(udf_n), .ovf_n(ovf_n), .dbg_dense(dbg_dense));
@@ -90,7 +157,7 @@ module asrc_feeder #(
             run_q  <= run;
             fs_ok  <= (dpc >= DPC_MIN) && (dpc <= DPC_MAX);
             if (run && !run_q)       rx_ovf <= 1'b0;           // cleared on every preset
-            else if (sv && !in_ready) rx_ovf <= 1'b1;          // word lost
+            else if (!dmode && sv && !in_ready) rx_ovf <= 1'b1;  // bypass word lost
             ok_raw <= run & locked & (geared | (USE_GEARED == 0)) & !timeout & rate_ok & fs_ok
                       & !udf & !ovf & !late & !rx_ovf & !slot_err;
             if (!ok_raw) begin
