@@ -6,12 +6,19 @@
 //  band-limited to fs_out/2, so this block also provides the anti-alias filtering the
 //  old chain never had (SPEC_ASRC_V2.md).
 //
-//  Schedule per tap (one read port each for coefficients and history, both registered):
+//  Schedule per tap, rev B (verifier, 2026-11-20). Both read ports are registered: an
+//  address presented on clock edge E is read by the RAM/ROM on edge E+1, its data can be
+//  latched on edge E+2. The coefficient port is used twice per tap (c0, c1):
 //
-//      S_ADDR  data for tap j is arriving (c0 = c[phase][j], x = hist[n0+j])
-//      S_CPT   latch c0, x;  address c1 = c[phase+1][j]
-//      S_MACA  latch c1;     A += c0*x;  address next tap (c0 and x)
-//      S_MACB  B += (c1-c0)*x;  next tap or finish
+//      (prev L3 / IDLE)  caddr <= c0(j) = cbase + j,  raddr <= n0 + j
+//      L0  caddr <= c1(j) = cbase + stride + j
+//      L1  c0_r <= c0(j),  x_r <= x(j)
+//      L2  c1_r <= c1(j),  A += c0*x
+//      L3  B += (c1-c0)*x;  caddr <= c0(j+1), raddr <= n0+j+1;  next tap or finish
+//
+//  rev A bugs (DC test could not see them, sum(c1-c0) = 0 for a constant input):
+//   * c1 was latched one clock too early (it captured c0 again);
+//   * the c1 address was cbase + stride WITHOUT + j (always tap 0 of phase+1, ~0).
 //
 //  Final: y = (A + (frac*B + 8)/16 + 2^16) >> 17, saturated to 26 bit.
 //  The phase is interpolated once per output, not per tap.
@@ -78,8 +85,7 @@ module asrc_fd (
     reg  [12:0]        cbase;
     reg  [8:0]         nsel;
 
-    localparam [2:0] S_IDLE = 3'd0, S_ADDR = 3'd1, S_CPT = 3'd2,
-                     S_MACA = 3'd3, S_MACB = 3'd4;
+    localparam [2:0] S_IDLE = 3'd0, S_L0 = 3'd1, S_L1 = 3'd2, S_L2 = 3'd3, S_L3 = 3'd4;
 
     wire signed [17:0] cdiff  = c1_r - c0_r;
     wire signed [43:0] prod_a = c0_r * x_r;
@@ -121,29 +127,31 @@ module asrc_fd (
                     j      <= 9'd0;
                     acc_a  <= 46'sd0;
                     acc_b  <= 46'sd0;
-                    st     <= S_ADDR;
+                    st     <= S_L0;
                 end
             end
 
-            S_ADDR: st <= S_CPT;               // registered read data is valid now
-
-            S_CPT: begin                       // latch c0, x
-                c0_r  <= c_rom;
-                x_r   <= x_q;
-                caddr <= cbase + stride;        // c1
-                st    <= S_MACA;
+            S_L0: begin                        // c0(j) address is in the ROM pipe
+                caddr <= cbase + stride + {4'd0, j};       // c1(j)
+                st    <= S_L1;
             end
 
-            S_MACA: begin                      // latch c1, A += c0*x
+            S_L1: begin                        // c0(j), x(j) valid
+                c0_r <= c_rom;
+                x_r  <= x_q;
+                st   <= S_L2;
+            end
+
+            S_L2: begin                        // c1(j) valid
                 c1_r  <= c_rom;
                 acc_a <= acc_a_n;
-                caddr <= cbase + {4'd0, j} + 13'd1;   // next tap: c0(j+1)
-                raddr <= {ch_r, (raddr[7:0] + 8'd1)};
-                st    <= S_MACB;
+                st    <= S_L3;
             end
 
-            S_MACB: begin                      // B += (c1-c0)*x
+            S_L3: begin                        // B += (c1-c0)*x
                 acc_b <= acc_b_n;
+                caddr <= cbase + {4'd0, j} + 13'd1;      // c0(j+1)
+                raddr <= {ch_r, (raddr[7:0] + 8'd1)};    // x(j+1)
                 if (j == nsel - 9'd1) begin
                     out_data  <= ysat;
                     out_valid <= 1'b1;
@@ -151,7 +159,7 @@ module asrc_fd (
                     st        <= S_IDLE;
                 end else begin
                     j  <= j + 9'd1;
-                    st <= S_ADDR;
+                    st <= S_L0;
                 end
             end
 
