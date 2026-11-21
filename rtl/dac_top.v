@@ -29,18 +29,24 @@
 `default_nettype none
 
 module dac_top #(
-    parameter integer MONITOR = 1      // 1 = bench: PCM5102A monitor (cic128 R=32 x2 +
+    parameter integer MONITOR = 1       // 1 = bench: PCM5102A monitor (cic128 R=32 x2 +
                                        // pcm_mon + i2s_tx). 0 = release: MBD -> AK4499EX
                                        // only. Release top = dac_rel_top.v (dac.gprj);
                                        // bench project = dac_bench.gprj (top = dac_top).
+                                       // MBD is FIXED dual-mono: bus A (L) on J4, bus B (R)
+                                       // on J6, CSN_A J3.18, CSN_B J5.5. One DAC populated =
+                                       // mono build (bus A); two = dual-mono.
 ) (
     input  wire       clk,
     input  wire       i2s_bck,     // I2S input from the transport (J3.30)
     input  wire       i2s_lrck,    //                              (J3.31)
     input  wire       i2s_din,     //                              (J3.32)
     output wire [7:0] j3_out,
-    output wire [16:0] j3_hi,      // J3.13 .. J3.29 (AK4499EX + MUTEN)
-    output wire [7:0]  j3_dbg      // J3.33 .. J3.40 (LA diagnostic taps)
+    output wire [16:0] j3_hi,      // J3.13 .. J3.29 (SPI + MUTEN; J3.21-28 parked)
+    output wire [7:0]  j3_dbg,     // J3.33 .. J3.40 (LA diagnostic taps)
+    output wire [7:0]  mbd_l,      // J4.5..12: BCK_L + MBD_L1..7
+    output wire [7:0]  mbd_r,      // J6.5..12: BCK_R + MBD_R1..7
+    output wire        csn_r       // J5.5: CSN chip R
 );
     wire gw_gnd = 1'b0;
     wire clk25, pll_lock;
@@ -62,6 +68,8 @@ module dac_top #(
     reg [1:0] lock_s;
     wire rst = ~lock_s[1];
     always @(posedge clk25) lock_s <= {lock_s[0], pll_lock};
+
+    // MBD mode is fixed: mono per chip, dual-mono buses (bus A=L, bus B=R).
 
     // ---- NCO removed: final path is external I2S -> ASRC ----
 
@@ -198,19 +206,22 @@ module dac_top #(
         assign mon_err = 1'b0;     // no monitor queue -> cannot overflow
     end endgenerate
 
-    // ---- AK4499EX MBD serializer (parallel to the I2S path) ----
-    wire              mbd_bck_w, mbd_lrck_w, mbd_ready;
-    wire signed [6:0] mbd_w;
-    mbd_out #(.HALF(10), .LRCK_BCK(128), .PHASE(0)) mbd (       // rev B: BCK 5.6448 MHz
-        .clk(clk25), .rst(rst), .k_valid(k_stb_l), .k_ch(k_ch), .k_code(k_out),
-        .k_ready(mbd_ready), .bck(mbd_bck_w), .lrck(mbd_lrck_w), .mbd(mbd_w), .ovf(mbd_ovf)
+    // ---- AK4499EX MBD serializer (fixed dual-mono) ----
+    wire              mbd_bck_w, mbd_bck_b_w, mbd_lrck_w, mbd_ready;
+    wire signed [6:0] mbd_w, mbd_b_w;
+    mbd_out #(.HALF(10), .LRCK_BCK(128), .PHASE(0)) mbd (       // BCK 5.6448 MHz
+        .clk(clk25), .rst(rst),
+        .k_valid(k_valid), .k_ch(k_ch), .k_code(k_out),
+        .k_ready(mbd_ready), .bck(mbd_bck_w), .bck_b(mbd_bck_b_w), .lrck(mbd_lrck_w),
+        .mbd(mbd_w), .mbd_b(mbd_b_w), .ovf(mbd_ovf)
     );
 
-    // ---- AK4499EX control (SPI) ----
-    wire pd_n, cs_n, sclk_c, mosi_w;
-    spi_init #(.HP(14)) spi (                          // rev B: CCLK 4.03 MHz
+    // ---- AK4499EX control (SPI): fixed two chips, MONO bytes ----
+    wire pd_n, cs_n, cs_n_b_w, sclk_c, mosi_w;
+    spi_init #(.HP(14)) spi (                          // CCLK 4.03 MHz
         .clk(clk25), .rst(rst),
-        .pd_n(pd_n), .cs_n(cs_n), .sclk(sclk_c), .mosi(mosi_w), .done(spi_done)
+        .pd_n(pd_n), .cs_n(cs_n), .cs_n_b(cs_n_b_w),
+        .sclk(sclk_c), .mosi(mosi_w), .done(spi_done)
     );
 
     // ---- necessary signals only: I2S to DAC + SPI + LOCK ----
@@ -236,14 +247,15 @@ module dac_top #(
     assign j3_hi[5]    = cs_n;       // J3.18 E1  CSN
     assign j3_hi[6]    = sclk_c;     // J3.19 D1  CCLK
     assign j3_hi[7]    = mosi_w;     // J3.20 E3  CDTI
-    assign j3_hi[8]    = mbd_bck_w;  // J3.21 J2  MBD BCK (5.6448 MHz = 128*fs)
-    assign j3_hi[9]    = mbd_w[0];   // J3.22 J1  MBD1 (LSB)
-    assign j3_hi[10]   = mbd_w[1];   // J3.23 H4  MBD2
-    assign j3_hi[11]   = mbd_w[2];   // J3.24 G4  MBD3
-    assign j3_hi[12]   = mbd_w[3];   // J3.25 H2  MBD4
-    assign j3_hi[13]   = mbd_w[4];   // J3.26 H1  MBD5
-    assign j3_hi[14]   = mbd_w[5];   // J3.27 J7  MBD6
-    assign j3_hi[15]   = mbd_w[6];   // J3.28 K7  MBD7 (sign)
+    // J3.21-28 (old single-chip MBD bus) are parked at 0: the MBD goes to J4/J6.
+    assign j3_hi[8]    = 1'b0;      // J3.21 J2
+    assign j3_hi[9]    = 1'b0;      // J3.22 J1
+    assign j3_hi[10]   = 1'b0;      // J3.23 H4
+    assign j3_hi[11]   = 1'b0;      // J3.24 G4
+    assign j3_hi[12]   = 1'b0;      // J3.25 H2
+    assign j3_hi[13]   = 1'b0;      // J3.26 H1
+    assign j3_hi[14]   = 1'b0;      // J3.27 J7
+    assign j3_hi[15]   = 1'b0;      // J3.28 K7
     // ---- MUTEN pin: owned by fade_muten (fade -> flush -> mute at zero output) ----
     assign j3_hi[16]    = muten_r;   // J3.29 L8  MUTEN pin
 
@@ -256,6 +268,27 @@ module dac_top #(
     assign j3_dbg[5]    = dbg_status[6];  // J3.38 F7  late (sticky)
     assign j3_dbg[6]    = dbg_status[5];  // J3.39 J10 rx_ovf (sticky)
     assign j3_dbg[7]    = dbg_status[4];  // J3.40 J11 slot_err (sticky)
+
+    // ---- fixed dual-mono: bus A (L) on J4.5..12, bus B (R) on J6.5..12 -----------
+    // J4.5  C11_IOL5A  BCK_L      J4.6  C10_IOL5B  L1 (LSB)   ... J4.12 G10_IOT7B  L7
+    // J6.5  H5_IOT61A  BCK_R      J6.6  J5_IOT61B  R1 (LSB)   ... J6.12 G5_IOT72B  R7
+    assign mbd_l[0] = mbd_bck_w;
+    assign mbd_l[1] = mbd_w[0];
+    assign mbd_l[2] = mbd_w[1];
+    assign mbd_l[3] = mbd_w[2];
+    assign mbd_l[4] = mbd_w[3];
+    assign mbd_l[5] = mbd_w[4];
+    assign mbd_l[6] = mbd_w[5];
+    assign mbd_l[7] = mbd_w[6];
+    assign mbd_r[0] = mbd_bck_b_w;
+    assign mbd_r[1] = mbd_b_w[0];
+    assign mbd_r[2] = mbd_b_w[1];
+    assign mbd_r[3] = mbd_b_w[2];
+    assign mbd_r[4] = mbd_b_w[3];
+    assign mbd_r[5] = mbd_b_w[4];
+    assign mbd_r[6] = mbd_b_w[5];
+    assign mbd_r[7] = mbd_b_w[6];
+    assign csn_r    = cs_n_b_w;                        // J5.5 L5: CSN chip R
 
 
 

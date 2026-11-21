@@ -133,38 +133,59 @@ if rc == 0:
 else:
     rec('T6 top dt_dbg dumps+header', False, log.strip()[-200:])
 
-# ---------------- T9: MBD serializer protocol (MONO, L stream) ----------------
-# mbd_out is used in mono mode (STME=0): one 7-bit code per BCK period, L codes only.
-# The bench dumps what the DAC-side receiver latches on every BCK rise; the first BCK
-# period after reset can precede the first popped code, so a small alignment offset
-# is searched and then the whole 32768-code stream must match exactly.
+# ---------------- T9: MBD serializer protocol (fixed dual-mono) ----------------
+# mbd_out always drives two mono buses: bus A (L) and bus B (R), one 7-bit code per
+# BCK period each. The bench models the DAC receiver on the rising edge; the first
+# period after reset can precede the first popped pair, so a small alignment offset
+# is searched and then the whole 32768-code stream must match on both buses.
 rc, log = build('t_mbd.vvp', ['mbd_out.v', 'tb_mbd_out.v'])
 if rc == 0:
     rc, log = vvp('t_mbd.vvp', timeout=1800)
     try:
-        rx = [int(x) for x in open(os.path.join(RTL, 'mbd_rx_l.txt')).read().split()]
-        kl_e = [int(x) for x in open(os.path.join(RTL, 'k_l_exp.txt'))]
+        def rd(name):
+            return [int(x) for x in open(os.path.join(RTL, name)).read().split()]
 
         def s8(v):
             v &= 0xFF
             return v - 256 if v >= 128 else v
 
-        exp = [s8(v) for v in kl_e]
-        best = None
-        for off in range(0, 5):
-            n = min(len(rx) - off, len(exp))
-            if n < 32768:
-                continue
-            mism = sum(1 for i in range(n) if rx[off + i] != exp[i])
-            if best is None or mism < best[1]:
-                best = (off, mism, n)
-        ok = best is not None and best[1] == 0
-        rec('T9 MBD serializer (mono L)', ok,
-            'rx=%d off=%s mism=%s' % (len(rx), best[0] if best else '-', best[1] if best else '-'))
+        def check(rx_name, exp):
+            rx = rd(rx_name)
+            best = None
+            for off in range(0, 5):
+                n = min(len(rx) - off, len(exp))
+                if n < 32768:
+                    continue
+                mism = sum(1 for i in range(n) if rx[off + i] != exp[i])
+                if best is None or mism < best[1]:
+                    best = (off, mism, n)
+            return rx, best
+
+        kl_e = [s8(v) for v in rd('k_l_exp.txt')]
+        kr_e = [s8(v) for v in rd('k_r_exp.txt')]
+        ra = check('mbd_rx_a.txt', kl_e)
+        rb = check('mbd_rx_b.txt', kr_e)
+        ok = all(b is not None and b[1] == 0 for _, b in (ra, rb))
+        rec('T9 MBD serializer (dual A=L, B=R)', ok,
+            'busA %d/%s | busB %d/%s' % (
+                len(ra[0]), ra[1][0] if ra[1] else '-',
+                len(rb[0]), rb[1][0] if rb[1] else '-'))
     except Exception as e:  # noqa: BLE001
-        rec('T9 MBD serializer (mono L)', False, repr(e))
+        rec('T9 MBD serializer (dual A=L, B=R)', False, repr(e))
 else:
-    rec('T9 MBD serializer (mono L)', False, log.strip()[-200:])
+    rec('T9 MBD serializer (dual A=L, B=R)', False, log.strip()[-200:])
+
+# ---------------- T26: SPI init, fixed dual-mono (two CSNs) -------------
+# The same 4-frame MONO sequence must be written to chip L (CSN J3.18) and chip R
+# (CSN J5.5). The bench decodes the frames per CSN and checks the exact bytes.
+rc, log = build('t_spi_mode.vvp', ['spi_init.v', 'tb_spi_mode.v'])
+if rc == 0:
+    rc, log = vvp('t_spi_mode.vvp')
+    ok = 'RESULT: PASS' in log
+    det = ([l for l in log.splitlines() if l.startswith('CHIP-R')] or ['no frames'])[-1]
+    rec('T26 SPI dual-mono chip L/R', ok, det[:110])
+else:
+    rec('T26 SPI dual-mono chip L/R', False, log.strip()[-200:])
 
 # ---------------- T10: I2S TX frame (Philips receiver model) ----------------
 rc, log = build('t_i2stx.vvp', ['i2s_tx.v', 'tb_i2s_tx.v'], defines=['-DDIV=16'])
@@ -403,15 +424,19 @@ if rc == 0:
 else:
     rec('T24 servo divider split', False, log.strip()[-200:])
 
-# ---------------- T22: SRC4192 matrix, slice 1 (M7 flatness + M8 alias) --------------
-# REPORT_ASRC_vs_SRC4192 §9.5 requires this first: M8 must show 121 dB (HB191) and ~88 dB
-# (dec2 rev C), otherwise stop. M1-M6/M9-M12 need the full-chain bit-exact model with
-# hardware servo parameters (2 s per point) and are slice 2; FIX runs after §6.1-6.2.
+# ---------------- T22: SRC4192 matrix (T0 golden port + M7 flatness + M8 alias + M1) -----
+# REPORT_ASRC_vs_SRC4192 §9.5 requires M8 first: 121 dB (HB191, bench) and -142.8 dB
+# (dec2 rev D). Slice 2 adds T0 (golden SDM port bit-exact) and M1 (THD+N at 0 dBFS) on
+# the bit-exact SDM. M12 spurs are in the matrix (PASS); M12 low-level (noise modulation
+# 1.2 dB, level error 1.1 dB below -120 dBFS) is an OPEN item and not in T22 until decided.
+# M6/M9/M11 need the full-chain model (slice 3); M6 on the SDM alone fails below -120 dBFS
+# (README_VERIFY §0.9, open decision).
 r22 = subprocess.run([sys.executable, 'src4192_matrix.py', '--cfg', 'CUR',
-                      '--test', 'M7,M8', '--fast'],
-                     cwd=asrc_dir, capture_output=True, text=True)
+                      '--test', 'T0,M1,M7,M8', '--fast', '--no-png', '--no-report'],
+                     cwd=asrc_dir, capture_output=True, text=True,
+                     encoding='utf-8', errors='replace')
 o22 = (r22.stdout or '') + (r22.stderr or '')
-rec('T22 SRC4192 matrix M7+M8', 'RESULT: PASS' in o22,
+rec('T22 SRC4192 matrix T0+M1+M7+M8', 'RESULT: PASS' in o22,
     ([l for l in o22.splitlines() if l.startswith('M8')] or ['no summary'])[-1][:110])
 
 # ---------------- T19: asrc_dec2 on tones (verifier 2026-11-21) ----------------

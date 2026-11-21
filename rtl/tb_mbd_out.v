@@ -1,21 +1,16 @@
-// MBD serializer protocol test, MONO mode (STME=0) - the mode dac_top actually uses:
-// one 7-bit code per BCK period, only L codes (k_valid = k_stb_l).
-// The bench acts as the AK4499EX mono receiver: it samples MBD on every BCK rising
-// edge and dumps the sequence for the Python checker (T9 in regression.py).
-//
-// The feeder runs at exactly one code per BCK period (2*HALF clk): this is the rate
-// the real chain produces (128 codes per PCM on the MS=10 grid). The first BCK period
-// after reset can be emitted before the first code is popped, so the checker searches
-// a small alignment offset and then requires the whole 32768-code stream to match.
-//
-// Old version (stereo DDR: L on the low half, R on the high half) tested a mode that
-// mbd_out no longer implements, so it was red for reasons unrelated to the RTL.
+// MBD serializer protocol test: FIXED DUAL-MONO.
+//   bus A (L) and bus B (R), one 7-bit code per BCK period each; both codes are
+//   held for the whole period and latched by the DAC on the rising edge.
+// The producer feeds exactly one L and one R per BCK period (2 codes / 2*HALF clk):
+// this is the rate the real chain produces (128 codes per PCM on the MS=10 grid).
+// The first period after reset can precede the first popped pair, so the Python
+// checker (T9) searches a small alignment offset and then requires the whole
+// 32768-code stream to match on both buses.
 `timescale 1ns/1ps
 
 module tb_mbd_out;
-    localparam integer HALF = 2;         // product value is 10; 2 keeps the sim short
+    localparam integer HALF = 4;         // product is 10; 4 is the minimum for the 3-cycle FIFO read latency
     localparam integer LRCK_BCK = 128;
-    localparam integer GAP = 2 * HALF;   // clocks per BCK period
 
     reg clk = 0;
     always #5 clk = ~clk;
@@ -25,66 +20,74 @@ module tb_mbd_out;
     reg        k_ch = 0;
     reg signed [7:0] k_code = 0;
     wire       k_ready;
-    wire       bck, lrck;
-    wire signed [6:0] mbd;
+    wire       bck, bck_b, lrck;
+    wire signed [6:0] mbd_a, mbd_b;
+    wire       ovf;
 
     mbd_out #(.HALF(HALF), .LRCK_BCK(LRCK_BCK)) dut (
-        .clk(clk), .rst(rst), .k_valid(k_valid), .k_ch(k_ch), .k_code(k_code),
-        .k_ready(k_ready), .bck(bck), .lrck(lrck), .mbd(mbd)
+        .clk(clk), .rst(rst),
+        .k_valid(k_valid), .k_ch(k_ch), .k_code(k_code),
+        .k_ready(k_ready), .bck(bck), .bck_b(bck_b), .lrck(lrck),
+        .mbd(mbd_a), .mbd_b(mbd_b), .ovf(ovf)
     );
 
     reg signed [7:0] kl [0:32767];
-    integer i, nl = 0, fi, r, yi, stalls = 0;
-    integer fl;
-    integer seen = 0, wr = 0;
-
-    always @(posedge clk) if (!rst) begin
-        if (k_valid) seen = seen + 1;
-        if (k_valid && !dut.full) wr = wr + 1;
-    end
+    reg signed [7:0] kr [0:32767];
+    integer i, r, yi, gl, gr;
+    integer na = 0, nb = 0;
+    integer fa, fb;
 
     initial begin
-        fi = $fopen("k_l_exp.txt", "r");
-        for (i = 0; i < 32768; i = i + 1) begin r = $fscanf(fi, "%d\n", yi); kl[i] = yi[7:0]; end
-        $fclose(fi);
+        gl = $fopen("k_l_exp.txt", "r");
+        for (i = 0; i < 32768; i = i + 1) begin r = $fscanf(gl, "%d\n", yi); kl[i] = yi[7:0]; end
+        $fclose(gl);
+        gr = $fopen("k_r_exp.txt", "r");
+        for (i = 0; i < 32768; i = i + 1) begin r = $fscanf(gr, "%d\n", yi); kr[i] = yi[7:0]; end
+        $fclose(gr);
 
-        fl = $fopen("mbd_rx_l.txt", "w");
+        fa = $fopen("mbd_rx_a.txt", "w");
+        fb = $fopen("mbd_rx_b.txt", "w");
 
         repeat (4) @(posedge clk);
         @(negedge clk);
         rst = 0;
 
         for (i = 0; i < 32768; i = i + 1) begin
-            while (!k_ready) begin @(negedge clk); stalls = stalls + 1; end
-            k_ch    = 1'b0;
+            while (!k_ready) @(negedge clk);
+            k_ch    = 1'b0;                     // L -> bus A
             k_code  = kl[i];
             k_valid = 1'b1;
             @(negedge clk);
             k_valid = 1'b0;
-            repeat (GAP - 1) @(negedge clk);   // one code per BCK period
+            repeat (HALF - 1) @(negedge clk);
+            k_ch    = 1'b1;                     // R -> bus B
+            k_code  = kr[i];
+            k_valid = 1'b1;
+            @(negedge clk);
+            k_valid = 1'b0;
+            repeat (HALF - 1) @(negedge clk);
         end
         k_valid = 0;
-        repeat (8) @(negedge clk);             // let the last slot drain
-        $fclose(fl);
-        $display("fed=%0d rx=%0d stalls=%0d writes=%0d", i, nl, stalls, wr);
+        repeat (10) @(negedge clk);              // let the last slots drain
+        $fclose(fa); $fclose(fb);
+        $display("fed=%0d busA=%0d busB=%0d ovf=%0d", i, na, nb, ovf);
         $finish;
     end
 
-    // mono receiver: the code is valid for the whole BCK period, latch on the rise
-    reg prev_bck = 1'b1;
-    always @(negedge clk) begin
-        if (!rst && (bck !== prev_bck)) begin
-            prev_bck = bck;
-            if (bck == 1'b1) begin
-                $fdisplay(fl, "%0d", mbd);
-                nl = nl + 1;
-            end
+    reg prev = 1'b1;
+    always @(negedge clk) if (!rst) begin
+        prev <= bck;
+        if (bck && !prev) begin
+            $fdisplay(fa, "%0d", mbd_a);         // bus A = L
+            $fdisplay(fb, "%0d", mbd_b);         // bus B = R
+            na = na + 1;
+            nb = nb + 1;
         end
     end
 
     initial begin
-        #20000000;
-        $display("TIMEOUT rx=%0d", nl);
+        #30000000;
+        $display("TIMEOUT busA=%0d busB=%0d", na, nb);
         $finish;
     end
 endmodule

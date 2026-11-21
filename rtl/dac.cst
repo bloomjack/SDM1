@@ -80,3 +80,50 @@ IO_LOC "i2s_lrck" K10;
 IO_PORT "i2s_lrck" IO_TYPE=LVCMOS33 PULL_MODE=UP;
 IO_LOC "i2s_din" L10;
 IO_PORT "i2s_din" IO_TYPE=LVCMOS33 PULL_MODE=UP;
+
+// J3.9 (B3) is free: there is no MBD mode strap (fixed mono/dual-mono).
+
+// ============================================================================
+// Dual-mono (dac_dual_top, MBD_DUAL=1): bus L on J4, bus R on J6, CSN_R on J5.
+// The single-chip release drives these outputs low (mbd_l/mbd_r) / high (csn_r);
+// the pins are the same, so one CST serves both projects.
+// J4.5..12  = C11 C10 B11 B10 D11 D10 G11 G10  (BCK_L + L1..L7)
+// J6.5..12  = H5  J5  H8  H7  G7  G8  F5  G5   (BCK_R + R1..R7)
+// J5.5      = L5                                (CSN chip R)
+// ============================================================================
+IO_LOC "mbd_l[0]" C11;
+IO_PORT "mbd_l[0]" IO_TYPE=LVCMOS33;
+IO_LOC "mbd_l[1]" C10;
+IO_PORT "mbd_l[1]" IO_TYPE=LVCMOS33;
+IO_LOC "mbd_l[2]" B11;
+IO_PORT "mbd_l[2]" IO_TYPE=LVCMOS33;
+IO_LOC "mbd_l[3]" B10;
+IO_PORT "mbd_l[3]" IO_TYPE=LVCMOS33;
+IO_LOC "mbd_l[4]" D11;
+IO_PORT "mbd_l[4]" IO_TYPE=LVCMOS33;
+IO_LOC "mbd_l[5]" D10;
+IO_PORT "mbd_l[5]" IO_TYPE=LVCMOS33;
+IO_LOC "mbd_l[6]" G11;
+IO_PORT "mbd_l[6]" IO_TYPE=LVCMOS33;
+IO_LOC "mbd_l[7]" G10;
+IO_PORT "mbd_l[7]" IO_TYPE=LVCMOS33;
+
+IO_LOC "mbd_r[0]" H5;
+IO_PORT "mbd_r[0]" IO_TYPE=LVCMOS33;
+IO_LOC "mbd_r[1]" J5;
+IO_PORT "mbd_r[1]" IO_TYPE=LVCMOS33;
+IO_LOC "mbd_r[2]" H8;
+IO_PORT "mbd_r[2]" IO_TYPE=LVCMOS33;
+IO_LOC "mbd_r[3]" H7;
+IO_PORT "mbd_r[3]" IO_TYPE=LVCMOS33;
+IO_LOC "mbd_r[4]" G7;
+IO_PORT "mbd_r[4]" IO_TYPE=LVCMOS33;
+IO_LOC "mbd_r[5]" G8;
+IO_PORT "mbd_r[5]" IO_TYPE=LVCMOS33;
+IO_LOC "mbd_r[6]" F5;
+IO_PORT "mbd_r[6]" IO_TYPE=LVCMOS33;
+IO_LOC "mbd_r[7]" G5;
+IO_PORT "mbd_r[7]" IO_TYPE=LVCMOS33;
+
+IO_LOC "csn_r" L5;
+IO_PORT "csn_r" IO_TYPE=LVCMOS33;
