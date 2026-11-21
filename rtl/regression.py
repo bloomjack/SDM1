@@ -289,20 +289,21 @@ for _a, _sg, _v in _e:
 _ok = (_rows.get(0) == (1 << 22)) and all(_rows.get(_m) == 0 for _m in range(1, 6))
 _t11.append(('asrc_lag_coef rows', _ok and len(_rows) == 6, 'rows=%s' % sorted(_rows.items())))
 
-# asrc_dec2: 63-tap symmetric halfband, pairs fold x2 + centre = 2^17
-_e = _rom_entries(io.open(os.path.join(RTL, 'asrc', 'asrc_dec2.v'), encoding='utf-8').read(),
-                  r"6'd(\d+)\s*:\s*coef\s*=\s*(-?)\s*18'sd(\d+)")
+# asrc_dec2 rev D (§6.1): 43-tap symmetric halfband, pairs fold x2 + centre = 2^26 (Q1.26)
+_e = _rom_entries(io.open(os.path.join(RTL, 'asrc', 'dec2_coef.v'), encoding='utf-8').read(),
+                  r"6'd(\d+)\s*:\s*c\s*=\s*(-?)\s*27'sd(\d+)")
 _d = {a: sg * v for a, sg, v in _e}
-_total = 2 * sum(v for a, v in _d.items() if a != 31) + _d.get(31, 0)
-_t11.append(('asrc_dec2 (2^17)', _total == (1 << 17),
-             'sum=%d (2^17=%d, %+d)' % (_total, 1 << 17, _total - (1 << 17))))
+_total = 2 * sum(v for a, v in _d.items() if a != 21) + _d.get(21, 0)
+_t11.append(('asrc_dec2 (2^26)', _total == (1 << 26),
+             'sum=%d (2^26=%d, %+d)' % (_total, 1 << 26, _total - (1 << 26))))
 
 _bad = [n for n, ok, _ in _t11 if not ok]
 rec('T11 coefficient ROM sums', not _bad,
     'ok=%d/%d%s' % (len(_t11) - len(_bad), len(_t11), ('  BAD: ' + ','.join(_bad)) if _bad else ''))
 
 # ---------------- T12: asrc_dec2 DC gain (would catch a wrong tap sign) ----------------
-rc, log = build('t_dec2dc.vvp', ['asrc/asrc_dec2.v', 'asrc/tb_dec2_dc.v'], defines=['-g2012'])
+rc, log = build('t_dec2dc.vvp', ['asrc/asrc_dec2.v', 'asrc/dec2_coef.v', 'asrc/tb_dec2_dc.v'],
+                defines=['-g2012'])
 if rc == 0:
     rc, log = vvp('t_dec2dc.vvp', timeout=1800)
     rec('T12 asrc_dec2 DC gain', 'DC GAIN = 1.000  PASS' in log,

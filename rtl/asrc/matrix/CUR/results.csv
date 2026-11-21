@@ -1,5 +1,5 @@
 test,metric,value,criterion,pass,method
 M7,"ј„’ 0..20 к√ц, мин/макс, дЅ",-0.0000 / +0.0000,abs(x) <= 0.001,True,bit-exact (asrc_tick_model + Ћагранж)
 M8,"HB191 стопбэнд 24.1..44.1 к√ц, дЅ",-121.3,<= -121 (FIX <= -136.9),True,analytic (hb_dec_coef sel 1)
-M8,"dec2 стопбэнд 76..96 к√ц при 192k, дЅ",-87.7,<= -85 (FIX <= -144),True,analytic (asrc_dec2 63 taps)
-M8,"dec2 RTL: 80 к√ц -> 16000 √ц, дЅн",-98.2,<= -90,True,RTL sim (iverilog)
+M8,"dec2 стопбэнд 76..96 к√ц при 192k, дЅ",-142.8,<= -140 (rev D),True,analytic (dec2_coef 43 taps)
+M8,"dec2 RTL: 80 к√ц -> 16000 √ц, дЅн",-143.2,<= -140,True,RTL sim (iverilog)
