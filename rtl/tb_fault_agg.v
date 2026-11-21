@@ -3,6 +3,7 @@
 //
 //   1. reset: no fault
 //   2. a WARN source (core_late) raises level=1 and NOT kill, but is recorded in src
+//   2b. mon_err (monitor queue overflow) is warn only and NOT recorded in src
 //   3. a CRITICAL source (dt_ovf) raises kill within 2 clocks and level=2
 //   4. kill is held KILL_HOLD ticks after the last critical event, then released
 //   5. modulator clamp pulses fill the leaky bucket: SAT_LIMIT pulses -> critical
@@ -18,7 +19,7 @@ module tb_fault_agg;
     reg tick = 0;
     reg run = 0;
     reg core_udf = 0, core_ovf = 0, core_late = 0, rx_ovf = 0, slot_err = 0;
-    reg dt_ovf = 0, mbd_ovf = 0, sdm_sat = 0;
+    reg dt_ovf = 0, mbd_ovf = 0, sdm_sat = 0, mon_err = 0;
 
     wire       kill;
     wire [1:0] level;
@@ -31,7 +32,7 @@ module tb_fault_agg;
         .clk(clk), .rst(rst), .tick(tick), .run(run),
         .core_udf(core_udf), .core_ovf(core_ovf), .core_late(core_late),
         .rx_ovf(rx_ovf), .slot_err(slot_err),
-        .dt_ovf(dt_ovf), .mbd_ovf(mbd_ovf), .sdm_sat(sdm_sat),
+        .dt_ovf(dt_ovf), .mbd_ovf(mbd_ovf), .sdm_sat(sdm_sat), .mon_err(mon_err),
         .kill(kill), .level(level), .src(src)
     );
 
@@ -67,6 +68,14 @@ module tb_fault_agg;
         wait_ticks(2);
 
         if (kill !== 1'b0 || level !== 2'd0 || src !== 8'd0) fail("reset state not clean");
+
+        // ---- monitor queue overflow: warn only, not recorded ----
+        @(negedge clk); mon_err = 1;
+        @(negedge clk); mon_err = 0;
+        wait_ticks(2);
+        if (kill !== 1'b0)                fail("mon_err raised kill");
+        if (level !== 2'd1)               fail("mon_err did not raise level=1");
+        if (src !== 8'd0)                 fail("mon_err must not be recorded in src (8 bits full)");
 
         // ---- warn source: level 1, no kill, recorded ----
         @(negedge clk); core_late = 1;

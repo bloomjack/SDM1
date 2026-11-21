@@ -107,6 +107,7 @@ module hb_stage #(
     // same as before: (x26 * gain + 65536) >>> 17, saturated to 26 bit.
     reg [AWX-1:0]     wa_d;
     reg               wch_d;
+    reg signed [25:0] gs_r;                        // SCALE=1: scaled sample, registered
     // SCALE=1: the product was registered in p_r during S_9, so this path is
     // register -> add/shift/saturate -> BSRAM (no multiplier in the write path).
     wire signed [44:0] gsh   = (p_r + 45'sd65536) >>> 17;
@@ -123,13 +124,17 @@ module hb_stage #(
                 memb0[wpw_i] <= in_data;
             end
         end
-        if (st == 4'd10) begin                    // SCALE=1: scaled sample written here
+        // rev H7b (verifier): gated by SCALE. Without it the synthesizer cannot prove that
+        // st never reaches 10 in SCALE=0 stages and keeps a second write source in ALL seven
+        // stages: DSP output -> round/saturate -> BSRAM DI (H7a worst path: s3, 8.87 ns).
+        // The value is registered (gs_r, S_10) and written in S_11: register -> BSRAM.
+        if (SCALE && st == 4'd11) begin
             if (wch_d) begin
-                mema1[wa_d] <= gsatv;
-                memb1[wa_d] <= gsatv;
+                mema1[wa_d] <= gs_r;
+                memb1[wa_d] <= gs_r;
             end else begin
-                mema0[wa_d] <= gsatv;
-                memb0[wa_d] <= gsatv;
+                mema0[wa_d] <= gs_r;
+                memb0[wa_d] <= gs_r;
             end
         end
     end
@@ -143,11 +148,14 @@ module hb_stage #(
     end
 
     // ---- MAC datapath ----
-    // ONE multiply expression: in S_9 the operands are the fade (in_data x gain), in the
-    // MAC loop they are (s_r x c_r). Muxing the operands - instead of writing a second
-    // '*' expression - is what lets the synthesizer keep a single MULTALU27X18 here.
-    wire signed [26:0]  ma      = (st == 4'd9) ? {{1{in_data[25]}}, in_data} : s_r;
-    wire signed [17:0]  mb      = (st == 4'd9) ? gain : c_r;
+    // ONE multiply expression, no operand mux (rev H7a, verifier 2026-11-21):
+    // SCALE=1 latches the sample and the gain into s_r/c_r IN THE ACCEPT CYCLE (st 0),
+    // and S_9 multiplies s_r*c_r like any MAC step. rev H7 read in_data/gain in S_9,
+    // one clock after the handshake: dac_top switches feed_pcm to R right after L is
+    // accepted (pend_l clears), so the L history was written with R's sample (both
+    // channels = R). The tb (T5) held pcm stable after valid and could not see it.
+    wire signed [26:0]  ma      = s_r;
+    wire signed [17:0]  mb      = c_r;
     wire signed [26:0]  xsum   = {{1{doa[25]}}, doa} + {{1{dob[25]}}, dob};
     wire signed [8:0]   c_a = {1'b0, c_r[7:0]};        // 0..255
     wire signed [9:0]   c_b = c_r[17:8];              // -512..511
@@ -183,18 +191,24 @@ module hb_stage #(
                     if (SCALE) begin
                         wa_d  <= wpw_i;          // write address of the incoming sample
                         wch_d <= in_ch;
+                        s_r   <= {in_data[25], in_data};   // latch NOW (handshake cycle)
+                        c_r   <= gain;                      // gain of this sample
                         st    <= 4'd9;           // gain multiply first (same DSP)
                     end else begin
                         st <= 4'd1;
                     end
                 end
             end
-            4'd9: begin                             // SCALE=1: p_r = in_data * gain
+            4'd9: begin                             // SCALE=1: p_r = s_r * c_r (sample x gain)
                 p_r <= p_comb;                      // through the shared multiplier
                 pv  <= 1'b0;
                 st  <= 4'd10;
             end
-            4'd10: st <= 4'd1;                      // scaled sample is written this cycle
+            4'd10: begin                            // SCALE=1: round/saturate -> gs_r
+                gs_r <= gsatv;
+                st   <= 4'd11;
+            end
+            4'd11: st <= 4'd1;                      // gs_r written to the history this cycle
             4'd1: begin                             // read for j = 0 issued; fetch coef(0)
                 c_r <= coef;
                 st  <= 4'd2;

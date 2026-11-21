@@ -31,5 +31,7 @@
         <File path="asrc/asrc_coef_1.v" type="file.verilog" enable="1"/>
         <File path="asrc/asrc_coef_2.v" type="file.verilog" enable="1"/>
         <File path="asrc/asrc_coef_3.v" type="file.verilog" enable="1"/>
-        <File path="asrc/asrc_coef_4.v" type="file.verilog" enable="1"/>    </FileList>
+        <File path="asrc/asrc_coef_4.v" type="file.verilog" enable="1"/>
+        <File path="asrc/hb_dec_coef.v" type="file.verilog" enable="1"/>
+        <File path="asrc/pcm_mon.v" type="file.verilog" enable="1"/>    </FileList>
 </Project>

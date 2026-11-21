@@ -2,7 +2,9 @@
 """STA gate for the 112.896 MHz build.
 
 Parses impl/pnr/sdm_dbg.tr produced by Gowin PnR and checks:
-  * Fmax >= 112.892 MHz (the DAC chain needs exactly 112.896 MHz fabric)
+  * Fmax >= REQ_MHZ, where REQ_MHZ comes from the *effective* period including the PLL
+    jitter modelled by `set_clock_uncertainty 0.150` in i2s.sdc (rev H7b F3):
+    period 8.858 ns, effective 8.708 ns -> 114.836 MHz
   * setup/hold TNS == 0 and no violating endpoints
   * margin >= WARN_MARGIN_PCT (default 5 %) is reported as a warning only
 
@@ -13,7 +15,9 @@ import os
 import re
 import sys
 
-REQ_MHZ = 112.892
+PERIOD_NS = 8.858
+UNCERTAINTY_NS = 0.150          # must match i2s.sdc
+REQ_MHZ = 1000.0 / (PERIOD_NS - UNCERTAINTY_NS)
 WARN_MARGIN_PCT = 5.0
 
 

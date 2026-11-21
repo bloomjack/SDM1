@@ -1,5 +1,6 @@
 // ============================================================================
-//  dac_top — 112.896 MHz build: NCO -> dt_chain (stereo) -> 2x cic128 -> i2s_tx (PCM5102A)
+//  dac_top — 112.896 MHz build: asrc_feeder -> dt_chain (stereo) -> 2x cic32 -> pcm_mon -> i2s_tx
+//                                    (PCM5102A monitor)
 //                                                    \-> mbd_out (AK4499EX, mono L) + spi_init
 //  fs = 112.896 MHz / 2560 = 44.1 kHz; modulator 5.6448 MHz per channel (dt_chain MS=10, L/R slots);
 //  I2S BCK = 112.896/40 = 2.8224 MHz (64 fs); MBD BCK = 112.896/20 = 5.6448 MHz (128 fs, OSR128).
@@ -68,6 +69,13 @@ module dac_top (
     wire        [15:0] dbg_status;
     wire               dbg_slow;
     wire               dt_ovf, mbd_ovf, sdm_sat;   // datapath faults
+    wire               mon_err;                   // monitor queue overflow (STICKY in pcm_mon)
+    reg                mon_err_q = 1'b0;
+    // rev H7b (verifier): pcm_mon.err is sticky (cleared only by reset). fault_agg.warn is an
+    // EVENT input with WARN_HOLD: a level would pin level=1 forever after the first overflow
+    // and hide every later core_udf/core_late/rx_ovf/slot_err warning. Feed the rising edge.
+    always @(posedge clk25) mon_err_q <= mon_err;
+    wire               mon_err_ev = mon_err & ~mon_err_q;
     wire               fault_kill;
     wire [1:0]         fault_level;
     wire [7:0]         fault_src;
@@ -112,7 +120,7 @@ module dac_top (
         .run(dbg_status[14]),
         .core_udf(dbg_status[8]), .core_ovf(dbg_status[7]), .core_late(dbg_status[6]),
         .rx_ovf(dbg_status[5]), .slot_err(dbg_status[4]),
-        .dt_ovf(dt_ovf), .mbd_ovf(mbd_ovf), .sdm_sat(sdm_sat),
+        .dt_ovf(dt_ovf), .mbd_ovf(mbd_ovf), .sdm_sat(sdm_sat), .mon_err(mon_err_ev),
         .kill(fault_kill), .level(fault_level), .src(fault_src));
 
     dt_chain #(.MS(10)) chain (
@@ -139,20 +147,31 @@ module dac_top (
         end
     end
 
-    // ---- CIC decimator 128 (N=4) ----
-    wire signed [23:0] pcm_l_w, pcm_r_w;
-    wire               pcm_l_stb, pcm_r_stb, pcm_stb;
+    // ---- PCM5102A monitor path: CIC(4,32) -> HB63 -> HB191 -> 44.1 kHz ----
+    // CIC(4,128) drooped -12.7 dB at 20 kHz. CIC32 alone droops only -0.74 dB there,
+    // and two flat decimating halfbands (63 and 191 taps, Q1.27) take 176.4 kHz down
+    // to 44.1 kHz on the single multiplier freed by the fade fold (pcm_mon.v).
+    wire signed [23:0] cic_l_w, cic_r_w;
+    wire               cic_l_stb, cic_r_stb;
     wire               k_stb_l = k_valid & ~k_ch;
     wire               k_stb_r = k_valid &  k_ch;
-    cic128 #(.N(4), .R(128), .OS(16)) cic_l (
+    cic128 #(.N(4), .R(32), .OS(16)) cic_l (
         .clk(clk25), .rst(rst), .k(k_out), .k_stb(k_stb_l),
-        .pcm(pcm_l_w), .pcm_stb(pcm_l_stb)
+        .pcm(cic_l_w), .pcm_stb(cic_l_stb)
     );
-    cic128 #(.N(4), .R(128), .OS(16)) cic_r (
+    cic128 #(.N(4), .R(32), .OS(16)) cic_r (
         .clk(clk25), .rst(rst), .k(k_out), .k_stb(k_stb_r),
-        .pcm(pcm_r_w), .pcm_stb(pcm_r_stb)
+        .pcm(cic_r_w), .pcm_stb(cic_r_stb)
     );
-    assign pcm_stb = pcm_l_stb;
+
+    wire signed [23:0] mon_l, mon_r;
+    wire               mon_valid;
+    pcm_mon mon (
+        .clk(clk25), .rst(rst),
+        .in_valid(cic_l_stb | cic_r_stb), .in_ch(cic_r_stb),
+        .in_data(cic_r_stb ? cic_r_w : cic_l_w),
+        .out_valid(mon_valid), .out_l(mon_l), .out_r(mon_r), .err(mon_err)
+    );
 
     // ---- AK4499EX MBD serializer (parallel to the I2S path) ----
     wire              mbd_bck_w, mbd_lrck_w, mbd_ready;
@@ -163,21 +182,11 @@ module dac_top (
     );
 
     // ---- I2S transmitter ----
-    reg signed [23:0] pcm_l, pcm_r;
-    reg               pcm_load;
-    always @(posedge clk25) begin
-        if (rst) begin
-            pcm_l <= 24'sd0; pcm_r <= 24'sd0; pcm_load <= 1'b0;
-        end else begin
-            pcm_load <= pcm_l_stb;
-            if (pcm_l_stb) pcm_l <= pcm_l_w;
-            if (pcm_r_stb) pcm_r <= pcm_r_w;
-        end
-    end
-
+    // pcm_mon already presents both channels on one strobe (a tick's L and R can be
+    // several hundred clocks apart when a MAC job is queued), so no latch is needed.
     wire bck, lrck, sdout;
     i2s_tx #(.DIV(40)) tx (
-        .clk(clk25), .rst(rst), .pcm_l(pcm_l), .pcm_r(pcm_r), .pcm_stb(pcm_load),
+        .clk(clk25), .rst(rst), .pcm_l(mon_l), .pcm_r(mon_r), .pcm_stb(mon_valid),
         .bck(bck), .lrck(lrck), .sdout(sdout)
     );
 

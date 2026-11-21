@@ -44,7 +44,10 @@ module asrc_lag (
     reg [2:0]  hm;                 // Horner m (4..0)
     reg [2:0]  hstep;              // Horner micro-step
 
-    reg signed [25:0] dx [0:5];
+    reg signed [25:0] dx0, dx1, dx2, dx3, dx4, dx5;   // 6 scalars, not dx[0:5]:
+                                                      // a small array was mapped to BSRAM and
+                                                      // DO -> mux -> DSP A became the worst
+                                                      // path (-0.13 ns, 28/28 DSP build)
     reg        [23:0] mu_r;
     reg signed [27:0] Fm [0:5];
     reg signed [29:0] r;
@@ -54,10 +57,13 @@ module asrc_lag (
     asrc_lag_coef rom(.addr(ca), .data(cd));
 
     // ---------------- datapath: stage 1 (operands), stage 2 (product), stage 3 (acc) --
-    reg signed [26:0] opa;
-    reg signed [17:0] opb;
+    // rev H7b (verifier F2): the synthesizer merged these with a foreign high-fanout register
+    // (asrc_hb3s s0, fanout 54) and skipped the DSP input register: 3.7 ns of routing into
+    // A/B and tSu = -3.1 ns. syn_preserve keeps them as real flip-flops next to the DSP.
+    reg signed [26:0] opa /* synthesis syn_preserve = 1 */;
+    reg signed [17:0] opb /* synthesis syn_preserve = 1 */;
     reg               v1, p1, l1; reg [2:0] m1;    // valid, part, last-of-row, row
-    reg signed [44:0] prod;
+    reg signed [44:0] prod /* synthesis syn_preserve = 1 */;
     reg               v2, p2, l2; reg [2:0] m2;
     reg signed [55:0] facc;        // F accumulator: |sum| <= 1.25*2^25*2^22*6 < 2^53
     reg               hv1, hp1, hv2, hp2;          // Horner partial tags
@@ -65,7 +71,8 @@ module asrc_lag (
     reg signed [55:0] fsum_r, hsum_r;
     reg               fpend; reg [2:0] fm_r;
 
-    wire signed [25:0] dk     = dx[k];
+    wire signed [25:0] dk     = (k == 3'd0) ? dx0 : (k == 3'd1) ? dx1 : (k == 3'd2) ? dx2 :
+                                (k == 3'd3) ? dx3 : (k == 3'd4) ? dx4 : dx5;
     wire signed [17:0] d_lo   = {10'b0, dk[7:0]};
     wire signed [17:0] d_hi   = dk[25:8];
     wire signed [17:0] r_lo   = {6'b0, r[11:0]};
@@ -83,6 +90,9 @@ module asrc_lag (
             st <= S_IDLE; done <= 1'b0; y <= 26'sd0;
             ca <= 6'd0; k <= 3'd0; part <= 1'b0; issue_f <= 1'b0; hm <= 3'd4; hstep <= 3'd0;
             mu_r <= 24'd0; r <= 30'sd0;
+            // rev H7a tried dropping the reset on opa/opb/prod so the synthesizer could
+            // absorb them as DSP registers: Fmax went from 113.35 to 108.38 MHz (4:1), so
+            // the reset is not what blocks absorption. Restored.
             opa <= 27'sd0; opb <= 18'sd0; prod <= 45'sd0;
             v1 <= 1'b0; p1 <= 1'b0; l1 <= 1'b0; m1 <= 3'd0;
             v2 <= 1'b0; p2 <= 1'b0; l2 <= 1'b0; m2 <= 3'd0;
@@ -97,7 +107,7 @@ module asrc_lag (
             // ---------- issue ----------
             case (st)
             S_IDLE: if (start) begin
-                dx[0] <= d0; dx[1] <= d1; dx[2] <= d2; dx[3] <= d3; dx[4] <= d4; dx[5] <= d5;
+                dx0 <= d0; dx1 <= d1; dx2 <= d2; dx3 <= d3; dx4 <= d4; dx5 <= d5;
                 mu_r <= mu;
                 ca <= 6'd0; k <= 3'd0; part <= 1'b0; issue_f <= 1'b1;
                 facc <= 56'sd0;

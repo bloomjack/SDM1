@@ -28,8 +28,8 @@ import subprocess
 import sys
 
 RTL = os.path.dirname(os.path.abspath(__file__))
-IVERILOG = r'C:\iverilog\bin\iverilog.exe'
-VVP = r'C:\iverilog\bin\vvp.exe'
+IVERILOG = r'C:\iverilog\bin\iverilog.exe' if os.path.exists(r'C:\iverilog\bin\iverilog.exe') else __import__('shutil').which('iverilog')
+VVP = r'C:\iverilog\bin\vvp.exe' if os.path.exists(r'C:\iverilog\bin\vvp.exe') else __import__('shutil').which('vvp')
 SIM = os.path.join(RTL, 'sim')
 
 results = []
@@ -377,6 +377,40 @@ r17 = subprocess.run([sys.executable, 'chk_88k.py'], cwd=asrc_dir, capture_outpu
 o17 = (r17.stdout or '') + (r17.stderr or '')
 rec('T17 88k path model', 'RESULT: PASS' in o17,
     ([l for l in o17.splitlines() if l.startswith('B)')] or ['no summary'])[0][:110])
+
+# ---------------- T18: pcm_mon (CIC32 -> HB63 -> HB191 on one multiplier) ----------
+# Bit-exact against an integer model of the same ROM and the same rounding. The model
+# caught two real bugs: the rounding constant (2^26, not 2^27) and the centre tap being
+# re-added on every folded MAC (a mid-level DC step only, full-scale DC hid it behind the
+# saturation clamp). Also checks 0.0000 dB at 997 Hz and 19 kHz, i.e. the halfbands are
+# flat and only the CIC droop remains in the composite path.
+r18 = subprocess.run([sys.executable, 'chk_pcm_mon.py'], cwd=asrc_dir, capture_output=True, text=True)
+o18 = (r18.stdout or '') + (r18.stderr or '')
+rec('T18 pcm_mon bit-exact', 'RESULT: PASS' in o18,
+    ([l for l in o18.splitlines() if l.startswith('      L')] or ['no summary'])[0][:110])
+
+# ---------------- T19: asrc_dec2 on tones (verifier 2026-11-21) ----------------
+# T12 checks DC only. rev B latched the RAM read one clock early (x[B(s-1)] + x[A(s)], centre
+# x[n-32]): alias rejection ~6 dB, -1.02 dB @ 20 kHz (192k) - the hardware 'tilt'.
+r19 = subprocess.run([sys.executable, 'chk_dec2_tone.py'], cwd=asrc_dir, capture_output=True, text=True)
+o19 = (r19.stdout or '') + (r19.stderr or '')
+rec('T19 asrc_dec2 tones/alias', 'RESULT: PASS' in o19,
+    ([l for l in o19.splitlines() if 'alias 80000' in l] or ['no summary'])[0][:110])
+
+# ---------------- T20: dac_top glue, real feed handshake, L != R ----------------
+# H7: hb_stage SCALE=1 read in_data one clock after the handshake -> L history = R sample.
+# T4/T5 hold pcm after valid and cannot see it; this tb copies the dac_top pend_l/pend_r feed.
+r20 = subprocess.run([sys.executable, 'chk_top_lr.py'], cwd=RTL, capture_output=True, text=True)
+o20 = (r20.stdout or '') + (r20.stderr or '')
+rec('T20 top glue L/R (feed -> dt_chain -> CIC32 -> pcm_mon)', 'RESULT: PASS' in o20,
+    ([l for l in o20.splitlines() if l.startswith('MODE 1')] or ['no summary'])[0][:110])
+
+# ---------------- T21: cic128 scale invariance R=32 / R=128 ----------------
+rc, log = build('t21_cic.vvp', ['cic128.v', 'tb_cic_dc.v'])
+if rc == 0:
+    rc, log = vvp('t21_cic.vvp')
+rec('T21 cic128 DC/impulse R=32,128', 'RESULT: PASS' in log, lastline(log) if 'RESULT' not in lastline(log) else
+    ([l for l in log.splitlines() if l.startswith('DC')] or [''])[0][:110])
 
 # ---------------- summary ----------------
 fails = [r for r in results if r[1] is False]

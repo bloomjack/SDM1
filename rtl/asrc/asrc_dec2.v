@@ -55,14 +55,18 @@ module asrc_dec2 (
 
     // ---------------- folded MAC state / datapath (declared before use) ----------------
     localparam [3:0] S_IDLE = 4'd0, S_RA = 4'd1, S_RB = 4'd2, S_SUM = 4'd3,
-                     S_P = 4'd4, S_ACC = 4'd5, S_RND = 4'd6, S_EMIT = 4'd7;
+                     S_P = 4'd4, S_ACC = 4'd5, S_RND = 4'd6, S_EMIT = 4'd7,
+                     S_ADD = 4'd8;
 
     reg  [3:0]  st;
     reg  [5:0]  s;
     reg         ch_m;
     reg  [5:0]  base_m;
     reg  signed [53:0] acc;
-    reg  signed [26:0] a_r, s_r, c_r;
+    reg  signed [26:0] a_r, s_r;         // sums of two 26-bit samples
+    reg  signed [17:0] c_r;               // coefficient is 18-bit: keeps the multiply 27x18
+                                          // (27x27 needed a second DSP and pushed pcm_mon
+                                          // to LUT logic: Fmax fell to 97 MHz)
     reg  signed [44:0] prod;
 
     wire [5:0] addrA = base_m - s;              // x[base - s]
@@ -107,7 +111,7 @@ module asrc_dec2 (
     always @(posedge clk) begin
         if (rst) begin
             st <= S_IDLE; s <= 6'd0; ch_m <= 1'b0; base_m <= 6'd0;
-            acc <= 54'sd0; a_r <= 27'sd0; s_r <= 27'sd0; c_r <= 27'sd0; prod <= 45'sd0;
+            acc <= 54'sd0; a_r <= 27'sd0; s_r <= 27'sd0; c_r <= 18'sd0; prod <= 45'sd0;
             raddr <= 7'd0;
             out_valid <= 1'b0; out_data <= 26'sd0; out_ch <= 1'b0;
         end else begin
@@ -123,14 +127,24 @@ module asrc_dec2 (
                     acc <= 54'sd0; s <= 6'd0; st <= S_RA;
                 end
             end
+            // rev C (verifier 2026-11-21): read schedule fixed. The RAM read is registered
+            // (rdq = mem[raddr of the previous clock]), so mem[A] is valid in S_SUM, not in
+            // S_RB. rev B latched a_r in S_RB = mem[B(s-1)], i.e. it summed x[B(s-1)]+x[A(s)]
+            // and took the centre as x[n-32]: right half and centre one input sample late.
+            // Effect (RTL, 192k): alias rejection ~6 dB instead of ~90 dB, -1.02 dB at 20 kHz
+            // (176.4k: -1.23 dB) - the 'unattributed tilt' measured on hardware. T12 (DC only)
+            // cannot see it.
             S_RA: begin raddr <= {ch_m, addrA}; st <= S_RB; end
-            S_RB: begin
-                a_r <= rdq;                         // x[base - s]
-                if (s == 6'd31) st <= S_SUM;
-                else begin raddr <= {ch_m, addrB}; st <= S_SUM; end
+            S_RB: begin                             // A in flight; issue B (not for centre)
+                if (s != 6'd31) raddr <= {ch_m, addrB};
+                st <= S_SUM;
             end
-            S_SUM: begin
+            S_SUM: begin                            // rdq = mem[A] = x[base - s]
+                a_r <= rdq;
                 c_r <= coef(s);
+                st  <= S_ADD;
+            end
+            S_ADD: begin                            // rdq = mem[B] = x[base - 62 + s]
                 if (s == 6'd31) s_r <= a_r;         // centre tap
                 else            s_r <= xs;          // x[base-s] + x[base+s+2]
                 st <= S_P;

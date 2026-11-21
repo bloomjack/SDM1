@@ -17,8 +17,10 @@
 //    WARN -> level only, audio keeps playing. Transient events that are legal during
 //      re-acquisition: core_udf (window not legal -> that tick is 0), core_late (a tick
 //      arrived while a window was still being computed), rx_ovf (one input word lost),
-//      slot_err (short I2S slot). Muting on these is what caused the old "sticky flag"
-//      failure, so they are recorded, not acted upon.
+//      slot_err (short I2S slot), mon_err (pcm_mon job queue overflow - monitor path
+//      only, must never mute the AK4499EX). Muting on these is what caused the old
+//      "sticky flag" failure, so they are recorded, not acted upon. mon_err is warn only
+//      and is NOT in src[]: all 8 src bits are taken, and the monitor is diagnostic.
 //
 //  src[] is sticky and cleared on a new acquisition (rising edge of servo run), i.e. it
 //  answers "what went wrong since the last lock". kill itself is held KILL_HOLD ticks
@@ -46,6 +48,7 @@ module fault_agg #(
     input  wire        dt_ovf,        // interp FIFO write refused
     input  wire        mbd_ovf,       // MBD serializer FIFO write refused
     input  wire        sdm_sat,       // 1-clk pulse per clamped modulator state
+    input  wire        mon_err,       // pcm_mon job queue overflow (warn only)
     output reg         kill,          // 1 = mute now
     output reg  [1:0]  level,         // 0 ok, 1 warning, 2 critical
     output reg  [7:0]  src            // sticky: {sdm_sat,mbd_ovf,dt_ovf,slot_err,
@@ -59,7 +62,7 @@ module fault_agg #(
     wire [7:0] flags = {sdm_sat, mbd_ovf, dt_ovf, slot_err,
                         rx_ovf, core_late, core_ovf, core_udf};
     wire       sat_over = (sat_cnt >= SAT_LIMIT);
-    wire       warn     = core_udf | core_late | rx_ovf | slot_err;
+    wire       warn     = core_udf | core_late | rx_ovf | slot_err | mon_err;
 
     always @(posedge clk) begin
         if (rst) begin

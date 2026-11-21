@@ -1,6 +1,12 @@
 create_clock -name sys_clk -period 44.29 -waveform {0 22.145} [get_ports {clk}]
 create_clock -name clk25 -period 8.858 [get_nets {clk25}]
 
+# rev H7b (verifier F3): create_clock models an ideal clock; the PLL output jitter is not in
+# the slack. 0.150 ns is a working estimate from the GW5A datasheet for this configuration -
+# with it the gate means "TNS = 0 including jitter", not "Fmax >= 112.892 on an ideal clock".
+# Effective setup period = 8.858 - 0.150 = 8.708 ns -> required Fmax ~114.836 MHz.
+set_clock_uncertainty 0.150 -setup -from [get_clocks {clk25}] -to [get_clocks {clk25}]
+
 # V-1: DAC output paths (BCK + MBD1..7 on J3.1-8 and J3.21-28).
 # Purpose: make the clock-to-out paths visible in every STA report. Real DAC window is
 # +-88.6 ns around the BCK rising edge (tMBS/tMBH = 5 ns), so the values below are only
