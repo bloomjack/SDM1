@@ -389,6 +389,19 @@ o18 = (r18.stdout or '') + (r18.stderr or '')
 rec('T18 pcm_mon bit-exact', 'RESULT: PASS' in o18,
     ([l for l in o18.splitlines() if l.startswith('      L')] or ['no summary'])[0][:110])
 
+# ---------------- T24: asrc_servo divider, rev H7c two clocks per bit ----------------
+# The restoring divider used a 41-bit compare AND a 41-bit subtract in one clock; that was
+# the worst path of the build (servo/dcnt -> servo/rem, 8.64 ns, Fmax 113 MHz). It now
+# takes two clocks per bit. This test runs the OLD and NEW divider side by side on the
+# acquisition periods the servo really produces (44.1k..192k) plus the extremes and
+# 60 random operands: the quotient must be bit-identical.
+rc, log = build('t_servo_div.vvp', ['asrc/tb_servo_div.v'])
+if rc == 0:
+    rc, log = vvp('t_servo_div.vvp')
+    rec('T24 servo divider split', 'RESULT: PASS' in log, lastline(log))
+else:
+    rec('T24 servo divider split', False, log.strip()[-200:])
+
 # ---------------- T19: asrc_dec2 on tones (verifier 2026-11-21) ----------------
 # T12 checks DC only. rev B latched the RAM read one clock early (x[B(s-1)] + x[A(s)], centre
 # x[n-32]): alias rejection ~6 dB, -1.02 dB @ 20 kHz (192k) - the hardware 'tilt'.

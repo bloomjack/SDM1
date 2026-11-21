@@ -71,6 +71,17 @@ module asrc_servo #(
     reg           dbusy;
     reg  [35:0]   DPC;
     reg  [55:0]   R0;
+    // rev H7c: one iteration per bit used to do a 41-bit compare AND a 41-bit subtract in
+    // the same clock (servo/dcnt -> servo/rem = 8.64 ns, the worst path of the build).
+    // Split it: cycle 1 computes a[41:0]-b[41:0] (borrow = bit 41), cycle 2 applies it.
+    // The restored quotient is bit-identical (same restoring division, same operands);
+    // only the divider latency doubles (2*56 = 112 clk, started once per acquisition,
+    // vs 2560 clk to the next tick).
+    reg           dsub;
+    reg  [41:0]   sub;
+    reg           ge;
+    wire [5:0]    dib   = (dcnt == 7'd0) ? 6'd0 : (dcnt[5:0] - 6'd1);
+    wire [41:0]   sub_w = {1'b0, rem[39:0], dvd[dib]} - {2'b00, dvs};
 
     // ---------------- per-tick compute ----------------
     reg  [3:0]  cs;
@@ -91,8 +102,7 @@ module asrc_servo #(
     reg  signed [55:0] rp_r;                  // R0 + e>>>kp
     reg  signed [55:0] dR_r;                  // R - R0 (rate check)
     reg         r0_pend, rate_ok_r, rchk;
-    wire signed [79:0] e_x  = {{24{e_r[55]}}, e_r};
-    wire signed [55:0] rlim = $signed({10'd0, R0[55:10]});            // R0 >> 10 = 977 ppm
+    wire signed [79:0] e_x  = {{24{e_r[55]}}, e_r};    wire signed [55:0] rlim = $signed({10'd0, R0[55:10]});            // R0 >> 10 = 977 ppm
     assign rate_ok = rate_ok_r;
     assign dpc_o   = DPC;
     assign run = (ph == P_RUN);
@@ -103,6 +113,7 @@ module asrc_servo #(
             acq <= 16'd0; ph <= P_ACQ; since <= 24'd0; timeout <= 1'b1;
             dvd <= {DW{1'b0}}; dvs <= 40'd0; rem <= 41'd0; q <= 36'd0; dcnt <= 7'd0; dbusy <= 1'b0;
             DPC <= 36'd0; R0 <= 56'd0;
+            dsub <= 1'b0; sub <= 42'd0; ge <= 1'b0;
             cs <= C_IDLE; dt_s <= 16'd0; k_s <= 12'd0; mcnt <= 5'd0; macc <= 56'd0; mpp <= 56'd0;
             phi <= 56'd0; e_r <= 56'sd0; I <= 80'sd0; R <= 56'sd0; nrun <= 32'd0; lockcnt <= 16'd0;
             preset_tick <= 1'b0;
@@ -135,21 +146,24 @@ module asrc_servo #(
                 end
             end
 
-            // ---------- divider (restoring, MSB first) ----------
+            // ---------- divider (restoring, MSB first), two clocks per bit ----------
             if (dbusy) begin
-                if (dcnt == 7'd0) begin
-                    dbusy   <= 1'b0;
-                    DPC     <= q;
-                    r0_pend <= 1'b1;
-                end else begin
-                    if ({rem[39:0], dvd[dcnt-1]} >= {1'b0, dvs}) begin
-                        rem <= {rem[39:0], dvd[dcnt-1]} - {1'b0, dvs};
-                        q   <= {q[34:0], 1'b1};
+                if (!dsub) begin
+                    if (dcnt == 7'd0) begin
+                        dbusy   <= 1'b0;
+                        DPC     <= q;
+                        r0_pend <= 1'b1;
                     end else begin
-                        rem <= {rem[39:0], dvd[dcnt-1]};
-                        q   <= {q[34:0], 1'b0};
+                        // one 42-bit subtract only: borrow = bit 41, ge = no borrow
+                        sub  <= sub_w;
+                        ge   <= ~sub_w[41];
+                        dsub <= 1'b1;
                     end
+                end else begin
+                    rem  <= ge ? sub[40:0] : {rem[39:0], dvd[dib]};
+                    q    <= {q[34:0], ge};
                     dcnt <= dcnt - 7'd1;
+                    dsub <= 1'b0;
                 end
             end
 
