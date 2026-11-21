@@ -28,7 +28,12 @@
 // ============================================================================
 `default_nettype none
 
-module dac_top (
+module dac_top #(
+    parameter integer MONITOR = 1      // 1 = bench: PCM5102A monitor (cic128 R=32 x2 +
+                                       // pcm_mon + i2s_tx). 0 = release: MBD -> AK4499EX
+                                       // only. Release top = dac_rel_top.v (dac.gprj);
+                                       // bench project = dac_bench.gprj (top = dac_top).
+) (
     input  wire       clk,
     input  wire       i2s_bck,     // I2S input from the transport (J3.30)
     input  wire       i2s_lrck,    //                              (J3.31)
@@ -147,31 +152,51 @@ module dac_top (
         end
     end
 
-    // ---- PCM5102A monitor path: CIC(4,32) -> HB63 -> HB191 -> 44.1 kHz ----
+    // ---- k-stream channel strobes (shared: MBD serializer and the optional monitor) ----
+    wire               k_stb_l = k_valid & ~k_ch;
+    wire               k_stb_r = k_valid &  k_ch;
+
+    // ---- PCM5102A monitor path: CIC(4,32) -> HB63 -> HB191 -> 44.1 kHz (MONITOR=1) ----
     // CIC(4,128) drooped -12.7 dB at 20 kHz. CIC32 alone droops only -0.74 dB there,
     // and two flat decimating halfbands (63 and 191 taps, Q1.27) take 176.4 kHz down
     // to 44.1 kHz on the single multiplier freed by the fade fold (pcm_mon.v).
-    wire signed [23:0] cic_l_w, cic_r_w;
-    wire               cic_l_stb, cic_r_stb;
-    wire               k_stb_l = k_valid & ~k_ch;
-    wire               k_stb_r = k_valid &  k_ch;
-    cic128 #(.N(4), .R(32), .OS(16)) cic_l (
-        .clk(clk25), .rst(rst), .k(k_out), .k_stb(k_stb_l),
-        .pcm(cic_l_w), .pcm_stb(cic_l_stb)
-    );
-    cic128 #(.N(4), .R(32), .OS(16)) cic_r (
-        .clk(clk25), .rst(rst), .k(k_out), .k_stb(k_stb_r),
-        .pcm(cic_r_w), .pcm_stb(cic_r_stb)
-    );
+    // MONITOR=0 (dac_rel_top.v): the whole branch is pruned by the synthesizer, J3.13..15
+    // stay low and the chip resources go to the MBD-only release path.
+    wire bck, lrck, sdout;
+    generate if (MONITOR) begin : g_mon
+        wire signed [23:0] cic_l_w, cic_r_w;
+        wire               cic_l_stb, cic_r_stb;
+        cic128 #(.N(4), .R(32), .OS(16)) cic_l (
+            .clk(clk25), .rst(rst), .k(k_out), .k_stb(k_stb_l),
+            .pcm(cic_l_w), .pcm_stb(cic_l_stb)
+        );
+        cic128 #(.N(4), .R(32), .OS(16)) cic_r (
+            .clk(clk25), .rst(rst), .k(k_out), .k_stb(k_stb_r),
+            .pcm(cic_r_w), .pcm_stb(cic_r_stb)
+        );
 
-    wire signed [23:0] mon_l, mon_r;
-    wire               mon_valid;
-    pcm_mon mon (
-        .clk(clk25), .rst(rst),
-        .in_valid(cic_l_stb | cic_r_stb), .in_ch(cic_r_stb),
-        .in_data(cic_r_stb ? cic_r_w : cic_l_w),
-        .out_valid(mon_valid), .out_l(mon_l), .out_r(mon_r), .err(mon_err)
-    );
+        wire signed [23:0] mon_l, mon_r;
+        wire               mon_valid;
+        pcm_mon mon (
+            .clk(clk25), .rst(rst),
+            .in_valid(cic_l_stb | cic_r_stb), .in_ch(cic_r_stb),
+            .in_data(cic_r_stb ? cic_r_w : cic_l_w),
+            .out_valid(mon_valid), .out_l(mon_l), .out_r(mon_r), .err(mon_err)
+        );
+
+        // ---- I2S transmitter ----
+        // pcm_mon already presents both channels on one strobe (a tick's L and R can be
+        // several hundred clocks apart when a MAC job is queued), so no latch is needed.
+        i2s_tx #(.DIV(40)) tx (
+            .clk(clk25), .rst(rst), .pcm_l(mon_l), .pcm_r(mon_r), .pcm_stb(mon_valid),
+            .bck(bck), .lrck(lrck), .sdout(sdout)
+        );
+    end else begin : g_nomon
+        assign bck    = 1'b0;      // J3.13 BCK  - unused in the release build
+        assign lrck   = 1'b0;      // J3.14 LRCK
+        assign sdout  = 1'b0;      // J3.15 DIN
+        assign mon_err = 1'b0;     // no monitor queue -> cannot overflow
+    end endgenerate
 
     // ---- AK4499EX MBD serializer (parallel to the I2S path) ----
     wire              mbd_bck_w, mbd_lrck_w, mbd_ready;
@@ -179,15 +204,6 @@ module dac_top (
     mbd_out #(.HALF(10), .LRCK_BCK(128), .PHASE(0)) mbd (       // rev B: BCK 5.6448 MHz
         .clk(clk25), .rst(rst), .k_valid(k_stb_l), .k_ch(k_ch), .k_code(k_out),
         .k_ready(mbd_ready), .bck(mbd_bck_w), .lrck(mbd_lrck_w), .mbd(mbd_w), .ovf(mbd_ovf)
-    );
-
-    // ---- I2S transmitter ----
-    // pcm_mon already presents both channels on one strobe (a tick's L and R can be
-    // several hundred clocks apart when a MAC job is queued), so no latch is needed.
-    wire bck, lrck, sdout;
-    i2s_tx #(.DIV(40)) tx (
-        .clk(clk25), .rst(rst), .pcm_l(mon_l), .pcm_r(mon_r), .pcm_stb(mon_valid),
-        .bck(bck), .lrck(lrck), .sdout(sdout)
     );
 
     // ---- AK4499EX control (SPI) ----
