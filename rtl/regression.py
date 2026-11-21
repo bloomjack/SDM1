@@ -402,6 +402,17 @@ if rc == 0:
 else:
     rec('T24 servo divider split', False, log.strip()[-200:])
 
+# ---------------- T22: SRC4192 matrix, slice 1 (M7 flatness + M8 alias) --------------
+# REPORT_ASRC_vs_SRC4192 §9.5 requires this first: M8 must show 121 dB (HB191) and ~88 dB
+# (dec2 rev C), otherwise stop. M1-M6/M9-M12 need the full-chain bit-exact model with
+# hardware servo parameters (2 s per point) and are slice 2; FIX runs after §6.1-6.2.
+r22 = subprocess.run([sys.executable, 'src4192_matrix.py', '--cfg', 'CUR',
+                      '--test', 'M7,M8', '--fast'],
+                     cwd=asrc_dir, capture_output=True, text=True)
+o22 = (r22.stdout or '') + (r22.stderr or '')
+rec('T22 SRC4192 matrix M7+M8', 'RESULT: PASS' in o22,
+    ([l for l in o22.splitlines() if l.startswith('M8')] or ['no summary'])[-1][:110])
+
 # ---------------- T19: asrc_dec2 on tones (verifier 2026-11-21) ----------------
 # T12 checks DC only. rev B latched the RAM read one clock early (x[B(s-1)] + x[A(s)], centre
 # x[n-32]): alias rejection ~6 dB, -1.02 dB @ 20 kHz (192k) - the hardware 'tilt'.
