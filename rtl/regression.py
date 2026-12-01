@@ -65,6 +65,18 @@ def lastline(log):
     return ls[-1] if ls else ''
 
 
+# ---------------- T29: asrc_hb255 engine vs exact model ----------------
+# Tone + dither, 1200 inputs, every 2nd input per channel triggers a job; the
+# reference is an event-level model of the same ring/anchored window/rounding.
+subprocess.run([sys.executable, 'gen_hb255_vectors.py'], cwd=RTL,
+               capture_output=True, text=True)
+rc, log = build('t_hb255v.vvp', ['tb_asrc_hb255_vec.v', 'asrc/asrc_hb255.v', 'asrc/hb255_coef.v'])
+if rc == 0:
+    rc, log = vvp('t_hb255v.vvp', timeout=1800)
+    rec('T29 asrc_hb255 bit-exact', 'RESULT: PASS' in log, lastline(log))
+else:
+    rec('T29 asrc_hb255 bit-exact', False, 'build failed: ' + lastline(log))
+
 # ---------------- T1/T2: sdm_core ----------------
 rc, log = build('t_sdm.vvp', ['sdm_core.v', 'tb_sdm_core.v'])
 if rc == 0:
