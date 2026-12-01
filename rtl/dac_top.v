@@ -36,6 +36,8 @@ module dac_top #(
                                        // MBD is FIXED dual-mono: bus A (L) on J4, bus B (R)
                                        // on J6, CSN_A J3.18, CSN_B J5.5. One DAC populated =
                                        // mono build (bus A); two = dual-mono.
+    ,
+    parameter integer AA = 0           // 1 = anti-aliasing: two Lagrange windows + HB255 88.2->44.1
 ) (
     input  wire       clk,
     input  wire       i2s_bck,     // I2S input from the transport (J3.30)
@@ -126,7 +128,7 @@ module dac_top #(
     // audio stopped with a step at the dt_chain input.
     wire signed [23:0] feed_pcm   = feed_ch ? asrc_r_r : asrc_l_r;
 
-    asrc_feeder af(.clk(clk25), .rst(rst), .tick(fs_tick),
+    asrc_feeder #(.AA(AA)) af(.clk(clk25), .rst(rst), .tick(fs_tick),
         .bck_i(i2s_bck), .lrck_i(i2s_lrck), .din_i(i2s_din),
         .out_l(asrc_l), .out_r(asrc_r), .out_valid(asrc_valid), .stream_ok(stream_ok),
         .dbg_locked(), .dbg_timeout(), .dbg_frame(), .dbg_slow(dbg_slow), .dbg_status(dbg_status));

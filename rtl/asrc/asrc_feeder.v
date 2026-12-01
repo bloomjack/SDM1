@@ -28,7 +28,8 @@ module asrc_feeder #(
     // servo parameters (hardware defaults; a tb may shorten them)
     parameter integer LOCK_N     = 2205,
     parameter integer GEAR_N     = 88200,
-    parameter integer ACQ_LOG2   = 9
+    parameter integer ACQ_LOG2   = 9,
+    parameter integer AA         = 0             // 1 = anti-aliasing: two windows + HB255 88.2->44.1
 ) (
     input  wire               clk,
     input  wire               rst,
@@ -136,17 +137,80 @@ module asrc_feeder #(
         .dpc_o(dpc));
 
     // ---------------- core ----------------
-    wire signed [25:0] yl, yr;
-    wire               yv, udf, ovf, late;
+    wire signed [25:0] yl_c, yr_c, yl2_c, yr2_c;
+    wire               yv_c, yv2_c, udf, ovf, late;
     wire signed [15:0] slack_l;
     wire [7:0]         udf_n, ovf_n;
     wire               dbg_dense;
-    asrc_core_t core(.clk(clk), .rst(drst),
+    asrc_core_t #(.TWO_WIN(AA)) core(.clk(clk), .rst(drst),
         .in_valid(mx_valid), .in_data(mx_data), .in_ch(mx_ch), .in_ready(in_ready),
         .tick(tick), .win_go(win_go), .n_i(n_s), .mu_i(mu_s), .n2_i(n2_s), .mu2_i(mu2_s),
         .err_clr(1'b0), .en(run),
-        .out_l(yl), .out_r(yr), .out_valid(yv), .udf(udf), .ovf(ovf), .late(late),
+        .out_l(yl_c), .out_r(yr_c), .out_valid(yv_c),
+        .out_l2(yl2_c), .out_r2(yr2_c), .out_valid2(yv2_c),
+        .udf(udf), .ovf(ovf), .late(late),
         .slack_l(slack_l), .udf_n(udf_n), .ovf_n(ovf_n), .dbg_dense(dbg_dense));
+
+    // ---------------- AA: 88.2 kHz stream -> HB255 -> 44.1 kHz pairs ----------------
+    // Per tick the core presents two pairs (window1 on out_l/out_r, window2 on
+    // out_l2/out_r2). They are fed to the halfband in the per-channel order w1, w2
+    // (4 clocks), so every 2nd sample of a channel triggers one job: one 44.1 kHz
+    // result per channel per tick. The L/R results are paired and presented at the
+    // next tick (alignment with the tick latch in dac_top is preserved).
+    wire signed [25:0] hb_in_data;
+    wire               hb_in_valid, hb_in_ch;
+    wire signed [25:0] hb_out_data;
+    wire               hb_out_valid, hb_out_ch, hb_err;
+    reg  signed [25:0] q0, q1, q2, q3;
+    reg  [1:0]         ph;
+    reg                feed;
+    reg  signed [25:0] pair_l, pair_r;
+    reg                pair_v;
+    reg  signed [25:0] hold_l, hold_r;
+    reg                hold_ok;
+
+    generate if (AA) begin : g_aa
+        asrc_hb255 hb(.clk(clk), .rst(drst),
+            .in_valid(hb_in_valid), .in_ch(hb_in_ch), .in_data(hb_in_data),
+            .out_valid(hb_out_valid), .out_ch(hb_out_ch), .out_data(hb_out_data), .err(hb_err));
+    end else begin : g_noaa
+        assign hb_out_valid = 1'b0;
+        assign hb_out_ch    = 1'b0;
+        assign hb_out_data  = 26'sd0;
+        assign hb_err       = 1'b0;
+    end endgenerate
+
+    assign hb_in_valid = feed;
+    assign hb_in_ch    = (ph >= 2'd2);
+    assign hb_in_data  = (ph == 2'd0) ? q0 : (ph == 2'd1) ? q1 : (ph == 2'd2) ? q2 : q3;
+
+    always @(posedge clk) begin
+        if (drst) begin
+            ph <= 2'd0; feed <= 1'b0; pair_v <= 1'b0; hold_ok <= 1'b0;
+            q0 <= 26'sd0; q1 <= 26'sd0; q2 <= 26'sd0; q3 <= 26'sd0;
+            pair_l <= 26'sd0; pair_r <= 26'sd0; hold_l <= 26'sd0; hold_r <= 26'sd0;
+        end else begin
+            if (tick && yv_c) begin                 // two pairs of the completed window
+                q0 <= yl_c; q1 <= yl2_c; q2 <= yr_c; q3 <= yr2_c;
+                ph <= 2'd0; feed <= 1'b1;
+            end else if (feed) begin
+                if (ph == 2'd3) feed <= 1'b0;
+                else ph <= ph + 2'd1;
+            end
+            if (hb_out_valid) begin
+                if (!hb_out_ch) pair_l <= hb_out_data;
+                else begin pair_r <= hb_out_data; pair_v <= 1'b1; end
+            end
+            if (tick) begin                          // present the pair from the previous tick
+                hold_l <= pair_l; hold_r <= pair_r; hold_ok <= pair_v;
+                pair_v <= 1'b0;
+            end
+        end
+    end
+
+    assign out_l      = AA ? hold_l : yl_c;
+    assign out_r      = AA ? hold_r : yr_c;
+    assign out_valid  = AA ? hold_ok : yv_c;
 
     // ---------------- supervision (all registered) ----------------
     reg        fs_ok, rx_ovf, run_q, ok_raw;
@@ -184,9 +248,6 @@ module asrc_feeder #(
         end
     end
 
-    assign out_l       = yl;
-    assign out_r       = yr;
-    assign out_valid   = yv;
     assign dbg_locked  = locked;
     assign dbg_timeout = timeout;
     assign dbg_frame   = frame;

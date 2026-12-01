@@ -5,7 +5,9 @@
 // ============================================================================
 `default_nettype none
 
-module dac_rel_top (
+module dac_rel_top #(
+    parameter integer AA = 0
+) (
     input  wire        clk,
     input  wire        i2s_bck,
     input  wire        i2s_lrck,
@@ -17,7 +19,7 @@ module dac_rel_top (
     output wire [7:0]  mbd_r,
     output wire        csn_r
 );
-    dac_top #(.MONITOR(0)) u_dac (
+    dac_top #(.MONITOR(0), .AA(AA)) u_dac (
         .clk(clk), .i2s_bck(i2s_bck), .i2s_lrck(i2s_lrck), .i2s_din(i2s_din),
         .j3_out(j3_out), .j3_hi(j3_hi), .j3_dbg(j3_dbg),
         .mbd_l(mbd_l), .mbd_r(mbd_r), .csn_r(csn_r)
