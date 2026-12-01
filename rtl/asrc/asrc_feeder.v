@@ -190,7 +190,12 @@ module asrc_feeder #(
             q0 <= 26'sd0; q1 <= 26'sd0; q2 <= 26'sd0; q3 <= 26'sd0;
             pair_l <= 26'sd0; pair_r <= 26'sd0; hold_l <= 26'sd0; hold_r <= 26'sd0;
         end else begin
-            if (tick && yv_c) begin                 // two pairs of the completed window
+            // rev P4a: the core updates out_l/out_l2/out_valid ON the tick edge, so a
+            // consumer sampling at that same edge still sees the PREVIOUS window and a
+            // 'tick && yv_c' condition can never be true (out_valid is a 1-clk pulse one
+            // clock AFTER the tick). Capture on yv_c alone: out_valid and the four data
+            // registers change together, so this is the window the core just presented.
+            if (yv_c) begin                          // two pairs of the completed window
                 q0 <= yl_c; q1 <= yl2_c; q2 <= yr_c; q3 <= yr2_c;
                 ph <= 2'd0; feed <= 1'b1;
             end else if (feed) begin

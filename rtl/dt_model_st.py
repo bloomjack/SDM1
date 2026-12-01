@@ -56,23 +56,27 @@ def sdm(xs):
     return out
 
 
-def chain(pcm):
-    g = np.array([sat(((int(x) << 2) * GAIN + (1 << 16)) >> 17, -CMAX - 1, CMAX) for x in pcm], dtype=np.int64)
+def chain(pcm, gain=GAIN):
+    g = np.array([sat(((int(x) << 2) * gain + (1 << 16)) >> 17, -CMAX - 1, CMAX) for x in pcm], dtype=np.int64)
     y = cascade(g)
     xm = np.array([sat(((int(v) * 63 + 4) >> 3), -XMAX - 1, XMAX) for v in y], dtype=np.int64)
     return sdm(xm)
 
 
-N = 256
-t = np.arange(N)
-pcm_l = np.round(10 ** (-1 / 20) * 8388607.0 * np.sin(2 * np.pi * 997.0 * t / FS + 0.2)).astype(np.int64)
-pcm_r = np.round(0.794 * 8388607.0 * np.sin(2 * np.pi * 1234.0 * t / FS + 1.1)).astype(np.int64)
+# The demo below used to run at import time, writing pcm_l/r and k_l/r_exp. That made the
+# module unusable as a library (any importer regenerated the regression vectors). Keep the
+# behaviour when run as a script, but not on import.
+if __name__ == '__main__':
+    N = 256
+    t = np.arange(N)
+    pcm_l = np.round(10 ** (-1 / 20) * 8388607.0 * np.sin(2 * np.pi * 997.0 * t / FS + 0.2)).astype(np.int64)
+    pcm_r = np.round(0.794 * 8388607.0 * np.sin(2 * np.pi * 1234.0 * t / FS + 1.1)).astype(np.int64)
 
-kl = chain(pcm_l)
-kr = chain(pcm_r)
-open(RTL + r'\pcm_l.txt', 'w', encoding='ascii', newline='\n').write('\n'.join(str(int(v)) for v in pcm_l) + '\n')
-open(RTL + r'\pcm_r.txt', 'w', encoding='ascii', newline='\n').write('\n'.join(str(int(v)) for v in pcm_r) + '\n')
-open(RTL + r'\k_l_exp.txt', 'w', encoding='ascii', newline='\n').write('\n'.join(str(int(v)) for v in kl) + '\n')
-open(RTL + r'\k_r_exp.txt', 'w', encoding='ascii', newline='\n').write('\n'.join(str(int(v)) for v in kr) + '\n')
-print('L k range %d..%d, R k range %d..%d, outputs %d each'
-      % (kl.min(), kl.max(), kr.min(), kr.max(), len(kl)))
+    kl = chain(pcm_l)
+    kr = chain(pcm_r)
+    open(RTL + r'\pcm_l.txt', 'w', encoding='ascii', newline='\n').write('\n'.join(str(int(v)) for v in pcm_l) + '\n')
+    open(RTL + r'\pcm_r.txt', 'w', encoding='ascii', newline='\n').write('\n'.join(str(int(v)) for v in pcm_r) + '\n')
+    open(RTL + r'\k_l_exp.txt', 'w', encoding='ascii', newline='\n').write('\n'.join(str(int(v)) for v in kl) + '\n')
+    open(RTL + r'\k_r_exp.txt', 'w', encoding='ascii', newline='\n').write('\n'.join(str(int(v)) for v in kr) + '\n')
+    print('L k range %d..%d, R k range %d..%d, outputs %d each'
+          % (kl.min(), kl.max(), kr.min(), kr.max(), len(kl)))

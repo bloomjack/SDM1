@@ -89,6 +89,20 @@ if rc == 0:
 else:
     rec('T31 core two-window', False, 'build failed: ' + lastline(log))
 
+# ---------------- T32: AA system path (P4 integration) ----------------
+# The real feeder (AA=1) driven by I2S: rx -> servo -> core TWO_WIN -> 4-cycle feed ->
+# HB255 -> dac_top pair latch. Compared bit-exactly with asrc_tick_model + hb255_coef
+# rebuilt from the frame times the servo actually saw. Catches the 2026-12-01 defect:
+# the pair capture was gated by 'tick && yv_c' although out_valid is a 1-clk pulse one
+# clock AFTER the tick, so q0..q3 were never loaded and the AA path output silence.
+# 'python chk_aa_sys.py --full' additionally compares the 128*fs k stream (open item:
+# the interp cascade accepts only ~1.68 PCM per 2560-clk tick, see tb_interp_rate.v).
+r32 = subprocess.run([sys.executable, 'chk_aa_sys.py'], cwd=RTL, capture_output=True,
+                     text=True, encoding='utf-8', errors='replace')
+o32 = (r32.stdout or '') + (r32.stderr or '')
+rec('T32 AA system path (feeder+HB255 bit-exact)', 'RESULT: PASS' in o32,
+    ([l for l in o32.splitlines() if 'AA latch ==' in l] or ['no summary'])[0][:110])
+
 # ---------------- T1/T2: sdm_core ----------------
 rc, log = build('t_sdm.vvp', ['sdm_core.v', 'tb_sdm_core.v'])
 if rc == 0:
