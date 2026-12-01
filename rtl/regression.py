@@ -77,6 +77,18 @@ if rc == 0:
 else:
     rec('T29 asrc_hb255 bit-exact', False, 'build failed: ' + lastline(log))
 
+# ---------------- T31: core two-window path (TWO_WIN=1) ----------------
+# Ring filled directly; n/mu and n2/mu2 requested; the four results must equal a
+# reference asrc_lag on the same six samples per window and channel.
+rc, log = build('t_c2w.vvp', ['tb_core_two_win.v', 'asrc/asrc_core_t.v', 'asrc/asrc_hb3s.v',
+                              'asrc/asrc_lag.v', 'asrc/asrc_lag_coef.v', 'asrc/asrc_coef_1.v',
+                              'asrc/asrc_coef_2.v', 'asrc/asrc_coef_3.v', 'asrc/asrc_coef_4.v'])
+if rc == 0:
+    rc, log = vvp('t_c2w.vvp', timeout=1800)
+    rec('T31 core two-window', 'RESULT: PASS' in log, lastline(log))
+else:
+    rec('T31 core two-window', False, 'build failed: ' + lastline(log))
+
 # ---------------- T1/T2: sdm_core ----------------
 rc, log = build('t_sdm.vvp', ['sdm_core.v', 'tb_sdm_core.v'])
 if rc == 0:
