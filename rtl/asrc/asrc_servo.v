@@ -40,6 +40,9 @@ module asrc_servo #(
     output reg                win_go,
     output reg         [15:0] n_o,
     output reg         [23:0] mu_o,
+    // second window (AA path): phase phi + R/2, same encoding as n_o/mu_o
+    output reg         [15:0] n2_o,
+    output reg         [23:0] mu2_o,
     output wire               run,          // PRESET done, windows are being produced
     output reg                locked,
     output reg                geared,
@@ -106,6 +109,9 @@ module asrc_servo #(
     reg  signed [55:0] dR_r;                  // R - R0 (rate check)
     reg         r0_pend, rate_ok_r, rchk;
     wire signed [79:0] e_x  = {{24{e_r[55]}}, e_r};    wire signed [55:0] rlim = $signed({10'd0, R0[55:10]});            // R0 >> 10 = 977 ppm
+    // AA: second window at phi + R/2 (the step that advances phi this tick)
+    wire signed [55:0] w2 = (preset_tick ? $signed(wk_r) : $signed(phi))
+                            + ((preset_tick ? $signed(R0) : R) >>> 1);
     assign rate_ok = rate_ok_r;
     assign dpc_o   = DPC;
     assign run = (ph == P_RUN);
@@ -209,6 +215,8 @@ module asrc_servo #(
                     n_o <= phi[55:40]; mu_o <= phi[39:16];
                 end
                 win_go <= 1'b1;
+                n2_o  <= w2[55:40];
+                mu2_o <= w2[39:16];
                 cs <= C_I;
             end
             C_I: begin
