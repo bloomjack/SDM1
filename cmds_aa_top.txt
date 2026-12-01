@@ -1,0 +1,5 @@
+open_project dac_aa.gprj
+set_option -top_module dac_aa_top
+run all
+exit
+

@@ -5,14 +5,15 @@
 //   * the delay line lives in BSRAM circular buffers; the channel is the top
 //     address bit, so ONE array per read port serves both banks (no 26-bit
 //     channel mux after the RAM: it was 0.5 ns + routing on the critical path);
-//   * a pipeline register (s_r2/c_r2) sits between the RAM/ROM output and the
-//     multiplier, so the 18x27 multiply reads a fabric register, not the RAM
-//     (rev H7e build: BSRAM DO -> 26-bit sum -> DSP was 6.53 ns);
+//   * the 18x27 multiply reads fabric registers: s_r (the RAM pair sum) and
+//     c_r2 (the coefficient) are both registered, so the DSP is fed by the
+//     fabric, not by BSRAM DO (rev T33: the second pipeline register s_r2 was
+//     removed - it cost one clock per MAC and the cascade could only take
+//     1.676 PCM per 2560-clk tick instead of the required 2.000);
 //
 //    S_ISS/S_LOAD : read history pair + prefetch coefficient
 //    S_SUM        : s_r = hist[j] + hist[L-1-j]        (fabric register)
-//    S_PIPE       : s_r2 = s_r                        (multiplier input register)
-//    S_MAC        : p_r = c_r2*s_r2 ; acc += p_r ; issue read j+1
+//    S_MAC        : p_r = c_r2*s_r ; acc += p_r ; issue read j+1   (2 clocks/MAC)
 //    S_FIN/S_SAT  : acc_f, round/shift/saturate
 //    S_OUTE/S_OUTO: two output samples per input
 //    SCALE=1      : the fade gain is applied by the stage-0 multiplier
@@ -61,7 +62,7 @@ module hb_stage #(
     reg [3:0]         st;
     reg               ch_r;
     reg signed [17:0] c_r, c_r2;
-    reg signed [26:0] s_r, s_r2;
+    reg signed [26:0] s_r;
     reg signed [44:0] p_r;
     reg signed [54:0] acc, acc_f;
     reg               pv;                         // p_r holds a valid product
@@ -118,10 +119,10 @@ module hb_stage #(
     end
 
     // ---- MAC datapath ----
-    // ONE multiply expression, no operand mux. c_r2/s_r2 are fabric registers in
-    // front of the DSP input registers (rev H7e: the RAM/ROM outputs used to feed
-    // the DSP through a 26-bit sum and a 26-bit channel mux).
-    wire signed [26:0]  ma      = s_r2;
+    // ONE multiply expression, no operand mux. s_r and c_r2 are fabric registers in
+    // front of the DSP (rev T33: s_r2 removed to get 2 clocks per MAC; the RAM pair
+    // sum is still registered in s_r, so the DSP is not fed from BSRAM DO).
+    wire signed [26:0]  ma      = s_r;
     wire signed [17:0]  mb      = c_r2;
     wire signed [26:0]  xsum    = {{1{doa[25]}}, doa} + {{1{dob[25]}}, dob};
     wire signed [44:0]  p_comb  = mb * ma;
@@ -162,12 +163,11 @@ module hb_stage #(
                     end
                 end
             end
-            4'd9: begin                             // SCALE=1: pipeline the gain operands
-                s_r2 <= s_r;
+            4'd9: begin                             // SCALE=1: coefficient for the gain MAC
                 c_r2 <= c_r;
                 st   <= 4'd10;
             end
-            4'd10: begin                            // SCALE=1: p_r = s_r2 * c_r2
+            4'd10: begin                            // SCALE=1: p_r = s_r * c_r2
                 p_r <= p_comb;
                 pv  <= 1'b0;
                 st  <= 4'd11;
@@ -186,11 +186,7 @@ module hb_stage #(
                 c_r2 <= c_r;                        // coefficient for this MAC (prefetched)
                 if (j == HALF - 1) odd_r <= doa;
                 ji  <= j + {{(AWX-AW){1'b0}}, 1'b1};
-                st  <= 4'd3;
-            end
-            4'd3: begin                             // multiplier input register
-                s_r2 <= s_r;
-                st   <= 4'd4;
+                st  <= 4'd4;                        // rev T33: 2 clocks per MAC (S_3 removed)
             end
             4'd4: begin                             // multiply result + accumulate
                 c_r <= coef;                        // prefetch coef(j+1)

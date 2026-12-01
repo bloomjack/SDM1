@@ -31,7 +31,10 @@ module tb;
   reg signed [23:0] lat_l, lat_r; integer bad0=0, nw=0, coin=0, nmon=0, badm=0, maxd=0, d;
   // the sample a channel was fed with = feed_pcm at the handshake
   always @(posedge clk) if (feed_valid) begin if (feed_ch) begin lat_r <= feed_pcm; lat_gr <= gain_w; end else begin lat_l <= feed_pcm; lat_gl <= gain_w; end end
-  always @(posedge clk) if (chain.interp.s0.st==4'd10) begin
+  // The gain product is registered at the S_10 edge, so gsatv is the CURRENT sample's
+  // product during S_11 (checking at S_10 compared the previous sample's product - the
+  // check was stale since the S_9..S_12 gain states were added).
+  always @(posedge clk) if (chain.interp.s0.st==4'd11) begin
     nw = nw + 1;
     if (chain.interp.s0.wch_d && lat_gr != lat_gl) ndg = ndg + 1;
     if (chain.interp.s0.gsatv !== g26(chain.interp.s0.wch_d ? lat_r : lat_l, chain.interp.s0.wch_d ? lat_gr : lat_gl)) bad0 = bad0 + 1;

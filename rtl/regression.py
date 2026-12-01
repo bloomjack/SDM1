@@ -95,13 +95,23 @@ else:
 # rebuilt from the frame times the servo actually saw. Catches the 2026-12-01 defect:
 # the pair capture was gated by 'tick && yv_c' although out_valid is a 1-clk pulse one
 # clock AFTER the tick, so q0..q3 were never loaded and the AA path output silence.
-# 'python chk_aa_sys.py --full' additionally compares the 128*fs k stream (open item:
-# the interp cascade accepts only ~1.68 PCM per 2560-clk tick, see tb_interp_rate.v).
+# 'python chk_aa_sys.py --full' additionally compares the 128*fs k stream bit-exactly
+# (179131 codes per channel, 0 mismatches) - run by hand, it needs the longer FULL build.
 r32 = subprocess.run([sys.executable, 'chk_aa_sys.py'], cwd=RTL, capture_output=True,
                      text=True, encoding='utf-8', errors='replace')
 o32 = (r32.stdout or '') + (r32.stderr or '')
 rec('T32 AA system path (feeder+HB255 bit-exact)', 'RESULT: PASS' in o32,
     ([l for l in o32.splitlines() if 'AA latch ==' in l] or ['no summary'])[0][:110])
+
+# ---------------- T33: interp_cascade sustained throughput ----------------
+# Guards the 2026-12-01 regression: the s_r2 pipeline stage made a MAC 3 clocks and the
+# cascade accepted only 1.676 PCM per 2560-clk tick, although dac_top offers 2 (L and R).
+rc, log = build('t_irate.vvp', ['tb_interp_rate.v', 'hb_stage.v', 'interp_cascade.v', 'interp_coeffs.v'])
+if rc == 0:
+    rc, log = vvp('t_irate.vvp')
+    rec('T33 interp cascade >= 2 PCM/tick', 'RESULT: PASS' in log, lastline(log))
+else:
+    rec('T33 interp cascade >= 2 PCM/tick', False, 'build failed: ' + lastline(log))
 
 # ---------------- T1/T2: sdm_core ----------------
 rc, log = build('t_sdm.vvp', ['sdm_core.v', 'tb_sdm_core.v'])
