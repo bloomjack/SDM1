@@ -74,7 +74,12 @@ module dac_top #(
     // ---- NCO removed: final path is external I2S -> ASRC ----
 
     reg  [11:0] tick;                   // fs = clk25/2560 = 44.1 kHz
-    wire        fs_tick = (tick == 12'd0);
+    // rev H7f: register the tick pulse next to the counter. The combinational
+    // (tick==0) compare drove the feeder's stream_ok CE through a long route
+    // (tick_9 -> af/stream_ok/CE = 8.10 ns in the H7e build).
+    wire        fs_tick_now = (tick == 12'd0);
+    reg         fs_tick;
+    always @(posedge clk25) fs_tick <= fs_tick_now;
     reg         pend_l, pend_r;
     reg  signed [23:0] asrc_l_r, asrc_r_r;      // ASRC outputs latched at fs_tick
     wire signed [25:0] asrc_l, asrc_r;

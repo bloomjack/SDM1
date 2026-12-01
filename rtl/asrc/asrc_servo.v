@@ -80,8 +80,11 @@ module asrc_servo #(
     reg           dsub;
     reg  [41:0]   sub;
     reg           ge;
-    wire [5:0]    dib   = (dcnt == 7'd0) ? 6'd0 : (dcnt[5:0] - 6'd1);
-    wire [41:0]   sub_w = {1'b0, rem[39:0], dvd[dib]} - {2'b00, dvs};
+    // rev H7f: the dividend is a shift register, so the 36:1 bit select (dvd[dib])
+    // and the dcnt-1 subtract leave the path. The loop is the same restoring
+    // division, MSB first; only the way the next bit is presented changes.
+    wire          bit   = dvd[DW-1];
+    wire [41:0]   sub_w = {1'b0, rem[39:0], bit} - {2'b00, dvs};
 
     // ---------------- per-tick compute ----------------
     reg  [3:0]  cs;
@@ -160,7 +163,8 @@ module asrc_servo #(
                         dsub <= 1'b1;
                     end
                 end else begin
-                    rem  <= ge ? sub[40:0] : {rem[39:0], dvd[dib]};
+                    rem  <= ge ? sub[40:0] : {rem[39:0], bit};
+                    dvd  <= {dvd[DW-2:0], 1'b0};       // next bit for the next iteration
                     q    <= {q[34:0], ge};
                     dcnt <= dcnt - 7'd1;
                     dsub <= 1'b0;

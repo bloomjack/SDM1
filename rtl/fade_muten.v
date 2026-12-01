@@ -27,7 +27,7 @@
 `default_nettype none
 
 module fade_muten #(
-    parameter [17:0] GAIN_NOM       = 18'd87556,   // 0.668 in Q1.17
+    parameter [17:0] GAIN_NOM       = 18'd105513,  // 0.805 in Q1.17 (AK4499EX 0 dBr, Note 8)
     parameter integer OUT_TICKS     = 88,          // 2.0 ms at 44.1 kHz
     parameter integer IN_TICKS      = 441,         // 10 ms
     parameter integer FLUSH_TICKS   = 128,         // 2.9 ms: zeros reach the pins

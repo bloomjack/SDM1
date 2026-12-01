@@ -64,19 +64,22 @@ module asrc_feeder #(
     asrc_dec2 dec2(.clk(clk), .rst(drst), .in_valid(sv), .in_data(smp), .in_ch(sch),
         .out_valid(d2b_valid), .out_data(d2b_data), .out_ch(d2b_ch), .out_ready(in_ready));
 
-    reg  [39:0] ts_prev;
+    // rev H7f: a 16-bit modular interval is enough (frame period < 65536 clk at any
+    // supported fs: 2560 clk at 44.1k, ~588 at 192k). The 40-bit subtract+compare was
+    // the second worst path (rx/ts -> fhi/flo CE, 7.95 ns).
+    reg  [15:0] ts_prev16;
     reg  [5:0]  fhi, flo;
     reg         dmode;          // 1 = decimate by 4 (176.4/192k family)
     reg         frame2;
     always @(posedge clk) begin
         if (rst) begin
-            ts_prev <= 40'd0; fhi <= 6'd0; flo <= 6'd0; dmode <= 1'b0;
+            ts_prev16 <= 16'd0; fhi <= 6'd0; flo <= 6'd0; dmode <= 1'b0;
         end else begin
             if (frame) begin
-                ts_prev <= ts;
-                if ((ts - ts_prev) < 40'd900) begin
+                ts_prev16 <= ts[15:0];
+                if ((ts[15:0] - ts_prev16) < 16'd900) begin
                     if (fhi != 6'd63) fhi <= fhi + 6'd1; flo <= 6'd0;
-                end else if ((ts - ts_prev) > 40'd1000) begin
+                end else if ((ts[15:0] - ts_prev16) > 16'd1000) begin
                     if (flo != 6'd63) flo <= flo + 6'd1; fhi <= 6'd0;
                 end else begin fhi <= 6'd0; flo <= 6'd0; end
                 if (fhi == 6'd63) dmode <= 1'b1;
