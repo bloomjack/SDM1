@@ -37,7 +37,8 @@ module dac_top #(
                                        // on J6, CSN_A J3.18, CSN_B J5.5. One DAC populated =
                                        // mono build (bus A); two = dual-mono.
     ,
-    parameter integer AA = 0           // 1 = anti-aliasing: two Lagrange windows + HB255 88.2->44.1
+    parameter integer AA = 0,          // 1 = anti-aliasing: two Lagrange windows + HB255 88.2->44.1
+    parameter integer DBG_MBD = 0      // 1 = LA test: J3.33..40 carry MBD bus L (BCK + L1..L7)
 ) (
     input  wire       clk,
     input  wire       i2s_bck,     // I2S input from the transport (J3.30)
@@ -266,15 +267,26 @@ module dac_top #(
     // ---- MUTEN pin: owned by fade_muten (fade -> flush -> mute at zero output) ----
     assign j3_hi[16]    = muten_r;   // J3.29 L8  MUTEN pin
 
-    // ---- LA taps (fault hunt) on J3.33..40; j3_dbg[0] = J3.33 ----
-    assign j3_dbg[0]    = stream_ok;      // J3.33 K9  ASRC open
-    assign j3_dbg[1]    = dbg_status[13]; // J3.34 L9  locked
-    assign j3_dbg[2]    = dbg_status[9];  // J3.35 K8  fs_ok
-    assign j3_dbg[3]    = dbg_status[8];  // J3.36 J8  udf (sticky)
-    assign j3_dbg[4]    = dbg_status[7];  // J3.37 F6  ovf (sticky)
-    assign j3_dbg[5]    = dbg_status[6];  // J3.38 F7  late (sticky)
-    assign j3_dbg[6]    = dbg_status[5];  // J3.39 J10 rx_ovf (sticky)
-    assign j3_dbg[7]    = dbg_status[4];  // J3.40 J11 slot_err (sticky)
+    // ---- LA taps on J3.33..40; DBG_MBD=1 replaces the status flags with MBD bus L ----
+    generate if (DBG_MBD) begin : g_dbgmbd
+        assign j3_dbg[0] = mbd_bck_w;      // J3.33 K9  MBD BCK_L 5.6448 MHz
+        assign j3_dbg[1] = mbd_w[0];       // J3.34 L9  L1 (LSB)
+        assign j3_dbg[2] = mbd_w[1];       // J3.35 K8
+        assign j3_dbg[3] = mbd_w[2];       // J3.36 J8
+        assign j3_dbg[4] = mbd_w[3];       // J3.37 F6
+        assign j3_dbg[5] = mbd_w[4];       // J3.38 F7
+        assign j3_dbg[6] = mbd_w[5];       // J3.39 J10
+        assign j3_dbg[7] = mbd_w[6];       // J3.40 J11 L7
+    end else begin : g_dbgst
+        assign j3_dbg[0]    = stream_ok;      // J3.33 K9  ASRC open
+        assign j3_dbg[1]    = dbg_status[13]; // J3.34 L9  locked
+        assign j3_dbg[2]    = dbg_status[9];  // J3.35 K8  fs_ok
+        assign j3_dbg[3]    = dbg_status[8];  // J3.36 J8  udf (sticky)
+        assign j3_dbg[4]    = dbg_status[7];  // J3.37 F6  ovf (sticky)
+        assign j3_dbg[5]    = dbg_status[6];  // J3.38 F7  late (sticky)
+        assign j3_dbg[6]    = dbg_status[5];  // J3.39 J10 rx_ovf (sticky)
+        assign j3_dbg[7]    = dbg_status[4];  // J3.40 J11 slot_err (sticky)
+    end endgenerate
 
     // ---- fixed dual-mono: bus A (L) on J4.5..12, bus B (R) on J6.5..12 -----------
     // J4.5  C11_IOL5A  BCK_L      J4.6  C10_IOL5B  L1 (LSB)   ... J4.12 G10_IOT7B  L7
