@@ -85,3 +85,19 @@ iverilog -g2005 -o t_irate.vvp rtl/tb_interp_rate.v rtl/hb_stage.v rtl/interp_ca
 vvp t_irate.vvp                     # T33, РїСЂРѕРїСѓСЃРєРЅР°СЏ СЃРїРѕСЃРѕР±РЅРѕСЃС‚СЊ (>= 2.000/С‚РёРє)
 gw_sh cmds_aa_top.txt               # РёР· РєР°С‚Р°Р»РѕРіР° rtl/
 ```
+
+## 7. Чистка PCM5102A-монитора (rev T33, 01.12.2026)
+
+Итоговая реализация — только MBD для AK4499EX; ФНЧ/дециматор и I2S-передатчик монитора удалены.
+
+- RTL: убраны параметр `MONITOR` и ветка `generate` (2x `cic128` + `pcm_mon` + `i2s_tx`)
+  из `dac_top`, `mon_err`/`mon_err_ev` и вход `fault_agg.mon_err`;
+  `j3_hi[0..2]` (J3.13-15) прижаты к 0.
+- Проекты: `cic128.v`, `i2s_tx.v`, `asrc/pcm_mon.v`, `asrc/hb_dec_coef.v` исключены из
+  `dac.gprj`, `dac_aa.gprj`, `dac_aa_dbg.gprj`; `dac_bench.gprj` удалён.
+- Файлы монитора оставлены в дереве только для стендов T20/T21 (`tb_top_lr.v`).
+- Проверка после чистки: T14 `tb_fault_agg` PASS; T20 MODE 0/1/2 PASS; T32 PASS (867/867,
+  сдвиг 4); T33 PASS (2.24 PCM/тик); оба топа компилируются iverilog без мониторных модулей.
+- Сборки: release **132.678 МГц** (DSP 27/28, BSRAM 25, Logic 12190, `sdm_dbg.fs` 7 143 208 Б);
+  AA **128.744 МГц** (DSP 28/28, BSRAM 29, Logic 12961, `dac_aa.fs` 7 143 168 Б);
+  AA-dbg **113.204 МГц** (`dac_aa_dbg.fs` 7 089 928 Б).

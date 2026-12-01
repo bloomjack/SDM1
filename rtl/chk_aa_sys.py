@@ -222,15 +222,10 @@ def main():
         kl_path = os.path.join(RTL, 'aa_sys_kl.txt')
         kr_path = os.path.join(RTL, 'aa_sys_kr.txt')
         import dt_model_st as D
-        seq_l, seq_r = [], []
-        for (T, tk, sok, al, ar) in ticks:
-            m = ordinal.get(tk - d, -1)
-            if sok and 0 <= m < len(aa):
-                seq_l.append(aa[m][0] >> 2)
-                seq_r.append(aa[m][1] >> 2)
-            else:
-                seq_l.append(0)
-                seq_r.append(0)
+        # the exact pair dt_chain was fed at each tick (logged after the tick edge)
+        fed = rd(os.path.join(RTL, 'aa_sys_fed.txt'))
+        seq_l = [r[0] for r in fed]
+        seq_r = [r[1] for r in fed]
         kl = D.chain(seq_l, gain=GAIN)
         kr = D.chain(seq_r, gain=GAIN)
         kl_rtl = [int(x[0]) for x in rd(kl_path)] if os.path.exists(kl_path) else []

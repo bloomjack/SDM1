@@ -127,7 +127,14 @@ module tb_aa_sys #(
     end
 
     // ---- logging ----------------------------------------------------------
-    integer ff, ft, fl, fkl, fkr, fq, fhi, fho, fco, frx, frl, fwin;
+    integer ff, ft, fl, fkl, fkr, fq, fhi, fho, fco, frx, frl, fwin, ffd;
+    // the pair actually handed to dt_chain at each tick: the latch as it stands in the
+    // cycle AFTER the tick edge (al/ar are updated by the tick edge itself)
+    reg tick_d = 1'b0;
+    always @(posedge clk) if (!rst) begin
+        tick_d <= fs_tick;
+        if (tick_d) $fdisplay(ffd, "%0d %0d", al, ar);
+    end
     always @(posedge clk) if (!rst) begin
         if (af.core.st == 4'd6)
             $fdisplay(fwin, "1 %0d %0d %0d %0d %0d %0d %0d %0d %0d %0d %0d %0d %0d %0d %0d",
@@ -210,6 +217,7 @@ module tb_aa_sys #(
         frx = $fopen("aa_sys_rx.txt", "w");
         frl = $fopen("aa_sys_rise.txt", "w");
         fwin = $fopen("aa_sys_win.txt", "w");
+        ffd  = $fopen("aa_sys_fed.txt", "w");
         fhi = $fopen("aa_sys_hbin.txt", "w");
         fho = $fopen("aa_sys_hbout.txt", "w");
         if (fin == 0 || ff == 0 || ft == 0 || fl == 0) begin
@@ -220,7 +228,8 @@ module tb_aa_sys #(
         rst <= 1'b0;
         repeat (NT * 2560) @(posedge clk);
         $fclose(ff); $fclose(ft); $fclose(fl); $fclose(fkl); $fclose(fkr);
-        $fclose(fq); $fclose(fhi); $fclose(fho); $fclose(fco); $fclose(frx); $fclose(frl); $fclose(fwin);
+        $fclose(fq); $fclose(fhi); $fclose(fho); $fclose(fco); $fclose(frx); $fclose(frl);
+        $fclose(fwin); $fclose(ffd);
         $display("RESULT: ticks=%0d frames=%0d k=%0d | feed_clk=%0d hb_in=%0d hb_out=%0d q_cap=%0d yv_c=%0d | sok=%0d locked=%0d fs_ok=%0d timeout=%0d",
                  ntk, nfr, nkk, nfeed, nhbin, nhbout, nq, nqv,
                  sok, dbg_status[13], dbg_status[9], dbg_timeout);
