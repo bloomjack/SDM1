@@ -36,6 +36,9 @@ module dt_chain #(
     output wire signed [28:0] dbg_xint,
     output wire               dbg_v0,
     output wire               dbg_v1,
+    output wire signed [25:0] dbg_idata,
+    output wire               dbg_empty,
+    output wire               dbg_afull,
     output reg                ovf,           // interp FIFO write refused - sticky
     output wire               sdm_sat        // OR of both modulators' clamp pulses
 );
@@ -154,8 +157,11 @@ module dt_chain #(
     assign dbg_iv   = i_valid;
     assign dbg_ich  = i_ch;
     assign dbg_xint = xq;
-    assign dbg_v0   = v0;
-    assign dbg_v1   = v1;
+    assign dbg_v0    = v0;
+    assign dbg_v1    = v1;
+    assign dbg_idata = i_data;
+    assign dbg_empty = empty_l | empty_r;
+    assign dbg_afull = afull_l | afull_r;
 
 endmodule
 

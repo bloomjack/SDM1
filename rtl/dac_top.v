@@ -85,6 +85,10 @@ module dac_top #(
     wire        [15:0] dbg_status;
     wire               dbg_slow;
     wire               dt_ovf, mbd_ovf, sdm_sat;   // datapath faults
+    wire               dbg_iv, dbg_ich, dbg_v0, dbg_v1;   // dt_chain taps (DBG_MBD=6)
+    wire signed [28:0] dbg_xint;
+    wire signed [25:0] dbg_idata;
+    wire               dbg_empty, dbg_afull;
     wire               fault_kill;
     wire [1:0]         fault_level;
     wire [7:0]         fault_src;
@@ -136,7 +140,8 @@ module dac_top #(
         .clk(clk25), .rst(rst),
         .pcm_valid(feed_valid), .pcm_ch(feed_ch), .pcm(feed_pcm), .gain(gain_r),
         .pcm_ready(pcm_ready), .k_out(k_out), .k_valid(k_valid), .k_ch(k_ch),
-        .dbg_iv(), .dbg_ich(), .dbg_xint(), .dbg_v0(), .dbg_v1(),
+        .dbg_iv(dbg_iv), .dbg_ich(dbg_ich), .dbg_xint(dbg_xint), .dbg_v0(dbg_v0), .dbg_v1(dbg_v1),
+        .dbg_idata(dbg_idata), .dbg_empty(dbg_empty), .dbg_afull(dbg_afull),
         .ovf(dt_ovf), .sdm_sat(sdm_sat)
     );
 
@@ -210,7 +215,67 @@ assign j3_hi[2]    = 1'b0;       // J3.15 F1  free
     assign j3_hi[16]    = muten_r;   // J3.29 L8  MUTEN pin
 
     // ---- LA taps on J3.33..40; DBG_MBD=1 replaces the status flags with MBD bus L ----
-    generate if (DBG_MBD) begin : g_dbgmbd
+    generate if (DBG_MBD == 7) begin : g_dbgidata
+        // interp output / FIFO state probe (DBG_MBD=7)
+        assign j3_dbg[0] = dbg_idata[25];                 // J3.33 -> D14
+        assign j3_dbg[1] = dbg_idata[24];                 // J3.34 -> D12
+        assign j3_dbg[2] = dbg_idata[23];                 // J3.35 -> D13
+        assign j3_dbg[3] = dbg_idata[22];                 // J3.36 -> D15
+        assign j3_dbg[4] = dbg_iv;                        // J3.37 -> D8
+        assign j3_dbg[5] = dbg_empty;                     // J3.38 -> D10
+        assign j3_dbg[6] = dbg_afull;                     // J3.39 -> D9
+        assign j3_dbg[7] = dbg_ich;                       // J3.40 -> D11
+    end else if (DBG_MBD == 6) begin : g_dbgxq
+        // dt_chain internal probe (DBG_MBD=6): SDM input xq top bits + handshake
+        assign j3_dbg[0] = dbg_xint[25];                  // J3.33 -> D14
+        assign j3_dbg[1] = dbg_xint[24];                  // J3.34 -> D12
+        assign j3_dbg[2] = dbg_xint[23];                  // J3.35 -> D13
+        assign j3_dbg[3] = dbg_iv;                        // J3.36 -> D15 interp out_valid
+        assign j3_dbg[4] = dbg_ich;                       // J3.37 -> D8
+        assign j3_dbg[5] = dbg_v0;                        // J3.38 -> D10
+        assign j3_dbg[6] = dbg_v1;                        // J3.39 -> D9
+        assign j3_dbg[7] = pcm_ready;                     // J3.40 -> D11
+    end else if (DBG_MBD == 5) begin : g_dbglatch
+        // latch/dt_chain input probe (DBG_MBD=5)
+        assign j3_dbg[0] = asrc_l_r[23];                  // J3.33 -> D14 latch bit 23
+        assign j3_dbg[1] = asrc_l_r[22];                  // J3.34 -> D12
+        assign j3_dbg[2] = asrc_l_r[21];                  // J3.35 -> D13
+        assign j3_dbg[3] = asrc_l_r[20];                  // J3.36 -> D15
+        assign j3_dbg[4] = asrc_l[23];                    // J3.37 -> D8  ASRC output (ref)
+        assign j3_dbg[5] = feed_valid;                    // J3.38 -> D10
+        assign j3_dbg[6] = pcm_ready;                     // J3.39 -> D9
+        assign j3_dbg[7] = stream_ok;                     // J3.40 -> D11
+    end else if (DBG_MBD == 4) begin : g_dbgfade
+        // fade/gain probe (DBG_MBD=4): state 0=MUTED 1=UNMUTE 2=FADEIN 3=IDLE 4=FADEOUT 5=FLUSH
+        assign j3_dbg[0] = fade_state[0];                 // J3.33 -> D14
+        assign j3_dbg[1] = fade_state[1];                 // J3.34 -> D12
+        assign j3_dbg[2] = fade_state[2];                 // J3.35 -> D13
+        assign j3_dbg[3] = muten_r;                       // J3.36 -> D15
+        assign j3_dbg[4] = gain_r[17];                    // J3.37 -> D8
+        assign j3_dbg[5] = gain_r[16];                    // J3.38 -> D10
+        assign j3_dbg[6] = gain_r[15];                    // J3.39 -> D9
+        assign j3_dbg[7] = asrc_l[23];                    // J3.40 -> D11 (input is flowing)
+    end else if (DBG_MBD == 3) begin : g_dbgasrc
+        // ASRC output probe (DBG_MBD=3): bits 25..22 of asrc_l (Q1.25) + handshake flags
+        assign j3_dbg[0] = asrc_l[25];                    // J3.33 -> D14
+        assign j3_dbg[1] = asrc_l[24];                    // J3.34 -> D12
+        assign j3_dbg[2] = asrc_l[23];                    // J3.35 -> D13
+        assign j3_dbg[3] = asrc_l[22];                    // J3.36 -> D15
+        assign j3_dbg[4] = asrc_valid;                    // J3.37 -> D8  feeder out_valid
+        assign j3_dbg[5] = stream_ok;                     // J3.38 -> D10
+        assign j3_dbg[6] = pcm_ready;                     // J3.39 -> D9  dt_chain in_ready
+        assign j3_dbg[7] = pend_l;                        // J3.40 -> D11 feed pending L
+    end else if (DBG_MBD == 2) begin : g_dbgflt
+        // bench diagnosis of the mute/gain path (DBG_MBD=2); pin map as the status build
+        assign j3_dbg[0] = stream_ok;                     // J3.33 -> D14
+        assign j3_dbg[1] = spi_done;                      // J3.34 -> D12
+        assign j3_dbg[2] = muten_r;                       // J3.35 -> D13
+        assign j3_dbg[3] = fault_kill;                    // J3.36 -> D15
+        assign j3_dbg[4] = dt_ovf;                        // J3.37 -> D8
+        assign j3_dbg[5] = mbd_ovf;                       // J3.38 -> D10
+        assign j3_dbg[6] = sdm_sat;                       // J3.39 -> D9
+        assign j3_dbg[7] = (gain_r == 18'd105513);        // J3.40 -> D11 gain == GAIN_NOM
+    end else if (DBG_MBD) begin : g_dbgmbd
         assign j3_dbg[0] = mbd_bck_w;      // J3.33 K9  MBD BCK_L 5.6448 MHz
         assign j3_dbg[1] = mbd_w[0];       // J3.34 L9  L1 (LSB)
         assign j3_dbg[2] = mbd_w[1];       // J3.35 K8

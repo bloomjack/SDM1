@@ -16,7 +16,7 @@ import math
 import os
 
 N = 128
-GAIN_NOM = 87556          # 0.668 in Q1.17
+GAIN_NOM = 105513         # 0.805 in Q1.17 (AK4499EX 0 dBr, Note 8)
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, 'fade_lut.v')
 
