@@ -125,11 +125,13 @@ module asrc_feeder #(
     wire        win_go, run, locked, geared, rate_ok, timeout;
     wire [15:0] n_s;
     wire [23:0] mu_s;
+    wire [15:0] n2_s;
+    wire [23:0] mu2_s;
     wire [35:0] dpc;
     wire signed [55:0] e_s, R_s;
     asrc_servo #(.LOCK_N(LOCK_N), .GEAR_N(GEAR_N), .ACQ_LOG2(ACQ_LOG2)) servo(
         .clk(clk), .rst(drst), .frame(mx_frame_s), .tick(tick),
-        .win_go(win_go), .n_o(n_s), .mu_o(mu_s), .run(run), .locked(locked),
+        .win_go(win_go), .n_o(n_s), .mu_o(mu_s), .n2_o(n2_s), .mu2_o(mu2_s), .run(run), .locked(locked),
         .geared(geared), .rate_ok(rate_ok), .timeout(timeout), .e_o(e_s), .R_o(R_s),
         .dpc_o(dpc));
 
@@ -141,7 +143,8 @@ module asrc_feeder #(
     wire               dbg_dense;
     asrc_core_t core(.clk(clk), .rst(drst),
         .in_valid(mx_valid), .in_data(mx_data), .in_ch(mx_ch), .in_ready(in_ready),
-        .tick(tick), .win_go(win_go), .n_i(n_s), .mu_i(mu_s), .err_clr(1'b0), .en(run),
+        .tick(tick), .win_go(win_go), .n_i(n_s), .mu_i(mu_s), .n2_i(n2_s), .mu2_i(mu2_s),
+        .err_clr(1'b0), .en(run),
         .out_l(yl), .out_r(yr), .out_valid(yv), .udf(udf), .ovf(ovf), .late(late),
         .slack_l(slack_l), .udf_n(udf_n), .ovf_n(ovf_n), .dbg_dense(dbg_dense));
 
