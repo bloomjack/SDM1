@@ -1,5 +1,5 @@
 // ============================================================================
-//  dt_chain — stereo PCM -> gain 0.668 -> interp x128 (26-bit) -> 2x SDM
+//  dt_chain — stereo PCM -> gain 0.805 -> interp x128 (26-bit) -> 2x SDM
 //
 //  The interpolator produces 128 samples per PCM in a burst; a 256-entry FIFO
 //  decouples that burst from the modulator, which is fed from a strict MS-clock
@@ -26,7 +26,7 @@ module dt_chain #(
     input  wire               pcm_valid,
     input  wire               pcm_ch,
     input  wire signed [23:0] pcm,
-    input  wire        [17:0] gain,          // Q1.17 fade coefficient (nominal 87556 = 0.668)
+    input  wire        [17:0] gain,          // Q1.17 fade coefficient (nominal 105513 = 0.805, fade_muten GAIN_NOM)
     output wire               pcm_ready,
     output wire signed [7:0]  k_out,
     output wire               k_valid,
@@ -39,10 +39,10 @@ module dt_chain #(
     output wire signed [25:0] dbg_idata,
     output wire               dbg_empty,
     output wire               dbg_afull,
-    output reg                ovf,           // interp FIFO write refused - sticky
+    output reg                ovf,           // kept 0: the valid/ready handshake cannot lose a write
     output wire               sdm_sat        // OR of both modulators' clamp pulses
 );
-    // ---- headroom gain 0.668 (Q1.17) is now applied by interp stage 0 (SCALE=1),
+    // ---- headroom gain 0.805 (Q1.17) is now applied by interp stage 0 (SCALE=1),
     // which frees the dedicated 26x18 multiplier (DSP 28 -> 27). Same arithmetic:
     // (x26 * gain + 65536) >>> 17, saturated, done in hb_stage before the MAC loop.
     wire signed [25:0] x26 = {pcm, 2'b00};                   // Q1.23 -> Q1.25
@@ -56,7 +56,7 @@ module dt_chain #(
     // ---- per-channel burst FIFOs: interp -> modulator (rev B) ----
     // The interpolator emits 128 samples of ONE channel in a burst. rev A used a
     // single FIFO, so one core received samples every MS clocks (sdm_core needs 9,
-    // cic128 needs up to 18) -> silent drops at MS<9 and in the CIC.
+    // a CIC needs up to 18) -> silent drops at MS<9 and in the CIC.
     // rev B: one FIFO per channel; the MS grid alternates L, R, L, R ... so each
     // core (and each downstream CIC) sees exactly one sample per 2*MS clocks.
     // Per-channel values and order are unchanged -> still bit-exact.
@@ -105,11 +105,13 @@ module dt_chain #(
             fd_r <= 26'sd0; fch_r <= 1'b0; av <= 1'b0; av2 <= 1'b0; p63_r <= 33'sd0;
             xq <= 29'sd0; xq_ch <= 1'b0; xq_v <= 1'b0; ovf <= 1'b0;
         end else begin
+            // No lost write is possible: the interpolator's out_ready is !i_full, so
+            // valid+full is ordinary backpressure and the producer holds the sample.
+            // (Verifier V-13: the old ovf<=1 here fired on backpressure and killed audio.)
+            ovf <= 1'b0;
             if (i_valid && !i_full) begin
                 if (i_ch) begin fifo_r[wp_r[7:0]] <= i_data; wp_r <= wp_r + 9'd1; end
                 else      begin fifo_l[wp_l[7:0]] <= i_data; wp_l <= wp_l + 9'd1; end
-            end else if (i_valid && i_full) begin
-                ovf <= 1'b1;                    // write refused -> a sample was lost
             end
             if (pop_l) rp_l <= rp_l + 9'd1;
             if (pop_r) rp_r <= rp_r + 9'd1;

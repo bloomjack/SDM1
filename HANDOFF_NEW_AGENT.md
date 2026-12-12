@@ -30,8 +30,9 @@
 | **Gowin programmer_cli** | `D:\Gowin\Gowin_V1.9.12.04_x64\Programmer\bin\programmer_cli.exe` | `--device GW5A-25B --cable "USB Debugger A" --location 753 --run 2 --fs <path>\impl\pnr\sdm_dbg.fs`. Ловушки: `--run 4` (verify) не работает; `--location 754` — фантомный кабель, зависает; перед прошивкой убить `programmer_cli,jtagserver` |
 | Icarus Verilog | `C:\iverilog\bin\iverilog.exe`, `C:\iverilog\bin\vvp.exe` | `iverilog -g2012 -o x.vvp <tb> <dut files>`; `vvp -n x.vvp` |
 | Python | `C:\Users\HOME\AppData\Local\Programs\Python\Python310\python.exe` | numpy и scipy установлены; в PowerShell просто `python` |
+| **Генератор сигналов** | `rtl\tools\siggen\siggen.py` | паспорт `SIGGEN_PASSPORT.md`, мануал `SIGGEN_AI_MANUAL.md`; WASAPI exclusive → REFLEX; файлы WAV/raw/hex; `selftest`, `caps`, `seq`, `play` |
 | Git Bash | `C:\Program Files\Git\bin\bash.exe` | для шелл-скриптов верификатора: `-lc 'export PATH=/usr/bin:/c/iverilog/bin:$PATH; cd <dir> && bash run_*.sh'`; `python3` в нём нет — либо PATH-шим, либо `function python3 { ...python.exe "$@"; }; export -f python3; bash run_*.sh` |
-| **Логический анализатор** | `C:\Users\HOME\AppData\Local\Temp\SLogic\sigrok-cli-73180c8c9d3dc907\bin\sigrok-cli.exe` | драйвер `sipeed-slogic-analyzer`, SLogic16 U3 (S/N 202610230557), 16 каналов; `--config samplerate=25m --channels D0..D15`; unitsize=1 для ≤8 каналов, 2 для 9..16; **перед захватом убивать PulseView** (`Get-Process pulseview \| Stop-Process`), иначе `LIBUSB_ERROR_ACCESS`; если файл ~4 КБ — устройство «залипло», нужен ре-плаг |
+| **Логический анализатор** | `C:\Users\HOME\AppData\Local\Temp\SLogic\sigrok-cli-73180c8c9d3dc907\bin\sigrok-cli.exe` | драйвер `sipeed-slogic-analyzer`, SLogic16 U3 (S/N 202610230557), 16 каналов; `--config 'logic_channels=16:samplerate=25m:voltage_threshold=1.7-1.7:pattern=Normal'` (не `--channels`); unitsize брать из metadata (на 100 МГц/8 каналов встречался **2**, не 1); **перед захватом убивать PulseView** (`Get-Process pulseview \| Stop-Process`), иначе `LIBUSB_ERROR_ACCESS`; если файл ~4 КБ — устройство «залипло», нужен ре-плаг |
 | Осциллограф | — (у пользователя) | полезен для проверки уровней/частот на пинах |
 
 ### Полезные однострочники
@@ -49,11 +50,11 @@ Stop-Process -Name programmer_cli,jtagserver -Force -EA SilentlyContinue
 & 'D:\Gowin\...\Programmer\bin\programmer_cli.exe' --device GW5A-25B --cable "USB Debugger A" `
     --location 753 --run 2 --fs D:\...\rtl\impl\pnr\sdm_dbg.fs
 
-# LA: захват 16 каналов 80 мс @25 МГц
+# LA: захват 16 каналов 80 мс @25 МГц (echo-билд: BCK=D6, LRCK=D3, DIN=D7)
 $sr="$env:TEMP\SLogic\sigrok-cli-73180c8c9d3dc907\bin\sigrok-cli.exe"
-& $sr -d sipeed-slogic-analyzer --config samplerate=25m --channels D0,...,D15 --samples 2000000 -o cap.sr
-# разбор I2S (BCK D14, LRCK D12, DIN D13 по умолчанию)
-python rtl\asrc\analyze_sr_i2s.py cap.sr
+& $sr -d sipeed-slogic-analyzer --config 'logic_channels=16:samplerate=25m:voltage_threshold=1.7-1.7:pattern=Normal' --samples 2000000 -o cap.sr -O srzip
+# разбор I2S (для echo-билда: 6 3 7; старые умолчания 14/12/13 — для прежней раскладки)
+python rtl\asrc\analyze_sr_i2s.py cap.sr 6 3 7 48000
 ```
 
 ---

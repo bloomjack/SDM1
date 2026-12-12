@@ -1,0 +1,18 @@
+{
+  "name": "revh7_monitor",
+  "bck": 15,
+  "lrck": 10,
+  "din": 8,
+  "data_bits": 24,
+  "slot_bits": 32,
+  "msb_offset": 2,
+  "channels": 2,
+  "format": "i2s",
+  "lrck_left_low": true,
+  "flags": {
+    "dbg0": 12,
+    "dbg1": 13,
+    "dbg2": 14
+  },
+  "note": "revH7 diagnostic build, monitor taps: j3_dbg[3..5] = BCK/DIN/LRCK of pcm_mon; measured J3.36->D15, J3.37->D8, J3.38->D10. msb_offset=2 verified by absolute level (-6 dBFS x 0.668 gain); the older analyze_sr_i2s.py used offset 1, which halves every code but leaves relative gains unchanged. Flags D12..D14 are not the fault flags on this build."
+}

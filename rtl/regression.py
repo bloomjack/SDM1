@@ -6,8 +6,7 @@
   T3 interp_cascade 26-bit shared MAC          256 inputs -> 32768 outputs
   T4 mono stimulus through the stereo chain    32768 codes
   T5 stereo chain                              L/R 32768 codes each
-  T6 full top dt_dbg (LEGACY, skipped)          not in dac.gprj, dump FSM known broken
-  T7 golden-model hash consistency             9238B4E9 / FFB866BE
+  T7 golden-model hash consistency             20ABBC90 / 460C97E4 (gain 0.805)
   T8 hardware capture (optional argv[1])       decode .sr, classify the dump
   T11 coefficient ROM sums                     DC-gain invariants of every ROM
   T12 asrc_dec2 DC gain                        constant in -> same constant out
@@ -113,6 +112,17 @@ if rc == 0:
 else:
     rec('T33 interp cascade >= 2 PCM/tick', False, 'build failed: ' + lastline(log))
 
+# ---------------- T34: MUTE/fade timing (deterministic ticks) ----------------
+# Measures unmute, fade-in 441, fade-out 88, flush 128, MUTE_MIN, short dropout,
+# return during FLUSH, kill recovery and stream_ok chatter.
+rc, log = build('t_mute.vvp', ['tb_mute_timing.v', 'fade_muten.v', 'fade_lut.v'])
+if rc == 0:
+    rc, log = vvp('t_mute.vvp')
+    rec('T34 MUTE/fade timing', 'RESULT: PASS' in log,
+        ([l for l in log.splitlines() if l.startswith('T2 loss->MUTEN')] or ['no summary'])[0][:110])
+else:
+    rec('T34 MUTE/fade timing', False, 'build failed: ' + lastline(log))
+
 # ---------------- T1/T2: sdm_core ----------------
 rc, log = build('t_sdm.vvp', ['sdm_core.v', 'tb_sdm_core.v'])
 if rc == 0:
@@ -156,30 +166,6 @@ if rc == 0:
 else:
     rec('T5 stereo chain L/R', False, log.strip()[-200:])
 
-# ---------------- T6: full top (rev D header) ----------------
-HDR_EXP = '800080008000800080008000' + 'AF5B295440A65DF39238B4E9FFB866BE'
-rc, log = build('t_top.vvp',
-                [os.path.join(SIM, 'tb_top.v'), os.path.join(SIM, 'plla_stub25.v'),
-                 'dt_dbg.v', 'dt_chain.v', 'hb_stage.v', 'interp_cascade.v', 'interp_coeffs.v',
-                 'sdm_core.v', 'pcm_rom.v', 'pcm_rom_r.v'],
-                defines=['-DNCAP=4', '-DSIMT=60000000'])
-if rc == 0:
-    rc, log = vvp('t_top.vvp')
-    dumps = re.findall(r'DUMP: ([0-9A-Fa-f]+)', log)
-    uart_err = re.search(r'uart_err=(\d+)', log)
-    hdrs = set(d[2:58] for d in dumps if len(d) >= 58)
-    pays = set(d[58:74] for d in dumps if len(d) >= 74)
-    ok = (len(dumps) >= 2 and len(hdrs) == 1 and hdrs == {HDR_EXP}
-          and pays == {'2423232417161616'}
-          and (uart_err is None or int(uart_err.group(1)) == 0))
-    # Legacy debug top: dt_dbg.v is NOT in dac.gprj (the shipped top is dac_top.v) and its
-    # dump FSM is known broken (HANDOFF.md BUG-2: heartbeat cool[19] cannot toggle because
-    # cool is cleared at 250000 < 2^19). Recorded as SKIP, not as a pass, so the red state
-    # of a module that is not in the bitstream does not mask real regressions.
-    rec('T6 top dt_dbg dumps+header (legacy, not in dac.gprj)', None,
-        'SKIP: legacy debug top, dump FSM known broken (HANDOFF BUG-2); dumps=%d' % len(dumps))
-else:
-    rec('T6 top dt_dbg dumps+header', False, log.strip()[-200:])
 
 # ---------------- T9: MBD serializer protocol (fixed dual-mono) ----------------
 # mbd_out always drives two mono buses: bus A (L) and bus B (R), one 7-bit code per
@@ -235,14 +221,6 @@ if rc == 0:
 else:
     rec('T26 SPI dual-mono chip L/R', False, log.strip()[-200:])
 
-# ---------------- T10: I2S TX frame (Philips receiver model) ----------------
-rc, log = build('t_i2stx.vvp', ['i2s_tx.v', 'tb_i2s_tx.v'], defines=['-DDIV=16'])
-if rc == 0:
-    rc, log = vvp('t_i2stx.vvp')
-    ok = ('L PASS' in log) and ('R PASS' in log)
-    rec('T10 I2S TX frame (Philips)', ok, [l for l in log.splitlines() if 'RESULT' in l][-1] if 'RESULT' in log else '')
-else:
-    rec('T10 I2S TX frame (Philips)', False, log.strip()[-200:])
 
 # ---------------- T7: model hashes ----------------
 def rx_hash(vals):
@@ -255,8 +233,8 @@ def rx_hash(vals):
 kl = [int(x) for x in open(os.path.join(RTL, 'k_l_exp.txt'))]
 kr = [int(x) for x in open(os.path.join(RTL, 'k_r_exp.txt'))]
 hl, hr = rx_hash(kl), rx_hash(kr)
-rec('T7 model hashes', hl == 0x9238B4E9 and hr == 0xFFB866BE,
-    'hL=%08X hR=%08X (expect 9238B4E9 FFB866BE)' % (hl, hr))
+rec('T7 model hashes', hl == 0x20ABBC90 and hr == 0x460C97E4,
+    'hL=%08X hR=%08X (expect 20ABBC90 460C97E4)' % (hl, hr))
 
 # ---------------- T8 (optional): hardware capture ----------------
 if len(sys.argv) > 1 and sys.argv[1].lower().endswith('.sr'):
@@ -448,16 +426,6 @@ o17 = (r17.stdout or '') + (r17.stderr or '')
 rec('T17 88k path model', 'RESULT: PASS' in o17,
     ([l for l in o17.splitlines() if l.startswith('B)')] or ['no summary'])[0][:110])
 
-# ---------------- T18: pcm_mon (CIC32 -> HB63 -> HB191 on one multiplier) ----------
-# Bit-exact against an integer model of the same ROM and the same rounding. The model
-# caught two real bugs: the rounding constant (2^26, not 2^27) and the centre tap being
-# re-added on every folded MAC (a mid-level DC step only, full-scale DC hid it behind the
-# saturation clamp). Also checks 0.0000 dB at 997 Hz and 19 kHz, i.e. the halfbands are
-# flat and only the CIC droop remains in the composite path.
-r18 = subprocess.run([sys.executable, 'chk_pcm_mon.py'], cwd=asrc_dir, capture_output=True, text=True)
-o18 = (r18.stdout or '') + (r18.stderr or '')
-rec('T18 pcm_mon bit-exact', 'RESULT: PASS' in o18,
-    ([l for l in o18.splitlines() if l.startswith('      L')] or ['no summary'])[0][:110])
 
 # ---------------- T24: asrc_servo divider, rev H7c two clocks per bit ----------------
 # The restoring divider used a 41-bit compare AND a 41-bit subtract in one clock; that was
@@ -495,20 +463,7 @@ o19 = (r19.stdout or '') + (r19.stderr or '')
 rec('T19 asrc_dec2 tones/alias', 'RESULT: PASS' in o19,
     ([l for l in o19.splitlines() if 'alias 80000' in l] or ['no summary'])[0][:110])
 
-# ---------------- T20: dac_top glue, real feed handshake, L != R ----------------
-# H7: hb_stage SCALE=1 read in_data one clock after the handshake -> L history = R sample.
-# T4/T5 hold pcm after valid and cannot see it; this tb copies the dac_top pend_l/pend_r feed.
-r20 = subprocess.run([sys.executable, 'chk_top_lr.py'], cwd=RTL, capture_output=True, text=True)
-o20 = (r20.stdout or '') + (r20.stderr or '')
-rec('T20 top glue L/R (feed -> dt_chain -> CIC32 -> pcm_mon)', 'RESULT: PASS' in o20,
-    ([l for l in o20.splitlines() if l.startswith('MODE 1')] or ['no summary'])[0][:110])
 
-# ---------------- T21: cic128 scale invariance R=32 / R=128 ----------------
-rc, log = build('t21_cic.vvp', ['cic128.v', 'tb_cic_dc.v'])
-if rc == 0:
-    rc, log = vvp('t21_cic.vvp')
-rec('T21 cic128 DC/impulse R=32,128', 'RESULT: PASS' in log, lastline(log) if 'RESULT' not in lastline(log) else
-    ([l for l in log.splitlines() if l.startswith('DC')] or [''])[0][:110])
 
 # ---------------- summary ----------------
 fails = [r for r in results if r[1] is False]

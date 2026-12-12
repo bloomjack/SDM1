@@ -9,8 +9,8 @@ FS, FP, FSTOP, NTAPS, Q = 88200.0, 20000.0, 24100.0, 191, 27
 here = r'D:\Gowin\Gowin_V1.9.12.04_x64\IDE\data\examples\primer25k_sdm\rtl\asrc'
 
 d = (NTAPS - 1) // 2 - 2 * np.arange(48)     # distances from the centre: 95, 93, ..., 1
-w_pb = 2 * np.pi * np.linspace(0, FP, 401) / FS
-w_sb = 2 * np.pi * np.linspace(FSTOP, FS / 2, 401) / FS
+w_pb = 2 * np.pi * np.linspace(0, FP, 1201) / FS
+w_sb = 2 * np.pi * np.linspace(FSTOP, FS / 2, 1201) / FS
 C_pb, C_sb = 2 * np.cos(np.outer(w_pb, d)), 2 * np.cos(np.outer(w_sb, d))
 W = 10.0                                      # stopband weight (1 = equiripple both bands)
 
@@ -53,7 +53,7 @@ def evaluate(cc):
 # integer refinement: greedy +-1 LSB search, keep the stopband peak, guard the passband
 mm, pb, sb = evaluate(c)
 best = -mm[sb].max()
-for _ in range(3):
+for _ in range(0):
     improved = False
     for k in range(48):
         for step in (1, -1):
@@ -69,7 +69,7 @@ for _ in range(3):
 c[0] += (1 << 25) - int(c.sum())          # restore the exact DC gain
 print('refined stopband: %.1f dB' % best)
 
-# folded response exactly as pcm_mon computes it
+# folded response exactly as the halfband computes it
 freqs = np.linspace(0, FS / 2, 1 << 15)
 w = 2 * np.pi * freqs / FS
 k = np.arange(48)
@@ -98,12 +98,4 @@ lines += ["        default: c = 27'sd0;", '        endcase', '    end', 'endmodu
           '`default_nettype wire', '']
 open(here + r'\hb191_coef.v', 'w', encoding='utf-8', newline='\n').write('\n'.join(lines))
 
-path = here + r'\hb_dec_coef.v'
-txt = open(path, encoding='utf-8').read()
-for idx, v in enumerate(c):
-    pat = re.compile(r"(rom\[7'd\d+\] = )(-?)27'sd\d+(;\s*// HB191 k=%d\b)" % idx)
-    txt, n = pat.subn(lambda m: "%s%s27'sd%d%s" % (m.group(1), '-' if v < 0 else '', abs(int(v)), m.group(3)), txt, count=1)
-    if n != 1:
-        raise SystemExit('hb_dec_coef: HB191 k=%d not replaced' % idx)
-open(path, 'w', encoding='utf-8', newline='\n').write(txt)
-print('written: hb191_coef.v and hb_dec_coef.v HB191 slot')
+print('written: hb191_coef.v')

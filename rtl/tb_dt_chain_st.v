@@ -14,7 +14,7 @@ module tb_dt_st;
     wire              k_valid, k_ch;
 
     dt_chain #(.MS(12)) dut (
-        .clk(clk), .rst(rst), .pcm_valid(pcm_valid), .pcm_ch(pcm_ch), .pcm(pcm), .gain(18'd87556),
+        .clk(clk), .rst(rst), .pcm_valid(pcm_valid), .pcm_ch(pcm_ch), .pcm(pcm), .gain(18'd105513),
         .pcm_ready(pcm_ready), .k_out(k_out), .k_valid(k_valid), .k_ch(k_ch)
     );
 

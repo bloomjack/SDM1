@@ -1,0 +1,105 @@
+{
+  "version": 1,
+  "suite": "revh7_monitor_offline",
+  "title": "revH7 monitor (CIC32+HB) - offline analysis of captured I2S",
+  "build": {
+    "user_code": "0x0000A4BA",
+    "note": "revH7, HEAD 879236f"
+  },
+  "defaults": {
+    "map": "revh7_monitor",
+    "auto_window": true
+  },
+  "captures_dir": "C:/Users/HOME/AppData/Local/Temp/kilo",
+  "items": [
+    {
+      "id": "ref_1k",
+      "type": "level",
+      "title": "reference level at 1 kHz",
+      "cond": "1 kHz, monitor out",
+      "capture": "r_1000_44100.sr",
+      "freq": 1000,
+      "stim": {"wave": "tone", "freq": 1000, "amp_db": -6},
+      "limits": {"fund_dbfs": [-20, 0]}
+    },
+    {
+      "id": "droop_10k",
+      "type": "response",
+      "title": "monitor droop at 10 kHz",
+      "cond": "10 kHz vs 1 kHz",
+      "capture": "r_10000_44100.sr",
+      "freq": 10000,
+      "stim": {"wave": "tone", "freq": 10000, "amp_db": -6},
+      "ref": "ref_1k",
+      "limits": {"gain_db": [-0.5, 0.1]}
+    },
+    {
+      "id": "droop_10k_96k",
+      "type": "response",
+      "title": "monitor droop at 10 kHz (input 96k)",
+      "cond": "10 kHz, in 96k",
+      "capture": "s_10000_96000.sr",
+      "freq": 10000,
+      "stim": {"wave": "tone", "freq": 10000, "amp_db": -6},
+      "ref": "ref_1k",
+      "limits": {"gain_db": [-0.5, 0.1]}
+    },
+    {
+      "id": "droop_20k_48k",
+      "type": "response",
+      "title": "monitor droop at 20 kHz (input 48k)",
+      "cond": "20 kHz, in 48k",
+      "capture": "s_20000_48000.sr",
+      "freq": 20000,
+      "stim": {"wave": "tone", "freq": 20000, "amp_db": -6},
+      "ref": "ref_1k",
+      "limits": {"gain_db": [-1.5, 0.1]}
+    },
+    {
+      "id": "droop_20k_176k",
+      "type": "response",
+      "title": "monitor droop at 20 kHz (input 176.4k)",
+      "cond": "20 kHz, in 176.4k",
+      "capture": "t_20000_176400.sr",
+      "freq": 20000,
+      "stim": {"wave": "tone", "freq": 20000, "amp_db": -6},
+      "ref": "ref_1k",
+      "limits": {"gain_db": [-2.5, 0.1]}
+    },
+    {
+      "id": "thd_1k",
+      "type": "distortion",
+      "title": "THD at 1 kHz",
+      "cond": "1 kHz -6 dBFS, H2..H10",
+      "capture": "r_1000_44100.sr",
+      "freq": 1000,
+      "stim": {"wave": "tone", "freq": 1000, "amp_db": -6},
+      "limits": {"thd_dbc": [-200, -90], "h2_dbc": [-200, -100], "h3_dbc": [-200, -100]}
+    },
+    {
+      "id": "snr_1k",
+      "type": "noise",
+      "title": "SNR at 1 kHz",
+      "cond": "1 kHz, residual 20 Hz..22 kHz",
+      "capture": "r_1000_44100.sr",
+      "freq": 1000,
+      "stim": {"wave": "tone", "freq": 1000, "amp_db": -6},
+      "limits": {"snr_db": [60, 200]}
+    },
+    {
+      "id": "cutoff_monitor",
+      "type": "cutoff",
+      "title": "monitor -3 dB and slope",
+      "cond": "sweep 1k..20k",
+      "stim": {"wave": "tone", "amp_db": -6},
+      "points": [
+        {"freq": 1000, "capture": "mon_1000.sr"},
+        {"freq": 5000, "capture": "mon_5000.sr"},
+        {"freq": 10000, "capture": "mon_10000.sr"},
+        {"freq": 15000, "capture": "mon_15000.sr"},
+        {"freq": 20000, "capture": "s_20000_48000.sr"}
+      ],
+      "limits": {"f_minus3db_hz": [19000, 22050]}
+    }
+  ]
+}

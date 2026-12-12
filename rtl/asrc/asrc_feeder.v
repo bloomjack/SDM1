@@ -29,7 +29,8 @@ module asrc_feeder #(
     parameter integer LOCK_N     = 2205,
     parameter integer GEAR_N     = 88200,
     parameter integer ACQ_LOG2   = 9,
-    parameter integer AA         = 0             // 1 = anti-aliasing: two windows + HB255 88.2->44.1
+    parameter integer AA         = 0,            // 1 = anti-aliasing: two windows + HB255 88.2->44.1
+    parameter integer I2S_DEGLITCH = 0          // 1 = 3-clk deglitcher on BCK/LRCK/DIN (debug)
 ) (
     input  wire               clk,
     input  wire               rst,
@@ -54,7 +55,7 @@ module asrc_feeder #(
     wire signed [25:0] smp;
     wire               sv, sch, frame, slot_err;
     wire [39:0]        ts;
-    asrc_rx_i2s rx(.clk(clk), .rst(drst), .bck_i(bck_i), .lrck_i(lrck_i), .din_i(din_i),
+    asrc_rx_i2s #(.DEGLITCH(I2S_DEGLITCH)) rx(.clk(clk), .rst(drst), .bck_i(bck_i), .lrck_i(lrck_i), .din_i(din_i),
         .sample(smp), .sample_valid(sv), .sample_ch(sch), .frame(frame), .ts(ts),
         .slot_err(slot_err));
 

@@ -48,7 +48,10 @@ module tb_interp_rate;
         repeat (CYC) @(posedge clk);
         $display("RESULT: %0d cycles, inputs %0d = %0d/1000 per 2560-clk tick, outputs %0d (L %0d R %0d)",
                  cyc, nin, (1000 * 2560 * nin) / cyc, nout, nout_l, nout_r);
-        $display("RESULT: %s", ((1000 * 2560 * nin) / cyc >= 1999) ? "PASS" : "FAIL (cascade cannot take 2 PCM/tick)");
+        if ((1000 * 2560 * nin) / cyc >= 1999)
+            $display("RESULT: PASS");
+        else
+            $display("RESULT: FAIL (cascade cannot take 2 PCM/tick)");
         $finish;
     end
 endmodule

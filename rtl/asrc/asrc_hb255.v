@@ -1,7 +1,7 @@
 // ============================================================================
 //  asrc_hb255 — decimating halfband 88.2 kHz -> 44.1 kHz, L=255, 64 folded MACs.
 //
-//  Engine copied from pcm_mon (proven bit-exact): ONE 27x18 multiplier, the
+//  Engine derived from the former monitor halfband (removed), proven bit-exact: ONE 27x18 multiplier, the
 //  coefficient Q1.27 on the 27-bit side, the 26-bit sample split on the 18-bit
 //  side (s = s[26:9]*512 + s[8:0], both exact), two products per MAC (S_P0/S_P1),
 //  the centre 0.5*x[n-127] added once per job as x_centre<<26.

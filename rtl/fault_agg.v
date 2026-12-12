@@ -54,7 +54,7 @@ module fault_agg #(
 );
     reg        run_q;
     reg [15:0] hold;
-    reg [11:0] warn_hold;
+    reg [13:0] warn_hold;
     reg [7:0]  sat_cnt;
     reg [9:0]  decay;
     wire [7:0] flags = {sdm_sat, mbd_ovf, dt_ovf, slot_err,
@@ -66,7 +66,7 @@ module fault_agg #(
         if (rst) begin
             run_q   <= 1'b0;
             hold    <= 16'd0;
-            warn_hold <= 12'd0;
+            warn_hold <= 14'd0;
             sat_cnt <= 8'd0;
             decay   <= 10'd0;
             kill    <= 1'b0;
@@ -93,12 +93,12 @@ module fault_agg #(
 
             kill  <= core_ovf | dt_ovf | mbd_ovf | sat_over | (hold != 16'd0);
             level <= (core_ovf | dt_ovf | mbd_ovf | sat_over | (hold != 16'd0)) ? 2'd2 :
-                     (warn | (warn_hold != 12'd0)) ? 2'd1 : 2'd0;
+                     (warn | (warn_hold != 14'd0)) ? 2'd1 : 2'd0;
 
             // a warning is visible for WARN_HOLD ticks, so a 1-clock event is not missed
             // by a slow monitor (the LA taps sample at 10..100 MHz, 1 clk = 8.9 ns)
-            if (warn)                        warn_hold <= WARN_HOLD[11:0];
-            else if (tick && warn_hold != 12'd0) warn_hold <= warn_hold - 12'd1;
+            if (warn)                        warn_hold <= WARN_HOLD[13:0];
+            else if (tick && warn_hold != 14'd0) warn_hold <= warn_hold - 14'd1;
 
             // history since the last acquisition
             if (run && !run_q) src <= 8'd0;

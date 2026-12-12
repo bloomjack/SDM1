@@ -11,15 +11,24 @@ create_clock -name clk25 -period 8.858 [get_nets {u_dac/clk25}]
 # Effective setup period = 8.858 - 0.150 = 8.708 ns -> required Fmax ~114.836 MHz.
 set_clock_uncertainty 0.150 -setup -from [get_clocks {clk25}] -to [get_clocks {clk25}]
 
-# V-1: DAC output paths (BCK + MBD1..7 on J3.1-8 and J3.21-28).
-# Purpose: make the clock-to-out paths visible in every STA report. Real DAC window is
-# +-88.6 ns around the BCK rising edge (tMBS/tMBH = 5 ns), so the values below are only
-# a reporting aid, not the datasheet requirement (see BENCH_CHECKLIST.md, V-4).
-# Gowin's convention here: required = (period - setup) - max, i.e. max counts backwards from the
-# capture edge; -5.0 keeps slack positive while still exposing clock-to-out in the report.
-set_output_delay -clock clk25 -max -0.3 [get_ports {j3_out[0] j3_out[1] j3_out[2] j3_out[3] j3_out[4] j3_out[5] j3_out[6] j3_out[7] j3_hi[8] j3_hi[9] j3_hi[10] j3_hi[11] j3_hi[12] j3_hi[13] j3_hi[14] j3_hi[15]}]
-set_output_delay -clock clk25 -min 0.0 [get_ports {j3_out[0] j3_out[1] j3_out[2] j3_out[3] j3_out[4] j3_out[5] j3_out[6] j3_out[7] j3_hi[8] j3_hi[9] j3_hi[10] j3_hi[11] j3_hi[12] j3_hi[13] j3_hi[14] j3_hi[15]}]
-
+# LA/debug pins (J3.1-8 echo, J3.6-8 status, J3.33-40 taps) are slow or non-critical:
+# no output-delay constraints. SPI (CCLK/CDTI/CSN) runs at 4 MHz with large margin.
+#
+# MBD (J4/J6) is source-synchronous: BCK on mbd_l[0]/mbd_r[0], data on [1..7].
+# Data is launched by clk25 at the BCK falling edge and the AK4499EX latches it on the
+# BCK rising edge, 10 clk25 cycles later (BCK = clk25/20, 50% duty). Model that capture
+# with a 10-cycle setup multicycle; the hold window is the next launch (9 cycles).
+# Assumptions to replace with measured board data: board skew 0 +/- 1 ns, DAC tsu/th=5 ns.
+# Real margin is ~88 ns (half a BCK period).
+set_output_delay -clock clk25 -max 6.0 [get_ports {mbd_l[1] mbd_l[2] mbd_l[3] mbd_l[4] mbd_l[5] mbd_l[6] mbd_l[7] mbd_r[1] mbd_r[2] mbd_r[3] mbd_r[4] mbd_r[5] mbd_r[6] mbd_r[7]}]
+set_output_delay -clock clk25 -min 0.0 [get_ports {mbd_l[1] mbd_l[2] mbd_l[3] mbd_l[4] mbd_l[5] mbd_l[6] mbd_l[7] mbd_r[1] mbd_r[2] mbd_r[3] mbd_r[4] mbd_r[5] mbd_r[6] mbd_r[7]}]
+set_multicycle_path -setup 10 -to [get_ports {mbd_l[1] mbd_l[2] mbd_l[3] mbd_l[4] mbd_l[5] mbd_l[6] mbd_l[7] mbd_r[1] mbd_r[2] mbd_r[3] mbd_r[4] mbd_r[5] mbd_r[6] mbd_r[7]}]
+set_multicycle_path -hold 9 -to [get_ports {mbd_l[1] mbd_l[2] mbd_l[3] mbd_l[4] mbd_l[5] mbd_l[6] mbd_l[7] mbd_r[1] mbd_r[2] mbd_r[3] mbd_r[4] mbd_r[5] mbd_r[6] mbd_r[7]}]
+#
+# I2S inputs (i2s_bck/i2s_lrck/i2s_din) are asynchronous to clk25 and pass a 3-FF
+# synchronizer in asrc_rx_i2s (CDC by design). No input delay is meaningful; they are
+# intentionally left unconstrained.
+#
 # Reset is a static control signal (PLL lock detector, asserted only after configuration).
 # It is not a data path; STA should not time its high-fanout distribution.
 set_false_path -from [get_nets {u_dac/lock_s[1]}]

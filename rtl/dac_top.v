@@ -1,10 +1,7 @@
 // ============================================================================
-//  dac_top — 112.896 MHz build: asrc_feeder -> dt_chain (stereo) -> mbd_out (AK4499EX)
+//  dac_top ??? 112.896 MHz build: asrc_feeder -> dt_chain (stereo) -> mbd_out (AK4499EX)
 //                               + spi_init; fixed dual-mono (bus A on J4, bus B on J6).
-//  rev T33 (2026-12-01): the PCM5102A monitor branch (2x cic128 + pcm_mon + i2s_tx) was
-//  removed from the final implementation - the release path ends at MBD for a pure 4499.
-//  fs = 112.896 MHz / 2560 = 44.1 kHz; modulator 5.6448 MHz per channel (dt_chain MS=10, L/R slots);
-//  I2S BCK = 112.896/40 = 2.8224 MHz (64 fs); MBD BCK = 112.896/20 = 5.6448 MHz (128 fs, OSR128).
+//  rev T33 (2026-12-01): the analog monitor branch was removed; the release is MBD-only.
 //
 //  rev B (verifier, 2026-11-18):
 //   * pend_l/pend_r cleared for the WRONG channel in rev A (L fed continuously, R never);
@@ -33,7 +30,8 @@ module dac_top #(
     // MBD is FIXED dual-mono: bus A (L) on J4, bus B (R) on J6, CSN_A J3.18, CSN_B J5.5.
     // One DAC populated = mono build (bus A); two = dual-mono. Release top = dac_rel_top.v.
     parameter integer AA = 0,          // 1 = anti-aliasing: two Lagrange windows + HB255 88.2->44.1
-    parameter integer DBG_MBD = 0      // 1 = LA test: J3.33..40 carry MBD bus L (BCK + L1..L7)
+    parameter integer DBG_MBD = 0,     // 1 = LA test: J3.33..40 carry MBD bus L (BCK + L1..L7)
+    parameter integer I2S_DEGLITCH = 0 // 1 = 3-clk deglitcher on the I2S inputs (debug)
 ) (
     input  wire       clk,
     input  wire       i2s_bck,     // I2S input from the transport (J3.30)
@@ -121,7 +119,7 @@ module dac_top #(
     // audio stopped with a step at the dt_chain input.
     wire signed [23:0] feed_pcm   = feed_ch ? asrc_r_r : asrc_l_r;
 
-    asrc_feeder #(.AA(AA)) af(.clk(clk25), .rst(rst), .tick(fs_tick),
+    asrc_feeder #(.AA(AA), .I2S_DEGLITCH(I2S_DEGLITCH)) af(.clk(clk25), .rst(rst), .tick(fs_tick),
         .bck_i(i2s_bck), .lrck_i(i2s_lrck), .din_i(i2s_din),
         .out_l(asrc_l), .out_r(asrc_r), .out_valid(asrc_valid), .stream_ok(stream_ok),
         .dbg_locked(), .dbg_timeout(), .dbg_frame(), .dbg_slow(dbg_slow), .dbg_status(dbg_status));
@@ -187,16 +185,53 @@ module dac_top #(
     assign j3_out[0] = i2s_bck;    // J3.1 K2  transport BCK
     assign j3_out[1] = i2s_lrck;   // J3.2 K1  transport LRCK
     assign j3_out[2] = i2s_din;    // J3.3 L1  transport DIN
-    assign j3_out[3] = 1'b0;       // J3.4 L2
-    assign j3_out[4] = 1'b0;       // J3.5 K4
-    assign j3_out[5] = 1'b0;       // J3.6 J4
-    assign j3_out[6] = 1'b0;       // J3.7 G1
-    assign j3_out[7] = 1'b0;       // J3.8 G2
+ assign j3_out[3] = 1'b0;       // J3.4 L2
+ assign j3_out[4] = 1'b0;       // J3.5 K4
+    // ---- J3.6..8: unused (0) and in the first LA pod -> DBG_MBD=11 status port.
+    // 40 bits per fs tick, MSB first, sync bit = 1:
+    //   sync(1) | dbg_status[15:0] | fault_src[7:0] | kill | stream_ok | spi_done |
+    //   muten | gain==NOM | gain==0 | fade_state[2:0] | xq[25] | latch[23] |
+    //   kill_seen | gnom_seen | ok_seen | xq_seen
+    // SCLK = clk25/64 (1.764 MHz, 14 samples/bit at the LA's 25 MHz).
+    generate if (DBG_MBD == 11 || DBG_MBD == 12 || DBG_MBD == 13) begin : g_dbgstat
+        reg  [5:0]  scnt, bidx;
+        reg  [39:0] sr;
+        reg         kill_seen, gnom_seen, ok_seen, xq_seen;
+        wire [38:0] frame = {dbg_status, fault_src, fault_kill, stream_ok, spi_done,
+                             muten_r, (gain_r == 18'd105513), (gain_r == 18'd0),
+                             fade_state, dbg_xint[25], asrc_l_r[23],
+                             kill_seen, gnom_seen, ok_seen, (|dbg_xint[25:18])};
+        always @(posedge clk25) begin
+            if (rst) begin
+                scnt <= 6'd0; bidx <= 6'd0; sr <= 40'd0;
+                kill_seen <= 1'b0; gnom_seen <= 1'b0; ok_seen <= 1'b0; xq_seen <= 1'b0;
+            end else begin
+                if (fault_kill)               kill_seen <= 1'b1;
+                if (gain_r == 18'd105513)     gnom_seen <= 1'b1;
+                if (stream_ok)                ok_seen   <= 1'b1;
+                if (|dbg_xint[25:18])         xq_seen   <= 1'b1;
+                scnt <= (scnt == 6'd63) ? 6'd0 : scnt + 6'd1;
+                if (scnt == 6'd0) begin                  // new bit on the SCLK falling edge
+                    if (bidx == 6'd0) sr <= {1'b1, frame};
+                    else              sr <= {sr[38:0], 1'b0};
+                    bidx <= (bidx == 6'd39) ? 6'd0 : bidx + 6'd1;
+                end
+            end
+        end
+        assign j3_out[5] = sr[39];             // J3.6 J4  DATA (MSB first)
+        assign j3_out[6] = scnt[5];            // J3.7 G1  SCLK
+        assign j3_out[7] = (bidx == 6'd1);     // J3.8 G2  FRAME (high with the sync bit)
+    end else begin : g_nostat
+        assign j3_out[5] = 1'b0;               // J3.6 J4
+        assign j3_out[6] = 1'b0;               // J3.7 G1
+        assign j3_out[7] = 1'b0;               // J3.8 G2
+    end endgenerate
 
     // ---- J3.13..J3.29: AK4499EX control + MUTEN (j3_hi[0] = J3.13) ----
-assign j3_hi[0]    = 1'b0;       // J3.13 C2  free (PCM5102A monitor removed)
-assign j3_hi[1]    = 1'b0;       // J3.14 B2  free
-assign j3_hi[2]    = 1'b0;       // J3.15 F1  free
+    // ---- J3.13..15: free after the PCM5102A monitor removal ----
+    assign j3_hi[0]    = 1'b0;       // J3.13 C2  free
+    assign j3_hi[1]    = 1'b0;       // J3.14 B2  free
+    assign j3_hi[2]    = 1'b0;       // J3.15 F1  free
     assign j3_hi[3]    = 1'b0;       // J3.16 free (MCLK comes from the DAC board)
     assign j3_hi[4]    = pd_n;       // J3.17 A1  PDN
     assign j3_hi[5]    = cs_n;       // J3.18 E1  CSN
@@ -215,7 +250,37 @@ assign j3_hi[2]    = 1'b0;       // J3.15 F1  free
     assign j3_hi[16]    = muten_r;   // J3.29 L8  MUTEN pin
 
     // ---- LA taps on J3.33..40; DBG_MBD=1 replaces the status flags with MBD bus L ----
-    generate if (DBG_MBD == 7) begin : g_dbgidata
+    generate if (DBG_MBD == 10 || DBG_MBD == 11) begin : g_dbgmbdxq
+        // full serialized code + xq magnitude bit (DBG_MBD=10; 11 = same taps + status port)
+        assign j3_dbg[0] = mbd_w[0];                      // J3.33 -> D14 (L1)
+        assign j3_dbg[1] = mbd_w[1];                      // J3.34 -> D12
+        assign j3_dbg[2] = mbd_w[2];                      // J3.35 -> D13
+        assign j3_dbg[3] = mbd_w[3];                      // J3.36 -> D15
+        assign j3_dbg[4] = mbd_w[4];                      // J3.37 -> D8
+        assign j3_dbg[5] = mbd_w[5];                      // J3.38 -> D10
+        assign j3_dbg[6] = mbd_w[6];                      // J3.39 -> D9
+        assign j3_dbg[7] = dbg_xint[25];                  // J3.40 -> D11 xq>=0.5*2^26?
+    end else if (DBG_MBD == 9) begin : g_dbgxqmbd
+        // xq and the serialized code at the same time (DBG_MBD=9)
+        assign j3_dbg[0] = dbg_xint[25];                  // J3.33 -> D14
+        assign j3_dbg[1] = dbg_xint[24];                  // J3.34 -> D12
+        assign j3_dbg[2] = dbg_xint[23];                  // J3.35 -> D13
+        assign j3_dbg[3] = mbd_w[6];                      // J3.36 -> D15
+        assign j3_dbg[4] = mbd_w[5];                      // J3.37 -> D8
+        assign j3_dbg[5] = mbd_w[4];                      // J3.38 -> D10
+        assign j3_dbg[6] = mbd_w[3];                      // J3.39 -> D9
+        assign j3_dbg[7] = (fade_state == 3'd3);          // J3.40 -> D11
+    end else if (DBG_MBD == 8) begin : g_dbgmix
+        // combined probe (DBG_MBD=8): latch vs SDM input vs fade
+        assign j3_dbg[0] = asrc_l_r[21];                  // J3.33 -> D14
+        assign j3_dbg[1] = asrc_l_r[20];                  // J3.34 -> D12
+        assign j3_dbg[2] = dbg_xint[25];                  // J3.35 -> D13
+        assign j3_dbg[3] = dbg_xint[24];                  // J3.36 -> D15
+        assign j3_dbg[4] = dbg_xint[23];                  // J3.37 -> D8
+        assign j3_dbg[5] = (fade_state == 3'd3);          // J3.38 -> D10  M_IDLE
+        assign j3_dbg[6] = gain_r[16];                    // J3.39 -> D9
+        assign j3_dbg[7] = stream_ok;                     // J3.40 -> D11
+    end else if (DBG_MBD == 7) begin : g_dbgidata
         // interp output / FIFO state probe (DBG_MBD=7)
         assign j3_dbg[0] = dbg_idata[25];                 // J3.33 -> D14
         assign j3_dbg[1] = dbg_idata[24];                 // J3.34 -> D12
@@ -275,6 +340,10 @@ assign j3_hi[2]    = 1'b0;       // J3.15 F1  free
         assign j3_dbg[5] = mbd_ovf;                       // J3.38 -> D10
         assign j3_dbg[6] = sdm_sat;                       // J3.39 -> D9
         assign j3_dbg[7] = (gain_r == 18'd105513);        // J3.40 -> D11 gain == GAIN_NOM
+    end else if (DBG_MBD == 12) begin : g_dbgquiet
+        // DBG_MBD=12: status port on J3.6..8, but the J3.33..40 taps are kept STATIC
+        // (8'b0) so the 5.6 MHz MBD bus cannot couple into the I2S inputs.
+        assign j3_dbg = 8'd0;
     end else if (DBG_MBD) begin : g_dbgmbd
         assign j3_dbg[0] = mbd_bck_w;      // J3.33 K9  MBD BCK_L 5.6448 MHz
         assign j3_dbg[1] = mbd_w[0];       // J3.34 L9  L1 (LSB)

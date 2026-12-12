@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "sample_rate": 96000,
+  "channels": 2,
+  "bit_depth": 24,
+  "segments": [
+    {"type": "marker", "samples": 64},
+    {"type": "silence", "samples": 19200},
+    {"type": "dc", "samples": 48000, "level": 0.25, "level_r": -0.25},
+    {"type": "ramp", "samples": 9600, "start": -0.25, "end": 0.25},
+    {"type": "tone", "samples": 96000, "wave": "sine", "freq": 997,
+     "amp": -3, "amp_r": -3, "phase_r": 180},
+    {"type": "repeat", "count": 2,
+     "segment": {"type": "tone", "samples": 8192, "wave": "sine", "freq": 23000, "amp": -6}},
+    {"type": "silence", "samples": 9600}
+  ]
+}

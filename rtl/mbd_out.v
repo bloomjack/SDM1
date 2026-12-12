@@ -40,7 +40,7 @@ module mbd_out #(
     output reg               lrck,
     output reg signed [6:0]  mbd,            // bus A: L
     output reg signed [6:0]  mbd_b,          // bus B: R
-    output reg               ovf            // a code was refused (FIFO full) - sticky
+    output reg               ovf            // 1-clk event: a code was refused (FIFO full)
 );
     localparam integer FW   = 9;                       // 512 entries
     localparam integer PH_R2 = PHASE + 3;              // R after the 3-cycle read latency
@@ -72,6 +72,9 @@ module mbd_out #(
             l_ok <= 1'b0;
             ovf <= 1'b0;
         end else begin
+            ovf <= 1'b0;                      // 1-clk event: fault_agg holds kill for
+                                              // KILL_HOLD and latches the history in src,
+                                              // so a single dropped code cannot mute forever
             if (k_valid) begin
                 if (!full) begin
                     fifo[wp[FW - 1:0]] <= {k_ch, k_code[6:0]};

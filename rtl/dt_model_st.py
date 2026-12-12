@@ -6,7 +6,7 @@ RTL = r'D:\Gowin\Gowin_V1.9.12.04_x64\IDE\data\examples\primer25k_sdm\rtl'
 FS = 44100.0
 CMAX = (1 << 25) - 1
 XMAX = (1 << 28) - 1
-GAIN = 87556
+GAIN = 105513   # 0.805 in Q1.17 (fade_muten GAIN_NOM, AK4499EX 0 dBr)
 coeffs = [[int(v) for v in l.split()] for l in open(RTL + r'\interp_coeffs.txt').read().splitlines() if l.strip()]
 
 

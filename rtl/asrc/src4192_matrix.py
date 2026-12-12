@@ -347,21 +347,6 @@ def dec2_stopband_db(fs_in=192000.0):
     return float(20 * np.log10(np.max(np.abs(h)) / np.sum(taps)))
 
 
-def hb191_stopband_db():
-    """Аналитическая АЧХ выходной полуполосы (hb_dec_coef.v, sel 1 = HB191, стенд)."""
-    txt = open(os.path.join(HERE, 'hb_dec_coef.v'), encoding='utf-8').read()
-    d = {int(a): (-1 if s else 1) * int(v)
-         for a, s, v in re.findall(r"rom\[7'd(\d+)\] = (-?)27'sd(\d+);", txt)}
-    c191 = [d.get(64 + k, 0) for k in range(48)]
-    k = np.arange(191)
-    h = np.zeros(191)
-    for j, c in enumerate(c191):
-        h[2 * j] = c                             # h[2k]: taps live at even offsets ...
-        h[190 - 2 * j] = c                       # ... and mirror around 95
-    h[95] = 1 << 26                              # centre 0.5 in Q1.27
-    f = np.linspace(24100.0, 44100.0, 4000)
-    hf = np.exp(-2j * np.pi * np.outer(f / 88200.0, k)) @ h.astype(float)
-    return float(20 * np.log10(np.max(np.abs(hf)) / np.sum(h)))
 
 
 def dec2_alias_rtl(fs_in=192000, f_tone=80000):
@@ -707,10 +692,6 @@ def main():
                         'abs(x) <= 0.001', worst <= 0.001,
                         'bit-exact (asrc_tick_model + Лагранж)'))
     if 'M8' in tests:
-        sb = hb191_stopband_db()
-        RESULTS.append(('M8', 'HB191 стопбэнд 24.1..44.1 кГц (стенд), дБ', '%.1f' % sb,
-                        '<= -121 (FIX <= -136.9)', sb <= -121.0,
-                        'analytic (hb_dec_coef sel 1)'))
         sb2 = dec2_stopband_db()
         RESULTS.append(('M8', 'dec2 стопбэнд 76..96 кГц при 192k, дБ', '%.1f' % sb2,
                         '<= -140 (rev D)', sb2 <= -140.0, 'analytic (dec2_coef 43 taps)'))

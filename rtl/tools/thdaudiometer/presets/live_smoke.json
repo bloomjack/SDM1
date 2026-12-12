@@ -1,0 +1,74 @@
+{
+  "version": 1,
+  "suite": "live_smoke",
+  "title": "Live smoke test: echo path, 1 kHz reference, 10 kHz response, THD, pair, crosstalk",
+  "build": {"note": "use only with the echo build; re-check the map first"},
+  "defaults": {
+    "map": "echo_j3_30_32",
+    "fs": 48000,
+    "bits": 24,
+    "device": "REFLEX",
+    "la_rate": "25m",
+    "la_channels": 16,
+    "settle_ms": 700,
+    "capture_ms": 40
+  },
+  "items": [
+    {
+      "id": "health",
+      "type": "health",
+      "title": "transport flags",
+      "live": true,
+      "all_one": ["stream_ok", "locked", "fs_ok"],
+      "all_zero": ["udf"]
+    },
+    {
+      "id": "ref_1k",
+      "type": "level",
+      "title": "reference at 1 kHz",
+      "live": true,
+      "freq": 1000,
+      "stim": {"wave": "tone", "freq": 1000, "amp_db": -6, "tone_ms": 60, "guard_ms": 10},
+      "limits": {"fund_dbfs": [-30, 0]}
+    },
+    {
+      "id": "gain_10k",
+      "type": "response",
+      "title": "response at 10 kHz",
+      "live": true,
+      "freq": 10000,
+      "ref": "ref_1k",
+      "stim": {"wave": "tone", "freq": 10000, "amp_db": -6, "tone_ms": 60, "guard_ms": 10},
+      "limits": {"gain_db": [-0.5, 0.1]}
+    },
+    {
+      "id": "thd_1k",
+      "type": "distortion",
+      "title": "THD at 1 kHz",
+      "live": true,
+      "freq": 1000,
+      "stim": {"wave": "tone", "freq": 1000, "amp_db": -6, "tone_ms": 60, "guard_ms": 10},
+      "limits": {"thd_dbc": [-200, -90]}
+    },
+    {
+      "id": "pair_1k",
+      "type": "channels",
+      "title": "L/R pair skew and polarity",
+      "live": true,
+      "freq": 1000,
+      "stim": {"wave": "tone", "freq": 1000, "amp_db": -6, "tone_ms": 60,
+               "guard_ms": 10, "antiphase": true},
+      "limits": {"pair_skew_samples": [-0.5, 0.5]}
+    },
+    {
+      "id": "xtalk_lr",
+      "type": "channels",
+      "title": "crosstalk L -> R at 10 kHz",
+      "live": true,
+      "freq": 10000,
+      "stim": {"wave": "tone", "freq": 10000, "amp_db": -6, "tone_ms": 60,
+               "guard_ms": 10, "drive": "L"},
+      "limits": {"xtalk_db": [-200, -100]}
+    }
+  ]
+}

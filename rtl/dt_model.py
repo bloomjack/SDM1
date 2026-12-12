@@ -1,5 +1,5 @@
 # ============================================================================
-#  dt_model.py — golden model of dt_chain: PCM -> gain 0.668 -> interp x128 -> SDM
+#  dt_model.py — golden model of dt_chain: PCM -> gain 0.805 -> interp x128 -> SDM
 #  Bit-exact with dt_chain.v (Q1.27 interp, Q1.17 gain/coeffs, modulator LSB units).
 #  Writes pcm_in.txt (24-bit PCM) and k_out_exp.txt (7-bit codes).
 # ============================================================================
@@ -9,7 +9,7 @@ RTL = r'D:\Gowin\Gowin_V1.9.12.04_x64\IDE\data\examples\primer25k_sdm\rtl'
 FS = 44100.0
 CMAX = (1 << 25) - 1          # Q1.25 signed 26-bit
 XMAX = (1 << 28) - 1          # modulator units signed 29-bit
-GAIN = 87556                  # 0.668 in Q1.17
+GAIN = 105513                 # 0.805 in Q1.17 (fade_muten GAIN_NOM, AK4499EX 0 dBr)
 
 coeffs = [[int(v) for v in line.split()] for line in open(RTL + r'\interp_coeffs.txt').read().splitlines() if line.strip()]
 

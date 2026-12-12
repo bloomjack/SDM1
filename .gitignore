@@ -17,3 +17,11 @@ st/
 release_18.11.2026.zip
 rtl/aa_sys_*.txt
 gw_*.txt
+# local build / capture / verification artifacts (not project source)
+.vscode/
+verify_bundle_*/
+docs/captures_*/
+t33_raw.txt
+cmds_*.txt
+rtl/mbd_rx_*.txt
+primer25k_sdm_release_*.zip

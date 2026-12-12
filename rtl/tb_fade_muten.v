@@ -1,5 +1,5 @@
 // ============================================================================
-//  tb_fade_muten — standalone check of the rev H fade / MUTEN sequencer
+//  tb_fade_muten ??? standalone check of the rev H fade / MUTEN sequencer
 //
 //  Checks, in order:
 //   1. reset: gain = 0, MUTEN = 0
@@ -14,7 +14,7 @@
 `timescale 1ns/1ps
 
 module tb_fade_muten;
-    localparam integer GN    = 87556;
+    localparam integer GN    = 105513;   // 0.805 Q1.17 (fade_lut.v)
     localparam integer IN_T  = 441;
     localparam integer OUT_T = 88;
     localparam integer FLUSH = 128;

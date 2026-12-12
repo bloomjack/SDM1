@@ -1,0 +1,19 @@
+{
+  "name": "echo_j3_30_32",
+  "bck": 6,
+  "lrck": 3,
+  "din": 7,
+  "data_bits": 24,
+  "slot_bits": 32,
+  "msb_offset": 1,
+  "channels": 2,
+  "format": "i2s",
+  "lrck_left_low": true,
+  "flags": {
+    "stream_ok": 14,
+    "locked": 12,
+    "fs_ok": 13,
+    "udf": 15
+  },
+  "note": "Echo build bb7ca16: J3.1->D6, J3.2->D3, J3.3->D7. Verified with DC 1234567 LSB and a 17.475 LSB/sample ramp (0 mismatches). Flags follow PASSPORT.md; re-check the map after every bitstream change."
+}

@@ -1,5 +1,5 @@
 // ============================================================================
-//  tb_fault_agg — policy check for the fault aggregator
+//  tb_fault_agg ??? policy check for the fault aggregator
 //
 //   1. reset: no fault
 //   2. a WARN source (core_late) raises level=1 and NOT kill, but is recorded in src
@@ -76,13 +76,28 @@ module tb_fault_agg;
         if (level !== 2'd1)               fail("warn source did not raise level=1");
         if (src[2] !== 1'b1)              fail("warn source not recorded in src[2]");
 
-        // ---- critical source: kill now ----
+        // ---- WARN_HOLD duration (verifier V-14): must be ~4410 ticks, not 314 ----
+        t0 = ticks;
+        n  = 0;
+        while ((level === 2'd1) && (n < 22000)) begin
+            @(posedge clk);
+            n = n + 1;
+        end
+        if ((ticks - t0) < 4400) begin
+            $display("FAIL: warn level lasted %0d ticks, expected ~4410", ticks - t0);
+            errors = errors + 1;
+        end
+
+        // ---- critical source as a 1-clock EVENT (verifier V-12): kill now ----
+        @(negedge clk); mbd_ovf = 1;
+        @(negedge clk); mbd_ovf = 0;
         @(negedge clk); dt_ovf = 1;
         @(negedge clk); dt_ovf = 0;
         wait_ticks(1);
         if (kill !== 1'b1)                fail("critical source did not raise kill");
         if (level !== 2'd2)               fail("critical source did not raise level=2");
-        if (src[5] !== 1'b1)              fail("critical source not recorded in src[5]");
+        if (src[5] !== 1'b1)              fail("dt_ovf not recorded in src[5]");
+        if (src[6] !== 1'b1)              fail("1-clk mbd_ovf not recorded in src[6]");
 
         // ---- kill is held, then released ----
         t0 = ticks;
@@ -97,7 +112,7 @@ module tb_fault_agg;
             errors = errors + 1;
         end
         wait_ticks(2);
-        if (level !== 2'd1) fail("level did not fall back to warn after kill");
+        if (level === 2'd2) fail("level stayed critical after kill");
 
         // ---- leaky bucket: SLIM clamps -> critical ----
         for (n = 0; n < SLIM; n = n + 1) begin

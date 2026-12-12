@@ -27,7 +27,9 @@
 // ============================================================================
 `default_nettype none
 
-module asrc_rx_i2s (
+module asrc_rx_i2s #(
+    parameter integer DEGLITCH = 0      // 1 = 3-clk stable filter on BCK/LRCK/DIN
+) (
     input  wire               clk,
     input  wire               rst,
     input  wire               bck_i,
@@ -40,14 +42,35 @@ module asrc_rx_i2s (
     output reg  [39:0]        ts,
     output reg                slot_err
 );
+    // Optional input conditioning (debug builds only; DEGLITCH=0 in the release):
+    // require 3 consecutive equal clk25 samples before accepting a level change. This
+    // rejects the 1-2 cycle crosstalk spikes that the fast MBD taps can inject into
+    // LRCK, while preserving the BCK/LRCK/DIN relative timing (same filter on all three).
+    wire bck_c, lrck_c, din_c;
+    generate if (DEGLITCH == 0) begin : g_nodg
+        assign bck_c = bck_i; assign lrck_c = lrck_i; assign din_c = din_i;
+    end else begin : g_dg
+        reg [2:0] bs, ls, ds;
+        reg       bf, lf, df;
+        always @(posedge clk) begin
+            if (rst) begin bs <= 3'd0; ls <= 3'd0; ds <= 3'd0; bf <= 1'b0; lf <= 1'b0; df <= 1'b0; end
+            else begin
+                bs <= {bs[1:0], bck_i}; ls <= {ls[1:0], lrck_i}; ds <= {ds[1:0], din_i};
+                if ((bs[2] == bs[1]) && (bs[1] == bs[0])) bf <= bs[0];
+                if ((ls[2] == ls[1]) && (ls[1] == ls[0])) lf <= ls[0];
+                if ((ds[2] == ds[1]) && (ds[1] == ds[0])) df <= ds[0];
+            end
+        end
+        assign bck_c = bf; assign lrck_c = lf; assign din_c = df;
+    end endgenerate
     reg [2:0] bck_s, lrck_s, din_s;
     always @(posedge clk) begin
         if (rst) begin
             bck_s <= 3'd0; lrck_s <= 3'd0; din_s <= 3'd0;
         end else begin
-            bck_s  <= {bck_s[1:0],  bck_i};
-            lrck_s <= {lrck_s[1:0], lrck_i};
-            din_s  <= {din_s[1:0],  din_i};
+            bck_s  <= {bck_s[1:0],  bck_c};
+            lrck_s <= {lrck_s[1:0], lrck_c};
+            din_s  <= {din_s[1:0],  din_c};
         end
     end
     wire rise = bck_s[1] & ~bck_s[2];
