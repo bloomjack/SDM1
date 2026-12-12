@@ -34,6 +34,15 @@ import numpy as np
 from numba import njit
 from scipy import signal
 
+# Windows consoles are cp1251 while the report carries '-', 'x' and 'u' symbols: without this
+# a result row raises UnicodeEncodeError after all tests have run, the script exits before
+# "RESULT: PASS" and T22 in regression.py reports "no summary" (found 12.12.2026).
+try:
+    sys.stdout.reconfigure(errors='replace')
+    sys.stderr.reconfigure(errors='replace')
+except Exception:
+    pass
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
 sys.path.insert(0, HERE)

@@ -38,7 +38,13 @@ def rec(name, ok, detail=''):
     """ok = True (pass), False (fail) or None (skip: test not applicable on this tree)."""
     results.append((name, ok, detail))
     tag = 'SKIP' if ok is None else ('PASS' if ok else 'FAIL')
-    print('[%s] %s%s' % (tag, name, ('  ' + detail) if detail else ''))
+    line = '[%s] %s%s' % (tag, name, ('  ' + detail) if detail else '')
+    try:
+        print(line)
+    except UnicodeEncodeError:
+        # cp1251 console: a child's UTF-8 detail can carry symbols it cannot encode
+        enc = sys.stdout.encoding or 'ascii'
+        print(line.encode(enc, 'replace').decode(enc, 'replace'))
 
 
 def sh(cmd, timeout=3600):
@@ -450,10 +456,12 @@ else:
 r22 = subprocess.run([sys.executable, 'src4192_matrix.py', '--cfg', 'CUR',
                       '--test', 'T0,M1,M7,M8', '--fast', '--no-png', '--no-report'],
                      cwd=asrc_dir, capture_output=True, text=True,
-                     encoding='utf-8', errors='replace')
+                     encoding='utf-8', errors='replace',
+                     env=dict(os.environ, PYTHONIOENCODING='utf-8'))
 o22 = (r22.stdout or '') + (r22.stderr or '')
 rec('T22 SRC4192 matrix T0+M1+M7+M8', 'RESULT: PASS' in o22,
-    ([l for l in o22.splitlines() if l.startswith('M8')] or ['no summary'])[-1][:110])
+    ([l for l in o22.splitlines() if l.startswith('RESULT')] or
+     [l for l in o22.splitlines() if l.startswith('M8')] or ['no summary'])[-1][:110])
 
 # ---------------- T19: asrc_dec2 on tones (verifier 2026-11-21) ----------------
 # T12 checks DC only. rev B latched the RAM read one clock early (x[B(s-1)] + x[A(s)], centre

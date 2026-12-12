@@ -1,0 +1,7 @@
+# Python dependencies for the verification flow (rtl/regression.py, rtl/asrc/src4192_matrix.py,
+# rtl/asrc/*_model.py, rtl/tools/*). iverilog (vvp) and the Gowin tools are external.
+# Verified 12.12.2026 on CPython 3.12.10: numpy 2.5.5, scipy 1.18.1, numba 0.68.1
+# (numba 0.68 supports numpy <2.6, so it installs on 2.5.5 without downgrading numpy).
+numpy
+scipy
+numba
