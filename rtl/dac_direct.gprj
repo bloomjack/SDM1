@@ -21,6 +21,6 @@
         <File path="fade_lut.v" type="file.verilog" enable="1"/>
         <File path="fault_agg.v" type="file.verilog" enable="1"/>
         <File path="dac.cst" type="file.cst" enable="1"/>
-        <File path="i2s_rel.sdc" type="file.sdc" enable="1"/>
+        <File path="dac_direct.sdc" type="file.sdc" enable="1"/>
     </FileList>
 </Project>
