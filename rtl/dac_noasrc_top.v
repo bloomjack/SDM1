@@ -84,7 +84,7 @@ module dac_noasrc_top (
         .dt_ovf(dt_ovf), .mbd_ovf(mbd_ovf), .sdm_sat(sdm_sat),
         .kill(fault_kill), .level(fault_level), .src(fault_src));
 
-    dt_chain #(.MS(10)) chain (
+    dt_chain #(.MS_DIV(10)) chain (
         .clk(clk25), .rst(rst),
         .pcm_valid(pcm_valid), .pcm_ch(pcm_ch_r), .pcm(pcm), .gain(gain_r),
         .pcm_ready(pcm_ready), .k_out(k_out), .k_valid(k_valid), .k_ch(k_ch),
@@ -106,7 +106,7 @@ module dac_noasrc_top (
     spi_init #(.HP(14)) spi (
         .clk(clk25), .rst(rst),
         .pd_n(pd_n), .cs_n(cs_n), .cs_n_b(cs_n_b_w),
-        .sclk(sclk_c), .mosi(mosi_w), .done(spi_done)
+        .cclk(sclk_c), .cdti(mosi_w), .done(spi_done)
     );
 
     // release pin glue (same as dac_top DBG_MBD=0)

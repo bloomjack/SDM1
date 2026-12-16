@@ -10,7 +10,7 @@ module spi_dbg(input wire clk, output wire [7:0] j3_out);
     reg [1:0] lock_s; wire rst=~lock_s[1];
     always @(posedge clk25) lock_s <= {lock_s[0], pll_lock};
     wire pd_n, cs_n, sclk, mosi, done;
-    spi_init #(.HP(4)) spi(.clk(clk25),.rst(rst),.pd_n(pd_n),.cs_n(cs_n),.sclk(sclk),.mosi(mosi),.done(done));
+    spi_init #(.HP(4)) spi(.clk(clk25),.rst(rst),.pd_n(pd_n),.cs_n(cs_n),.cclk(sclk),.cdti(mosi),.done(done));
     assign j3_out[0]=pd_n; assign j3_out[1]=cs_n; assign j3_out[2]=sclk; assign j3_out[3]=mosi;
     assign j3_out[4]=pll_lock; assign j3_out[5]=done; assign j3_out[6]=1'b0; assign j3_out[7]=1'b1;
 endmodule

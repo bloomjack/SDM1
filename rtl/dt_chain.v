@@ -19,7 +19,7 @@
 `default_nettype none
 
 module dt_chain #(
-    parameter integer MS = 8
+    parameter integer MS_DIV = 8
 ) (
     input  wire               clk,
     input  wire               rst,
@@ -116,7 +116,7 @@ module dt_chain #(
             if (pop_l) rp_l <= rp_l + 9'd1;
             if (pop_r) rp_r <= rp_r + 9'd1;
 
-            tick <= (tick == (MS[4:0] - 5'd1)) ? 5'd0 : tick + 5'd1;
+            tick <= (tick == (MS_DIV[4:0] - 5'd1)) ? 5'd0 : tick + 5'd1;
             if (grid) slot <= ~slot;                  // strict L/R alternation of grid slots
 
             if (pop) begin

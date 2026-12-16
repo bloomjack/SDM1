@@ -124,7 +124,7 @@ module dac_direct_top (
         .kill(fault_kill), .level(fault_level), .src(fault_src));
 
     // ---- dt_chain: gain 0.805 -> interp x128 -> 2x SDM ----------------------------
-    dt_chain #(.MS(10)) chain (
+    dt_chain #(.MS_DIV(10)) chain (
         .clk(clk_sys), .rst(rst),
         .pcm_valid(feed_valid), .pcm_ch(feed_ch), .pcm(feed_pcm), .gain(gain_r),
         .pcm_ready(pcm_ready), .k_out(k_out), .k_valid(k_valid), .k_ch(k_ch),
@@ -134,12 +134,12 @@ module dac_direct_top (
     );
 
     // ---- AK4499EX MBD serializer (fixed dual-mono) --------------------------------
-    wire              mbd_bck_w, mbd_bck_b_w, mbd_lrck_w, mbd_ready, mbd_tog;
+    wire              mbd_bck_w, bck_r_w, mbd_lrck_w, mbd_ready, mbd_tog;
     wire signed [6:0] mbd_w, mbd_b_w;
     mbd_out #(.HALF(10), .LRCK_BCK(128), .PHASE(0)) mbd (
         .clk(clk_sys), .rst(rst),
         .k_valid(k_valid), .k_ch(k_ch), .k_code(k_out),
-        .k_ready(mbd_ready), .bck(mbd_bck_w), .bck_b(mbd_bck_b_w), .lrck(mbd_lrck_w),
+        .k_ready(mbd_ready), .bck(mbd_bck_w), .bck_b(bck_r_w), .lrck(mbd_lrck_w),
         .mbd(mbd_w), .mbd_b(mbd_b_w), .code_tog(mbd_tog), .ovf(mbd_ovf)
     );
 
@@ -157,11 +157,11 @@ module dac_direct_top (
     );
 
     // ---- AK4499EX control (SPI): fixed two chips, MSTBN=1 -------------------------
-    wire pd_n, cs_n, cs_n_b_w, sclk_c, mosi_w;
+    wire pd_n, cs_n, cs_n_b_w, cclk_c, cdti_w;
     spi_init #(.HP(14)) spi (
         .clk(clk_sys), .rst(rst),
         .pd_n(pd_n), .cs_n(cs_n), .cs_n_b(cs_n_b_w),
-        .sclk(sclk_c), .mosi(mosi_w), .done(spi_done)
+        .cclk(cclk_c), .cdti(cdti_w), .done(spi_done)
     );
 
     // ---- pin glue (same map as the fixed dual-mono release) ------------------------
@@ -173,8 +173,8 @@ module dac_direct_top (
     assign j3_hi[3:0]   = 4'd0;    // J3.13..16 free
     assign j3_hi[4]     = pd_n;    // J3.17 A1  PDN
     assign j3_hi[5]     = cs_n;    // J3.18 E1  CSN L
-    assign j3_hi[6]     = sclk_c;  // J3.19 D1  CCLK
-    assign j3_hi[7]     = mosi_w;  // J3.20 E3  CDTI
+    assign j3_hi[6]     = cclk_c;  // J3.19 D1  CCLK
+    assign j3_hi[7]     = cdti_w;  // J3.20 E3  CDTI
     assign j3_hi[15:8]  = 8'd0;    // J3.21..28 parked (old single-chip MBD bus)
     assign j3_hi[16]    = muten_r & ~mute_force; // J3.29 L8 MUTEN pin (forced low if clk_sys stops)
 

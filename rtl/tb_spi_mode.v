@@ -14,7 +14,7 @@ module tb_spi_mode;
 
     spi_init #(.HP(2), .PDN_LO(10), .PDN_HI(50)) dut (
         .clk(clk), .rst(rst),
-        .pd_n(pd), .cs_n(cs_a), .cs_n_b(cs_b), .sclk(sclk), .mosi(mosi), .done(done)
+        .pd_n(pd), .cs_n(cs_a), .cs_n_b(cs_b), .cclk(sclk), .cdti(mosi), .done(done)
     );
 
     reg [15:0] sh = 16'd0;

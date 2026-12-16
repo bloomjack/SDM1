@@ -50,8 +50,8 @@ module spi_init #(
     output reg  pd_n,
     output reg  cs_n,                        // chip L (J3.18)
     output reg  cs_n_b,                      // chip R (J5.5)
-    output reg  sclk,
-    output reg  mosi,
+    output reg  cclk,
+    output reg  cdti,
     output reg  done
 );
     function [15:0] cmdv;
@@ -94,29 +94,29 @@ module spi_init #(
         if (rst) begin
             st <= was_locked ? 3'd5 : 3'd0;      // warm: PDN stays high, frames only
             ci <= 3'd0; bitc <= 5'd0; ph <= 8'd0; cnt <= 32'd0;
-            pd_n <= was_locked; cs_n <= 1'b1; cs_n_b <= 1'b1; sclk <= 1'b0; mosi <= 1'b0;
+            pd_n <= was_locked; cs_n <= 1'b1; cs_n_b <= 1'b1; cclk <= 1'b0; cdti <= 1'b0;
             done <= 1'b0;
             sh <= 16'd0;
         end else begin
             case (st)
             // warm re-init after a PLL relock: PDN high, short settle, then the same frames
             3'd5: begin
-                pd_n <= 1'b1; cs_n <= 1'b1; cs_n_b <= 1'b1; sclk <= 1'b0; mosi <= 1'b0;
+                pd_n <= 1'b1; cs_n <= 1'b1; cs_n_b <= 1'b1; cclk <= 1'b0; cdti <= 1'b0;
                 if (cnt == WARM_WAIT - 1) begin
                     cnt <= 32'd0; ci <= 3'd0; bitc <= 5'd0; ph <= 8'd0;
-                    sh <= fcmd; cs_n <= 1'b0; cs_n_b <= 1'b1; mosi <= fcmd[15];
+                    sh <= fcmd; cs_n <= 1'b0; cs_n_b <= 1'b1; cdti <= fcmd[15];
                     st <= 3'd2;
                 end else cnt <= cnt + 32'd1;
             end
             3'd0: begin                                  // PDN low pulse
-                pd_n <= 1'b0; cs_n <= 1'b1; cs_n_b <= 1'b1; sclk <= 1'b0;
+                pd_n <= 1'b0; cs_n <= 1'b1; cs_n_b <= 1'b1; cclk <= 1'b0;
                 if (cnt == PDN_LO - 1) begin cnt <= 32'd0; pd_n <= 1'b1; st <= 3'd1; end
                 else cnt <= cnt + 32'd1;
             end
             3'd1: begin                                  // PDN high, wait PDN_HI
                 if (cnt == PDN_HI - 1) begin
                     cnt <= 32'd0; ci <= 3'd0; bitc <= 5'd0; ph <= 8'd0;
-                    sh <= fcmd; cs_n <= 1'b0; cs_n_b <= 1'b1; mosi <= fcmd[15];
+                    sh <= fcmd; cs_n <= 1'b0; cs_n_b <= 1'b1; cdti <= fcmd[15];
                     st <= 3'd2;
                 end else cnt <= cnt + 32'd1;
             end
@@ -124,18 +124,18 @@ module spi_init #(
                 cs_n <= cs_sel; cs_n_b <= ~cs_sel;
                 if (ph < HP - 1) begin
                     ph <= ph + 8'd1;
-                    sclk <= 1'b0;
+                    cclk <= 1'b0;
                 end else if (ph == HP - 1) begin
                     ph <= ph + 8'd1;
-                    sclk <= 1'b1;                        // DAC latches MSB.. on this edge
+                    cclk <= 1'b1;                        // DAC latches MSB.. on this edge
                 end else if (ph < 2 * HP - 1) begin
                     ph <= ph + 8'd1;
-                    sclk <= 1'b1;
+                    cclk <= 1'b1;
                 end else begin
                     ph <= 8'd0;
-                    sclk <= 1'b0;
+                    cclk <= 1'b0;
                     sh   <= {sh[14:0], 1'b0};
-                    mosi <= sh[14];
+                    cdti <= sh[14];
                     if (bitc == 5'd15) begin
                         bitc <= 5'd0;                    // CSN stays low here (tCSH), raised in state 3
                         cnt  <= 32'd0;
@@ -148,7 +148,7 @@ module spi_init #(
             3'd3: begin                                  // CSN hold HP clk, then inter-command gap
                 cs_n   <= (!cs_sel && (cnt < HP - 1)) ? 1'b0 : 1'b1;
                 cs_n_b <= ( cs_sel && (cnt < HP - 1)) ? 1'b0 : 1'b1;
-                sclk <= 1'b0;
+                cclk <= 1'b0;
                 if (cnt == (((ci[1:0] == 2'd2) ? GAP_MUTE : GAP) - 1)) begin
                     cnt <= 32'd0;
                     if (last) begin
@@ -159,13 +159,13 @@ module spi_init #(
                         sh   <= nxcmd;
                         cs_n   <= ncs_sel;               // next chip's CSN (A low / B low)
                         cs_n_b <= ~ncs_sel;
-                        mosi <= nxcmd[15];
+                        cdti <= nxcmd[15];
                         st <= 3'd2;
                     end
                 end else cnt <= cnt + 32'd1;
             end
             default: begin                               // done: idle high
-                cs_n <= 1'b1; cs_n_b <= 1'b1; sclk <= 1'b0; pd_n <= 1'b1; done <= 1'b1;
+                cs_n <= 1'b1; cs_n_b <= 1'b1; cclk <= 1'b0; pd_n <= 1'b1; done <= 1'b1;
             end
             endcase
         end

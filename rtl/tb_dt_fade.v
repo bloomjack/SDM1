@@ -49,7 +49,7 @@ module tb;
     .kill(kill), .level(level), .src()
   );
 
-  dt_chain #(.MS(10)) chain (
+  dt_chain #(.MS_DIV(10)) chain (
     .clk(clk), .rst(rst),
     .pcm_valid(feed_valid), .pcm_ch(feed_ch), .pcm(feed_pcm), .gain(gain),
     .pcm_ready(pcm_ready), .k_out(k_out), .k_valid(k_valid), .k_ch(k_ch),
