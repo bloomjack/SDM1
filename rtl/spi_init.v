@@ -22,6 +22,10 @@
 //   MUTEN-controlled: Mute keeps the SR DAC on and IOUT = "0" data, no Hi-Z step
 //   on the I/V.  DS 9.9(1): after PDN=H, setting MSTBN 0->1 makes the outputs "0"
 //   data, not Hi-Z, even without MCLK.)
+//  (rev 2026-12-16: warm re-init.  PDN low pulse only on the first power-up
+//   (was_locked=0, FF init); after a PLL lock loss / grid change rst goes through
+//   state 5: PDN stays high, registers are kept, Mute ("0" data) is held by MUTEN,
+//   then the same 4 frames per chip are written again.)
 //  Wire: CSN low for 16 bits (addr MSB first, then data), data set while CCLK
 //  is low and latched by the DAC on the rising edge. CCLK = clk/(2*HP).
 //
@@ -65,6 +69,7 @@ module spi_init #(
 
     localparam integer GAP     = 2*16*HP;     // gap between frames = one 2-byte frame time
     localparam integer GAP_MUTE = 11290;      // 100 us mute pause before the MUTEN write
+    localparam integer WARM_WAIT = 11290;     // 100 us after PLL relock before the warm re-init
 
     reg [2:0]  ci;
     reg [4:0]  bitc;
@@ -72,6 +77,12 @@ module spi_init #(
     reg [31:0] cnt;
     reg [2:0]  st;                           // rev B: 3 bits (state 4 = done)
     reg [15:0] sh;
+    // 2026-12-16: warm re-init. After the first PLL lock this flag stays 1 (it is NOT
+    // cleared by rst), so a later rst (PLL lock loss / grid change) does not pulse PDN:
+    // the AK4499EX stays powered, its registers are kept and the outputs stay in Mute
+    // ("0" data with MSTBN=1) instead of going Hi-Z. Only the first power-up pulses PDN.
+    reg was_locked = 1'b0;
+    always @(posedge clk) if (!rst) was_locked <= 1'b1;
     wire [2:0]  nidx   = (ci[1:0] == 2'd3) ? 3'd0 : ({1'b0, ci[1:0]} + 3'd1);
     wire [15:0] fcmd   = cmdv(3'd0);
     wire [15:0] nxcmd  = cmdv(nidx);
@@ -81,12 +92,22 @@ module spi_init #(
 
     always @(posedge clk) begin
         if (rst) begin
-            st <= 3'd0; ci <= 3'd0; bitc <= 5'd0; ph <= 8'd0; cnt <= 32'd0;
-            pd_n <= 1'b0; cs_n <= 1'b1; cs_n_b <= 1'b1; sclk <= 1'b0; mosi <= 1'b0;
+            st <= was_locked ? 3'd5 : 3'd0;      // warm: PDN stays high, frames only
+            ci <= 3'd0; bitc <= 5'd0; ph <= 8'd0; cnt <= 32'd0;
+            pd_n <= was_locked; cs_n <= 1'b1; cs_n_b <= 1'b1; sclk <= 1'b0; mosi <= 1'b0;
             done <= 1'b0;
             sh <= 16'd0;
         end else begin
             case (st)
+            // warm re-init after a PLL relock: PDN high, short settle, then the same frames
+            3'd5: begin
+                pd_n <= 1'b1; cs_n <= 1'b1; cs_n_b <= 1'b1; sclk <= 1'b0; mosi <= 1'b0;
+                if (cnt == WARM_WAIT - 1) begin
+                    cnt <= 32'd0; ci <= 3'd0; bitc <= 5'd0; ph <= 8'd0;
+                    sh <= fcmd; cs_n <= 1'b0; cs_n_b <= 1'b1; mosi <= fcmd[15];
+                    st <= 3'd2;
+                end else cnt <= cnt + 32'd1;
+            end
             3'd0: begin                                  // PDN low pulse
                 pd_n <= 1'b0; cs_n <= 1'b1; cs_n_b <= 1'b1; sclk <= 1'b0;
                 if (cnt == PDN_LO - 1) begin cnt <= 32'd0; pd_n <= 1'b1; st <= 3'd1; end
