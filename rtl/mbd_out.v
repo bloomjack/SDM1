@@ -40,6 +40,7 @@ module mbd_out #(
     output reg               lrck,
     output reg signed [6:0]  mbd,            // bus A: L
     output reg signed [6:0]  mbd_b,          // bus B: R
+    output reg               code_tog,       // toggles once per BCK period (for the MCLK output stage)
     output reg               ovf            // 1-clk event: a code was refused (FIFO full)
 );
     localparam integer FW   = 9;                       // 512 entries
@@ -93,12 +94,13 @@ module mbd_out #(
     always @(posedge clk) begin
         if (rst) begin
             ph <= 16'd0; bitc <= 7'd0; bck <= 1'b0; lrck <= 1'b0;
-            mbd <= 7'sd0; mbd_b <= 7'sd0;
+            mbd <= 7'sd0; mbd_b <= 7'sd0; code_tog <= 1'b0;
         end else begin
             ph  <= slot_end ? 16'd0 : ph + 16'd1;
             bck <= (ph >= HALF);
             if (pop_l) mbd   <= nx[6:0];       // bus A: L
             if (pop_r) mbd_b <= nx[6:0];       // bus B: R
+            if (ph == PHASE) code_tog <= ~code_tog;
             if (slot_end) begin
                 if (bitc == (LRCK_BCK / 2 - 1)) begin
                     bitc <= 7'd0;

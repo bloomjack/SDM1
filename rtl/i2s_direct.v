@@ -2,7 +2,7 @@
 //  i2s_direct — external I2S input stage for the ASRC-free path (2026-12-16)
 //
 //  I2S (Philips) -> asrc_rx_i2s -> fs-ratio detector -> decimator -> fs_out samples
-//  (fs_out = 44.1 / 48 kHz family, fixed by the PLL: clk25 = 5 x MCLK = 2560 x fs_out).
+//  (fs_out = 44.1 / 48 kHz family, fixed by the PLL: clk_sys = 5 x MCLK = 2560 x fs_out).
 //
 //  There is NO sample-rate conversion: the MCLK provided by the board is 512 x fs_out
 //  (22.5792 MHz for the 44.1 family, 24.576 MHz for the 48 family) and the source must

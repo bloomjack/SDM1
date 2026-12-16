@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
-"""STA gate for the 112.896 MHz build.
+"""STA gate for the dual-family build (dac_direct).
 
 Parses impl/pnr/sdm_dbg.tr produced by Gowin PnR and checks:
   * Fmax >= REQ_MHZ, where REQ_MHZ comes from the *effective* period including the PLL
-    jitter modelled by `set_clock_uncertainty 0.150` in i2s.sdc (rev H7b F3):
-    period 8.858 ns, effective 8.708 ns -> 114.836 MHz
+    jitter modelled by `set_clock_uncertainty 0.150` in dac_direct.sdc:
+    period 8.138 ns (worst case 122.88 MHz, 48 family), effective 7.988 ns -> 125.188 MHz
+    (44.1 family runs the same net at 112.896 MHz, 8.858 ns -> more margin)
   * setup/hold TNS == 0 and no violating endpoints
   * margin >= WARN_MARGIN_PCT (default 5 %) is reported as a warning only
 
@@ -15,8 +16,8 @@ import os
 import re
 import sys
 
-PERIOD_NS = 8.858
-UNCERTAINTY_NS = 0.150          # must match i2s.sdc
+PERIOD_NS = 8.138
+UNCERTAINTY_NS = 0.150          # must match dac_direct.sdc
 REQ_MHZ = 1000.0 / (PERIOD_NS - UNCERTAINTY_NS)
 WARN_MARGIN_PCT = 5.0
 
@@ -36,7 +37,7 @@ def main() -> int:
     for i, line in enumerate(lines):
         if fmax is None and 'Max Frequency Summary' in line:
             for row in lines[i:i + 12]:
-                m = re.match(r'\s*\d+\s+clk25\s+([\d.]+)\(MHz\)\s+([\d.]+)\(MHz\)', row)
+                m = re.match(r'\s*\d+\s+clk_sys\s+([\d.]+)\(MHz\)\s+([\d.]+)\(MHz\)', row)
                 if m:
                     fmax = float(m.group(2))
                     break
@@ -45,7 +46,7 @@ def main() -> int:
     for i, line in enumerate(lines):
         if not tns and 'Total Negative Slack Summary' in line:
             for row in lines[i:i + 12]:
-                m = re.match(r'\s*(clk25|sys_clk)\s+(setup|hold)\s+(-?[\d.]+)\s+(\d+)', row)
+                m = re.match(r'\s*(clk_sys|sys_clk)\s+(setup|hold)\s+(-?[\d.]+)\s+(\d+)', row)
                 if m:
                     tns[(m.group(1), m.group(2))] = (float(m.group(3)), int(m.group(4)))
 

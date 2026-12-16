@@ -16,6 +16,7 @@
         <File path="interp_coeffs.v" type="file.verilog" enable="1"/>
         <File path="sdm_core.v" type="file.verilog" enable="1"/>
         <File path="mbd_out.v" type="file.verilog" enable="1"/>
+        <File path="mbd_mclk_out.v" type="file.verilog" enable="1"/>
         <File path="spi_init.v" type="file.verilog" enable="1"/>
         <File path="fade_muten.v" type="file.verilog" enable="1"/>
         <File path="fade_lut.v" type="file.verilog" enable="1"/>
