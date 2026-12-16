@@ -114,7 +114,7 @@ module dac_direct_top (
     fade_muten fade (
         .clk(clk_sys), .rst(rst), .tick(fs_tick),
         .stream_ok(stream_ok), .spi_done(spi_done),
-        .gain(gain_r), .muten(muten_r), .state(fade_state), .kill(fault_kill)
+        .gain(gain_r), .unmute(muten_r), .state(fade_state), .kill(fault_kill)
     );
 
     fault_agg fagg (.clk(clk_sys), .rst(rst), .tick(fs_tick),

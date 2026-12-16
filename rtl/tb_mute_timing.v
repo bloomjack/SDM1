@@ -33,7 +33,7 @@ module tb_mute_timing;
     fade_muten #(.GAIN_NOM(GN), .OUT_TICKS(OUT_T), .IN_TICKS(IN_T),
                  .FLUSH_TICKS(FLUSH), .MUTE_MIN_TICKS(MUTE_MIN)) dut (
         .clk(clk), .rst(rst), .tick(tick), .stream_ok(stream_ok),
-        .spi_done(spi_done), .kill(kill), .gain(gain), .muten(muten), .state(state)
+        .spi_done(spi_done), .kill(kill), .gain(gain), .unmute(muten), .state(state)
     );
 
     integer errors = 0;

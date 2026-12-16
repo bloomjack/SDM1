@@ -75,7 +75,7 @@ module dac_noasrc_top (
     fade_muten fade (
         .clk(clk25), .rst(rst), .tick(fs_tick),
         .stream_ok(1'b1), .spi_done(spi_done),
-        .gain(gain_r), .muten(muten_r), .state(fade_state), .kill(fault_kill)
+        .gain(gain_r), .unmute(muten_r), .state(fade_state), .kill(fault_kill)
     );
 
     fault_agg fagg (.clk(clk25), .rst(rst), .tick(fs_tick),

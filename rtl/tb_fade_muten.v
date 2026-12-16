@@ -43,7 +43,7 @@ module tb_fade_muten;
     fade_muten dut (
         .clk(clk), .rst(rst), .tick(tick),
         .stream_ok(stream_ok), .spi_done(spi_done),
-        .gain(gain), .muten(muten), .state(state), .kill(kill)
+        .gain(gain), .unmute(muten), .state(state), .kill(kill)
     );
 
     localparam [2:0] M_MUTED = 3'd0, M_UNMUTE = 3'd1, M_FADEIN = 3'd2,

@@ -39,7 +39,7 @@ module tb;
   fade_muten fade (
     .clk(clk), .rst(rst), .tick(fs_tick),
     .stream_ok(1'b1), .spi_done(1'b1), .kill(kill),
-    .gain(gain), .muten(muten), .state(fstate)
+    .gain(gain), .unmute(muten), .state(fstate)
   );
 
   fault_agg #(.KILL_HOLD(4410)) fagg (

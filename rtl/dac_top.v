@@ -108,7 +108,7 @@ module dac_top #(
     fade_muten fade (
         .clk(clk25), .rst(rst), .tick(fs_tick),
         .stream_ok(stream_ok), .spi_done(spi_done),
-        .gain(gain_r), .muten(muten_r), .state(fade_state), .kill(fault_kill)
+        .gain(gain_r), .unmute(muten_r), .state(fade_state), .kill(fault_kill)
     );
 
     wire               feed_ch    = ~pend_l;                    // L first, then R

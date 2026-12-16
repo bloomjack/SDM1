@@ -40,9 +40,11 @@ module fade_muten #(
     input  wire        spi_done,      // AK4499EX init finished
     input  wire        kill,          // critical fault (fault_agg): mute NOW, no fade
     output reg  [17:0] gain,          // Q1.17, registered
-    output reg         muten,         // 1 = DAC output enabled
+    output wire        unmute,        // 1 = DAC output enabled (MUTEN pin high)
     output wire [2:0]  state          // debug: FSM state
 );
+    reg muten;                        // 1 = unmute (drives the MUTEN pin)
+    assign unmute = muten;
     // ceil(65536 / N) so the phase can always reach 65535
     localparam integer STEP_OUT = (65536 + OUT_TICKS - 1) / OUT_TICKS;
     localparam integer STEP_IN  = (65536 + IN_TICKS  - 1) / IN_TICKS;
