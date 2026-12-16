@@ -37,9 +37,9 @@ module tb_spi_mode;
         rst = 0;
         while (!done) @(posedge clk);
         oka = (na == 4) && (fa[0] == 16'h0240) && (fa[1] == 16'h0100) &&
-              (fa[2] == 16'h0020) && (fa[3] == 16'h0021);
+              (fa[2] == 16'h00A0) && (fa[3] == 16'h00A1);
         okb = (nb == 4) && (fb[0] == 16'h0240) && (fb[1] == 16'h0100) &&
-              (fb[2] == 16'h0020) && (fb[3] == 16'h0021);
+              (fb[2] == 16'h00A0) && (fb[3] == 16'h00A1);
         $display("CHIP-L n=%0d frames %04h %04h %04h %04h  %s", na,
                  fa[0], fa[1], fa[2], fa[3], oka ? "PASS" : "FAIL");
         $display("CHIP-R n=%0d frames %04h %04h %04h %04h  %s", nb,

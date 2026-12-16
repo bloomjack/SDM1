@@ -11,12 +11,17 @@
 //    PDN low >=600 ns -> high, wait 10 ms        (shared, before both)
 //    02H = 0x40  (DSEL[3:0]="0100")
 //    01H = 0x00  (SC=0, measurement mode)
-//    00H = 0x20  (OSR128, MONO: STME=0, VTSEL=0 = low MCLK threshold, MUTEN=0)
+//    00H = 0xA0  (MSTBN=1, OSR128, MONO: STME=0, VTSEL=0 = low MCLK threshold, MUTEN=0)
 //    wait 100 us
-//    00H = 0x21  (MUTEN=1)
+//    00H = 0xA1  (MUTEN=1)
 //  Then the same 4 frames for the second chip. done after all 8.
 //  (rev G: VTSEL may only change with STBY=1 + MCLK stopped + mute, DS note 19
 //   -> kept 0; the +6 dB AK4191 volume is not in this path.)
+//  (rev 2026-12-16: MSTBN=1, D7 of 00H.  With MSTBN=0 a MCLK stop > 1 us puts the
+//   chip into Standby with Hi-Z outputs (DS Table 10); with MSTBN=1 the state is
+//   MUTEN-controlled: Mute keeps the SR DAC on and IOUT = "0" data, no Hi-Z step
+//   on the I/V.  DS 9.9(1): after PDN=H, setting MSTBN 0->1 makes the outputs "0"
+//   data, not Hi-Z, even without MCLK.)
 //  Wire: CSN low for 16 bits (addr MSB first, then data), data set while CCLK
 //  is low and latched by the DAC on the rising edge. CCLK = clk/(2*HP).
 //
@@ -51,8 +56,8 @@ module spi_init #(
             case (i)
                 3'd0: cmdv = 16'h0240;       // 02H = 0x40
                 3'd1: cmdv = 16'h0100;       // 01H = 0x00
-                3'd2: cmdv = 16'h0020;       // 00H: OSR128, MONO (STME=0), VTSEL=0
-                3'd3: cmdv = 16'h0021;       // 00H MUTEN=1
+                3'd2: cmdv = 16'h00A0;       // 00H: MSTBN=1, OSR128, MONO (STME=0), VTSEL=0
+                3'd3: cmdv = 16'h00A1;       // 00H MUTEN=1 (MSTBN=1 kept)
                 default: cmdv = 16'h0000;
             endcase
         end

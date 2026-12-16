@@ -473,6 +473,25 @@ rec('T19 asrc_dec2 tones/alias', 'RESULT: PASS' in o19,
 
 
 
+# ---------------- T35: i2s_direct (ASRC-free input stage) ----------------
+# 44.1 / 88.2 / 176.4 kHz I2S -> fs-ratio detector (dsel x1/x2/x4) -> HB255 x0/x1/x2
+# -> fs_out strobes. A constant word must come out exactly once the halfband history
+# has filled; the HB255 engine itself is checked bit-exactly by T29.
+rc, log = build('t_i2s_direct.vvp', ['i2s_direct.v', 'asrc/asrc_rx_i2s.v',
+                                     'asrc/asrc_hb255.v', 'asrc/hb255_coef.v',
+                                     'tb_i2s_direct.v'], ['-g2012'])
+if rc == 0:
+    ok35 = True
+    det35 = []
+    for div, ed in ((40, 1), (20, 2), (10, 3)):
+        rc, log = vvp('t_i2s_direct.vvp', ['+DIV=%d' % div, '+EDGE=%d' % ed], timeout=1800)
+        ok1 = 'RESULT: PASS' in log
+        ok35 = ok35 and ok1
+        det35.append('DIV=%d:%s' % (div, 'ok' if ok1 else 'FAIL'))
+    rec('T35 i2s_direct x1/x2/x4', ok35, ' '.join(det35))
+else:
+    rec('T35 i2s_direct x1/x2/x4', False, 'build failed: ' + lastline(log))
+
 # ---------------- summary ----------------
 fails = [r for r in results if r[1] is False]
 skips = [r for r in results if r[1] is None]
