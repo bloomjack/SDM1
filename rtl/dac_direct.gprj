@@ -10,7 +10,7 @@
         <File path="asrc/asrc_rx_i2s.v" type="file.verilog" enable="1"/>
         <File path="asrc/asrc_hb255.v" type="file.verilog" enable="1"/>
         <File path="asrc/hb255_coef.v" type="file.verilog" enable="1"/>
-        <File path="dt_chain.v" type="file.verilog" enable="1"/>
+        <File path="pcm_sdm_chain.v" type="file.verilog" enable="1"/>
         <File path="hb_stage.v" type="file.verilog" enable="1"/>
         <File path="interp_cascade.v" type="file.verilog" enable="1"/>
         <File path="interp_coeffs.v" type="file.verilog" enable="1"/>

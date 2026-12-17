@@ -1,10 +1,10 @@
 // ============================================================================
 //  dac_direct_top — release path WITHOUT the ASRC (2026-12-16, final decision).
 //
-//  External I2S -> i2s_direct (rx + fs-ratio detector + HB255 decimator) -> dt_chain
+//  External I2S -> i2s_direct (rx + fs-ratio detector + HB255 decimator) -> pcm_sdm_chain
 //  (gain 0.805, interp x128, 2x SDM 7-bit) -> mbd_out (fixed dual-mono) -> AK4499EX.
 //  PLLA: MCLK (22.5792 or 24.576 MHz) x 40 / 8 = 112.896 / 122.88 MHz; the fs tick,
-//  dt_chain MS grid and mbd_out BCK/LRCK all scale with clk_sys, so one bitstream
+//  pcm_sdm_chain MS grid and mbd_out BCK/LRCK all scale with clk_sys, so one bitstream
 //  serves both families:
 //     44.1 / 88.2 / 176.4 kHz : MCLK 22.5792, clk_sys 112.896 -> fs_out 44.1 kHz
 //     48   / 96   / 192   kHz : MCLK 24.576, clk_sys 122.88  -> fs_out 48   kHz
@@ -123,8 +123,8 @@ module dac_direct_top (
         .dt_ovf(dt_ovf), .mbd_ovf(mbd_ovf), .sdm_sat(sdm_sat),
         .kill(fault_kill), .level(fault_level), .src(fault_src));
 
-    // ---- dt_chain: gain 0.805 -> interp x128 -> 2x SDM ----------------------------
-    dt_chain #(.MS_DIV(10)) chain (
+    // ---- pcm_sdm_chain: gain 0.805 -> interp x128 -> 2x SDM ----------------------------
+    pcm_sdm_chain #(.MS_DIV(10)) chain (
         .clk(clk_sys), .rst(rst),
         .pcm_valid(feed_valid), .pcm_ch(feed_ch), .pcm(feed_pcm), .gain(gain_q),
         .pcm_ready(pcm_ready), .k_out(k_out), .k_valid(k_valid), .k_ch(k_ch),

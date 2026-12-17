@@ -6,7 +6,7 @@
     <Device name="GW5A-25B" pn="GW5A-LV25MG121NC1/I0">gw5a25b-003</Device>
     <FileList>
         <File path="dac_noasrc_top.v" type="file.verilog" enable="1"/>
-        <File path="dt_chain.v" type="file.verilog" enable="1"/>
+        <File path="pcm_sdm_chain.v" type="file.verilog" enable="1"/>
         <File path="hb_stage.v" type="file.verilog" enable="1"/>
         <File path="interp_cascade.v" type="file.verilog" enable="1"/>
         <File path="interp_coeffs.v" type="file.verilog" enable="1"/>

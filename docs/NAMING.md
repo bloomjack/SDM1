@@ -28,14 +28,14 @@
 |---|---|---|
 | `clk25` | `clk_sys` | `dac_direct_top.v`, `dac_direct.sdc`, `i2s_direct.v` (коммент.), `check_sta.py`; старые ASRC-топы — при удалении |
 | `mbd_out.ovf` / `mbd_ovf` | без изменений | `mbd_out`, `fault_agg` |
-| `MS` (`dt_chain`) | `MS_DIV` | `dt_chain.v`, инстансы |
+| `MS` (`pcm_sdm_chain`) | `MS_DIV` | `pcm_sdm_chain.v`, инстансы |
 | `muten` | `unmute` (по функции; полярность по ДШ верна: H=Normal) | `fade_muten`, `dac_direct_top` |
 | `muten_r`, `gain_r` | `muten_q`, `gain_q` | `fade_muten`, топы |
 | `mbd_bck_b_w` | `bck_r` | `dac_direct_top` |
 | `mbd_l[0]`/`mbd_r[0]` | `bck_l`/`bck_r` (порты) | `dac_direct_top`, CST-комментарии |
 | `sclk`/`mosi` (`spi_init`) | `cclk`/`cdti` | `spi_init` |
 | `FS_CODE`/`FS_OUT` (tools) | `FS_CODE_HZ`/`FS_OUT_HZ` | `rtl/tools/*` |
-| `dt_chain` | `pcm_sdm_chain` (или документировать) | `dt_chain.v` |
+| `pcm_sdm_chain` | `pcm_sdm_chain` (или документировать) | `pcm_sdm_chain.v` |
 | `csn_r`, `mbd_r` | оставить (`_r` = right) | — |
 
 Выполнено в этой итерации: `clk25 -> clk_sys` (`dac_direct_top.v`, `dac_direct.sdc`,

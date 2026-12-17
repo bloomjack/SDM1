@@ -2,7 +2,7 @@
 // must equal the single-channel golden model (k_l_exp.txt, 32768 codes).
 `timescale 1ns/1ps
 
-module tb_dt_chain_mono;
+module tb_pcm_sdm_chain_mono;
     reg clk = 0;
     always #5 clk = ~clk;
 
@@ -15,7 +15,7 @@ module tb_dt_chain_mono;
     wire              dbg_iv, dbg_ich, dbg_v0, dbg_v1;
     wire signed [28:0] dbg_xint;
 
-    dt_chain #(.MS_DIV(12)) dut (
+    pcm_sdm_chain #(.MS_DIV(12)) dut (
         .clk(clk), .rst(rst), .pcm_valid(pcm_valid), .pcm_ch(1'b0), .pcm(pcm), .gain(18'd105513),
         .pcm_ready(pcm_ready), .k_out(k_out), .k_valid(k_valid), .k_ch(k_ch),
         .dbg_iv(dbg_iv), .dbg_ich(dbg_ich), .dbg_xint(dbg_xint), .dbg_v0(dbg_v0), .dbg_v1(dbg_v1)

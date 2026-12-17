@@ -1,5 +1,5 @@
 // ============================================================================
-//  dt_chain — stereo PCM -> gain 0.805 -> interp x128 (26-bit) -> 2x SDM
+//  pcm_sdm_chain — stereo PCM -> gain 0.805 -> interp x128 (26-bit) -> 2x SDM
 //
 //  The interpolator produces 128 samples per PCM in a burst; a 256-entry FIFO
 //  decouples that burst from the modulator, which is fed from a strict MS-clock
@@ -18,7 +18,7 @@
 // ============================================================================
 `default_nettype none
 
-module dt_chain #(
+module pcm_sdm_chain #(
     parameter integer MS_DIV = 8
 ) (
     input  wire               clk,

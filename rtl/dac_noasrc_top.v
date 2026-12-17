@@ -1,8 +1,8 @@
 // ============================================================================
 //  dac_noasrc_top - resource probe: the release path WITHOUT the ASRC.
 //  PCM comes from the top ports (44.1 kHz, interleaved L/R one sample per valid)
-//  straight into dt_chain; everything else is the release path:
-//  PLLA 112.896 -> fade/fault -> dt_chain (gain, x128, 2x SDM) -> mbd_out, SPI.
+//  straight into pcm_sdm_chain; everything else is the release path:
+//  PLLA 112.896 -> fade/fault -> pcm_sdm_chain (gain, x128, 2x SDM) -> mbd_out, SPI.
 //  Not a product image: only for measuring what the ASRC costs.
 // ============================================================================
 `default_nettype none
@@ -84,7 +84,7 @@ module dac_noasrc_top (
         .dt_ovf(dt_ovf), .mbd_ovf(mbd_ovf), .sdm_sat(sdm_sat),
         .kill(fault_kill), .level(fault_level), .src(fault_src));
 
-    dt_chain #(.MS_DIV(10)) chain (
+    pcm_sdm_chain #(.MS_DIV(10)) chain (
         .clk(clk25), .rst(rst),
         .pcm_valid(pcm_valid), .pcm_ch(pcm_ch_r), .pcm(pcm), .gain(gain_r),
         .pcm_ready(pcm_ready), .k_out(k_out), .k_valid(k_valid), .k_ch(k_ch),

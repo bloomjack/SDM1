@@ -1,6 +1,6 @@
 // T33 — interp_cascade sustained throughput: how many PCM samples per fs tick
 // (2560 clk at 112.896 MHz) can the x128 cascade accept? The real dac_top offers
-// two (L and R) per tick; if the answer is < 2 the dt_chain starves.
+// two (L and R) per tick; if the answer is < 2 the pcm_sdm_chain starves.
 `timescale 1ns/1ps
 `default_nettype none
 

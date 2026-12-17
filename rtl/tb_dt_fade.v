@@ -1,7 +1,7 @@
 `timescale 1ns/1ps
 // RTL control experiment for the bench "silent after a while" symptom.
 // No ASRC: feed a constant DC 0.25 FS pair at exactly the fs rate and let the
-// real dt_chain + fade_muten + fault_agg + mbd_out run. If the RTL is clean,
+// real pcm_sdm_chain + fade_muten + fault_agg + mbd_out run. If the RTL is clean,
 // kill must never assert, gain must reach 105513 and the MBD code must settle
 // at the DC value; a spurious critical event would show up here as a kill.
 module tb;
@@ -49,7 +49,7 @@ module tb;
     .kill(kill), .level(level), .src()
   );
 
-  dt_chain #(.MS_DIV(10)) chain (
+  pcm_sdm_chain #(.MS_DIV(10)) chain (
     .clk(clk), .rst(rst),
     .pcm_valid(feed_valid), .pcm_ch(feed_ch), .pcm(feed_pcm), .gain(gain),
     .pcm_ready(pcm_ready), .k_out(k_out), .k_valid(k_valid), .k_ch(k_ch),

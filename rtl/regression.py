@@ -130,7 +130,7 @@ else:
 
 # ---------------- T4: mono through stereo chain ----------------
 rc, log = build('t_mono.vvp', ['hb_stage.v', 'interp_cascade.v', 'interp_coeffs.v', 'sdm_core.v',
-                               'dt_chain.v', 'tb_dt_chain_mono.v'])
+                               'pcm_sdm_chain.v', 'tb_pcm_sdm_chain_mono.v'])
 if rc == 0:
     rc, log = vvp('t_mono.vvp')
     rec('T4 mono through stereo chain', 'RESULT: PASS' in log, lastline(log))
@@ -139,7 +139,7 @@ else:
 
 # ---------------- T5: stereo chain ----------------
 rc, log = build('t_stereo.vvp', ['hb_stage.v', 'interp_cascade.v', 'interp_coeffs.v', 'sdm_core.v',
-                                 'dt_chain.v', 'tb_dt_chain_st.v'])
+                                 'pcm_sdm_chain.v', 'tb_pcm_sdm_chain_st.v'])
 if rc == 0:
     rc, log = vvp('t_stereo.vvp')
     rec('T5 stereo chain L/R', 'RESULT: PASS' in log, lastline(log))
