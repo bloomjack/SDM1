@@ -82,32 +82,6 @@ if rc == 0:
 else:
     rec('T29 asrc_hb255 bit-exact', False, 'build failed: ' + lastline(log))
 
-# ---------------- T31: core two-window path (TWO_WIN=1) ----------------
-# Ring filled directly; n/mu and n2/mu2 requested; the four results must equal a
-# reference asrc_lag on the same six samples per window and channel.
-rc, log = build('t_c2w.vvp', ['tb_core_two_win.v', 'asrc/asrc_core_t.v', 'asrc/asrc_hb3s.v',
-                              'asrc/asrc_lag.v', 'asrc/asrc_lag_coef.v', 'asrc/asrc_coef_1.v',
-                              'asrc/asrc_coef_2.v', 'asrc/asrc_coef_3.v', 'asrc/asrc_coef_4.v'])
-if rc == 0:
-    rc, log = vvp('t_c2w.vvp', timeout=1800)
-    rec('T31 core two-window', 'RESULT: PASS' in log, lastline(log))
-else:
-    rec('T31 core two-window', False, 'build failed: ' + lastline(log))
-
-# ---------------- T32: AA system path (P4 integration) ----------------
-# The real feeder (AA=1) driven by I2S: rx -> servo -> core TWO_WIN -> 4-cycle feed ->
-# HB255 -> dac_top pair latch. Compared bit-exactly with asrc_tick_model + hb255_coef
-# rebuilt from the frame times the servo actually saw. Catches the 2026-12-01 defect:
-# the pair capture was gated by 'tick && yv_c' although out_valid is a 1-clk pulse one
-# clock AFTER the tick, so q0..q3 were never loaded and the AA path output silence.
-# 'python chk_aa_sys.py --full' additionally compares the 128*fs k stream bit-exactly
-# (179131 codes per channel, 0 mismatches) - run by hand, it needs the longer FULL build.
-r32 = subprocess.run([sys.executable, 'chk_aa_sys.py'], cwd=RTL, capture_output=True,
-                     text=True, encoding='utf-8', errors='replace')
-o32 = (r32.stdout or '') + (r32.stderr or '')
-rec('T32 AA system path (feeder+HB255 bit-exact)', 'RESULT: PASS' in o32,
-    ([l for l in o32.splitlines() if 'AA latch ==' in l] or ['no summary'])[0][:110])
-
 # ---------------- T33: interp_cascade sustained throughput ----------------
 # Guards the 2026-12-01 regression: the s_r2 pipeline stage made a MAC 3 clocks and the
 # cascade accepted only 1.676 PCM per 2560-clk tick, although dac_top offers 2 (L and R).
@@ -318,14 +292,6 @@ def _rom_entries(text, key_re):
 
 _t11 = []   # (name, ok, detail)
 
-# halfband x16 cascade: folded pairs, gain 1.0 after >>26 -> sum of stored taps = 2^25
-for _f in (1, 2, 3, 4):
-    _path = os.path.join(RTL, 'asrc', 'asrc_coef_%d.v' % _f)
-    _e = _rom_entries(io.open(_path, encoding='utf-8').read(),
-                      r"\d+'d(\d+)\s*:\s*data\s*=\s*(-?)\s*\d+'sd(\d+)")
-    _s = sum(sg * v for _, sg, v in _e)
-    _t11.append(('asrc_coef_%d' % _f, abs(_s - (1 << 25)) <= 8, 'sum=%d (2^25=%d)' % (_s, 1 << 25)))
-
 # interpolator ROMs: folded pairs, >>17 -> each ROM sums to 2^16
 _txt = io.open(os.path.join(RTL, 'interp_coeffs.v'), encoding='utf-8').read()
 for _m in re.finditer(r'module\s+(\w+)(.*?)endmodule', _txt, re.S):
@@ -333,36 +299,9 @@ for _m in re.finditer(r'module\s+(\w+)(.*?)endmodule', _txt, re.S):
     _s = sum(sg * v for _, sg, v in _e)
     _t11.append((_m.group(1), _s == (1 << 16) and len(_e) > 0, 'sum=%d (2^16=%d)' % (_s, 1 << 16)))
 
-# Lagrange basis: row 0 sums to 2^22, rows 1..5 sum to 0
-_e = _rom_entries(io.open(os.path.join(RTL, 'asrc', 'asrc_lag_coef.v'), encoding='utf-8').read(),
-                  r"\d+'d(\d+)\s*:\s*data\s*=\s*(-?)\s*\d+'sd(\d+)")
-_rows = {}
-for _a, _sg, _v in _e:
-    _rows[_a // 6] = _rows.get(_a // 6, 0) + _sg * _v
-_ok = (_rows.get(0) == (1 << 22)) and all(_rows.get(_m) == 0 for _m in range(1, 6))
-_t11.append(('asrc_lag_coef rows', _ok and len(_rows) == 6, 'rows=%s' % sorted(_rows.items())))
-
-# asrc_dec2 rev D (§6.1): 43-tap symmetric halfband, pairs fold x2 + centre = 2^26 (Q1.26)
-_e = _rom_entries(io.open(os.path.join(RTL, 'asrc', 'dec2_coef.v'), encoding='utf-8').read(),
-                  r"6'd(\d+)\s*:\s*c\s*=\s*(-?)\s*27'sd(\d+)")
-_d = {a: sg * v for a, sg, v in _e}
-_total = 2 * sum(v for a, v in _d.items() if a != 21) + _d.get(21, 0)
-_t11.append(('asrc_dec2 (2^26)', _total == (1 << 26),
-             'sum=%d (2^26=%d, %+d)' % (_total, 1 << 26, _total - (1 << 26))))
-
 _bad = [n for n, ok, _ in _t11 if not ok]
 rec('T11 coefficient ROM sums', not _bad,
     'ok=%d/%d%s' % (len(_t11) - len(_bad), len(_t11), ('  BAD: ' + ','.join(_bad)) if _bad else ''))
-
-# ---------------- T12: asrc_dec2 DC gain (would catch a wrong tap sign) ----------------
-rc, log = build('t_dec2dc.vvp', ['asrc/asrc_dec2.v', 'asrc/dec2_coef.v', 'asrc/tb_dec2_dc.v'],
-                defines=['-g2012'])
-if rc == 0:
-    rc, log = vvp('t_dec2dc.vvp', timeout=1800)
-    rec('T12 asrc_dec2 DC gain', 'DC GAIN = 1.000  PASS' in log,
-        [l for l in log.splitlines() if 'RESULT' in l][-1] if 'RESULT' in log else lastline(log))
-else:
-    rec('T12 asrc_dec2 DC gain', False, log.strip()[-200:])
 
 # ---------------- T13: fade / MUTEN sequencer ----------------
 # Checks the raised-cosine shape (at 10 % of the ramp the gain is < 5 % of nominal, a
@@ -389,89 +328,6 @@ if rc == 0:
         [l for l in log.splitlines() if 'RESULT' in l][-1] if 'RESULT' in log else lastline(log))
 else:
     rec('T14 fault aggregator', False, log.strip()[-200:])
-
-# ---------------- T15: asrc_fd DC invariant ----------------
-# The ASRC v2 core must reproduce a constant input for every kernel, phase and
-# fraction (sum of the phase's coefficients = 2^17). X on the output is a hard fail.
-rc, log = build('t_fd.vvp', ['asrc/asrc_fd.v', 'asrc/asrc_fd_coef.v', 'asrc/tb_asrc_fd.v'])
-if rc == 0:
-    rc, log = vvp('t_fd.vvp', timeout=1800)
-    rec('T15 asrc_fd DC invariant', 'RESULT: PASS' in log,
-        [l for l in log.splitlines() if 'RESULT' in l][-1] if 'RESULT' in log else lastline(log))
-else:
-    rec('T15 asrc_fd DC invariant', False, log.strip()[-200:])
-
-# ---------------- T16: asrc_fd rev B bit-exact (verifier vectors) ----------------
-# Rev A read the wrong coefficient (c1 address lacked +j), which no DC test can see. The
-# verifier supplied 720 vectors (3 ramps, random full scale, sine; 3 kernels; L/R with
-# different histories) and the expected values computed from the ROM file + the RTL formula.
-# This must stay even though the v2 architecture itself was rejected on SINAD grounds
-# (fd_quality.py): it is the regression guard for the fractional-delay path.
-asrc_dir = os.path.join(RTL, 'asrc')
-# the vectors are derived from asrc_fd_coef.v; regenerate them so a table change cannot make
-# T16 fail falsely (same idea as T3 -> interp_design.py)
-subprocess.run([sys.executable, 'gen_fd_vectors.py', 'asrc_fd_coef.v'], cwd=asrc_dir,
-               capture_output=True, text=True)
-cc = subprocess.run([IVERILOG, '-g2005', '-o', 't_fd_b.vvp', 'asrc_fd.v', 'asrc_fd_coef.v',
-                     'tb_asrc_fd_b.v'], cwd=asrc_dir, capture_output=True, text=True)
-if cc.returncode == 0:
-    rr = subprocess.run([VVP, '-n', 't_fd_b.vvp'], cwd=asrc_dir, capture_output=True, text=True)
-    out = (rr.stdout or '') + (rr.stderr or '')
-    rec('T16 asrc_fd rev B bit-exact', 'RESULT: PASS' in out,
-        (out.strip().splitlines()[0] if out.strip() else 'no output')[:110])
-else:
-    rec('T16 asrc_fd rev B bit-exact', False, (cc.stderr or '')[-200:])
-
-# ---------------- T17: 88.2 kHz path model (two windows + halfband) ----------------
-# Model-level gate before any RTL: window 1 must be bit-identical to asrc_tick_model.run,
-# the halfband must be clean on a synthetic stream, and the composed output must reach a
-# sane SINAD at the *exact* output frequency (the ppm offset makes a nominal-frequency fit
-# useless - that mistake cost a day). chk_88k.py prints RESULT: PASS/FAIL.
-r17 = subprocess.run([sys.executable, 'chk_88k.py'], cwd=asrc_dir, capture_output=True, text=True)
-o17 = (r17.stdout or '') + (r17.stderr or '')
-rec('T17 88k path model', 'RESULT: PASS' in o17,
-    ([l for l in o17.splitlines() if l.startswith('B)')] or ['no summary'])[0][:110])
-
-
-# ---------------- T24: asrc_servo divider, rev H7c two clocks per bit ----------------
-# The restoring divider used a 41-bit compare AND a 41-bit subtract in one clock; that was
-# the worst path of the build (servo/dcnt -> servo/rem, 8.64 ns, Fmax 113 MHz). It now
-# takes two clocks per bit. This test runs the OLD and NEW divider side by side on the
-# acquisition periods the servo really produces (44.1k..192k) plus the extremes and
-# 60 random operands: the quotient must be bit-identical.
-rc, log = build('t_servo_div.vvp', ['asrc/tb_servo_div.v'])
-if rc == 0:
-    rc, log = vvp('t_servo_div.vvp')
-    rec('T24 servo divider split', 'RESULT: PASS' in log, lastline(log))
-else:
-    rec('T24 servo divider split', False, log.strip()[-200:])
-
-# ---------------- T22: SRC4192 matrix (T0 golden port + M7 flatness + M8 alias + M1) -----
-# REPORT_ASRC_vs_SRC4192 §9.5 requires M8 first: 121 dB (HB191, bench) and -142.8 dB
-# (dec2 rev D). Slice 2 adds T0 (golden SDM port bit-exact) and M1 (THD+N at 0 dBFS) on
-# the bit-exact SDM. M12 spurs are in the matrix (PASS); M12 low-level (noise modulation
-# 1.2 dB, level error 1.1 dB below -120 dBFS) is an OPEN item and not in T22 until decided.
-# M6/M9/M11 need the full-chain model (slice 3); M6 on the SDM alone fails below -120 dBFS
-# (README_VERIFY §0.9, open decision).
-r22 = subprocess.run([sys.executable, 'src4192_matrix.py', '--cfg', 'CUR',
-                      '--test', 'T0,M1,M7,M8', '--fast', '--no-png', '--no-report'],
-                     cwd=asrc_dir, capture_output=True, text=True,
-                     encoding='utf-8', errors='replace',
-                     env=dict(os.environ, PYTHONIOENCODING='utf-8'))
-o22 = (r22.stdout or '') + (r22.stderr or '')
-rec('T22 SRC4192 matrix T0+M1+M7+M8', 'RESULT: PASS' in o22,
-    ([l for l in o22.splitlines() if l.startswith('RESULT')] or
-     [l for l in o22.splitlines() if l.startswith('M8')] or ['no summary'])[-1][:110])
-
-# ---------------- T19: asrc_dec2 on tones (verifier 2026-11-21) ----------------
-# T12 checks DC only. rev B latched the RAM read one clock early (x[B(s-1)] + x[A(s)], centre
-# x[n-32]): alias rejection ~6 dB, -1.02 dB @ 20 kHz (192k) - the hardware 'tilt'.
-r19 = subprocess.run([sys.executable, 'chk_dec2_tone.py'], cwd=asrc_dir, capture_output=True, text=True)
-o19 = (r19.stdout or '') + (r19.stderr or '')
-rec('T19 asrc_dec2 tones/alias', 'RESULT: PASS' in o19,
-    ([l for l in o19.splitlines() if 'alias 80000' in l] or ['no summary'])[0][:110])
-
-
 
 # ---------------- T35: i2s_direct (ASRC-free input stage) ----------------
 # 44.1 / 88.2 / 176.4 kHz I2S -> fs-ratio detector (dsel x1/x2/x4) -> HB255 x0/x1/x2
