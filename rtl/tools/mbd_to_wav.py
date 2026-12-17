@@ -11,8 +11,8 @@ from scipy.signal import resample_poly
 
 BCK = 14
 L = [12, 13, 15, 8, 10, 9, 11]      # L1..L7 (LSB first)
-FS_CODE = 5.6448e6                  # BCK = 128 * 44.1 kHz
-FS_OUT = 44100.0
+FS_CODE_HZ = 5.6448e6                  # BCK = 128 * 44.1 kHz
+FS_OUT_HZ = 44100.0
 
 p = sys.argv[1]
 wav_out = sys.argv[2] if len(sys.argv) > 2 else None
@@ -46,14 +46,14 @@ y = resample_poly(code.astype(np.float64), 1, 128, window=("kaiser", 10.0))
 # full scale: code mean 63 == gain*FS, GAIN_NOM = 0.805 -> raw includes the gain
 x_raw = y / 63.0
 x_nom = x_raw / 0.805
-print("audio: %d samples @ %.0f Hz (%.1f ms)" % (len(x_raw), FS_OUT, len(x_raw) / FS_OUT * 1e3))
+print("audio: %d samples @ %.0f Hz (%.1f ms)" % (len(x_raw), FS_OUT_HZ, len(x_raw) / FS_OUT_HZ * 1e3))
 
 # measure on a steady middle segment
-n = min(len(x_raw), int(0.1 * FS_OUT))
+n = min(len(x_raw), int(0.1 * FS_OUT_HZ))
 seg = x_raw[len(x_raw)//2 - n//2: len(x_raw)//2 + n//2]
 win = np.hanning(n)
 X = np.fft.rfft(seg * win) * 2 / np.sum(win)
-f = np.fft.rfftfreq(n, 1 / FS_OUT)
+f = np.fft.rfftfreq(n, 1 / FS_OUT_HZ)
 band = (f > 20) & (f < 20000)
 k = np.argmax(np.abs(X) * band)
 peak = np.abs(X[k])
@@ -78,7 +78,7 @@ if wav_out:
     with wave.open(wav_out, "wb") as fw:
         fw.setnchannels(1)
         fw.setsampwidth(3)
-        fw.setframerate(int(FS_OUT))
+        fw.setframerate(int(FS_OUT_HZ))
         b3 = b"".join(int(v).to_bytes(4, "little", signed=True)[:3] for v in q)
         fw.writeframes(b3)
     print("wrote", wav_out)

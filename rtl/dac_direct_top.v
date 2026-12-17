@@ -101,8 +101,8 @@ module dac_direct_top (
 
     // ---- fade + MUTEN (held by fade_muten) -----------------------------------------
     wire        spi_done;
-    wire [17:0] gain_r;
-    wire        muten_r;
+    wire [17:0] gain_q;
+    wire        muten_q;
     wire [2:0]  fade_state;
     wire        fault_kill;
     wire [1:0]  fault_level;
@@ -114,7 +114,7 @@ module dac_direct_top (
     fade_muten fade (
         .clk(clk_sys), .rst(rst), .tick(fs_tick),
         .stream_ok(stream_ok), .spi_done(spi_done),
-        .gain(gain_r), .unmute(muten_r), .state(fade_state), .kill(fault_kill)
+        .gain(gain_q), .unmute(muten_q), .state(fade_state), .kill(fault_kill)
     );
 
     fault_agg fagg (.clk(clk_sys), .rst(rst), .tick(fs_tick),
@@ -126,7 +126,7 @@ module dac_direct_top (
     // ---- dt_chain: gain 0.805 -> interp x128 -> 2x SDM ----------------------------
     dt_chain #(.MS_DIV(10)) chain (
         .clk(clk_sys), .rst(rst),
-        .pcm_valid(feed_valid), .pcm_ch(feed_ch), .pcm(feed_pcm), .gain(gain_r),
+        .pcm_valid(feed_valid), .pcm_ch(feed_ch), .pcm(feed_pcm), .gain(gain_q),
         .pcm_ready(pcm_ready), .k_out(k_out), .k_valid(k_valid), .k_ch(k_ch),
         .dbg_iv(), .dbg_ich(), .dbg_xint(), .dbg_v0(), .dbg_v1(),
         .dbg_idata(), .dbg_empty(), .dbg_afull(),
@@ -176,7 +176,7 @@ module dac_direct_top (
     assign j3_hi[6]     = cclk_c;  // J3.19 D1  CCLK
     assign j3_hi[7]     = cdti_w;  // J3.20 E3  CDTI
     assign j3_hi[15:8]  = 8'd0;    // J3.21..28 parked (old single-chip MBD bus)
-    assign j3_hi[16]    = muten_r & ~mute_force; // J3.29 L8 MUTEN pin (forced low if clk_sys stops)
+    assign j3_hi[16]    = muten_q & ~mute_force; // J3.29 L8 MUTEN pin (forced low if clk_sys stops)
 
     assign j3_dbg[0] = stream_ok;      // J3.33
     assign j3_dbg[1] = fs_ok;          // J3.34
@@ -184,7 +184,7 @@ module dac_direct_top (
     assign j3_dbg[3] = slot_err;       // J3.36
     assign j3_dbg[4] = dsel[0];        // J3.37
     assign j3_dbg[5] = dsel[1];        // J3.38
-    assign j3_dbg[6] = muten_r;        // J3.39
+    assign j3_dbg[6] = muten_q;        // J3.39
     assign j3_dbg[7] = spi_done;       // J3.40
 
     assign mbd_l[0] = bck_l_m;     assign mbd_l[1] = dat_l_m[0]; assign mbd_l[2] = dat_l_m[1];
