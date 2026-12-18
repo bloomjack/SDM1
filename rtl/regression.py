@@ -348,6 +348,16 @@ if rc == 0:
 else:
     rec('T35 i2s_direct x1/x2/x4', False, 'build failed: ' + lastline(log))
 
+# ---------------- T36: filter mode selector (PT65-501L254 BCD switch) ----------------
+# Mechanical BCD 8421 switch: 2-FF sync + debounce (parameter DEB), only 0..9 accepted,
+# transient/break-before-make codes and 10..15 ignored.
+rc, log = build('t_fsel.vvp', ['filter_sel.v', 'tb_filter_sel.v'])
+if rc == 0:
+    rc, log = vvp('t_fsel.vvp', timeout=600)
+    rec('T36 filter_sel BCD/debounce', 'RESULT: PASS' in log, lastline(log))
+else:
+    rec('T36 filter_sel BCD/debounce', False, 'build failed: ' + lastline(log))
+
 # ---------------- summary ----------------
 fails = [r for r in results if r[1] is False]
 skips = [r for r in results if r[1] is None]

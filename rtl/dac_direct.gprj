@@ -7,6 +7,7 @@
     <FileList>
         <File path="dac_direct_top.v" type="file.verilog" enable="1"/>
         <File path="i2s_direct.v" type="file.verilog" enable="1"/>
+        <File path="filter_sel.v" type="file.verilog" enable="1"/>
         <File path="asrc/asrc_rx_i2s.v" type="file.verilog" enable="1"/>
         <File path="asrc/asrc_hb255.v" type="file.verilog" enable="1"/>
         <File path="asrc/hb255_coef.v" type="file.verilog" enable="1"/>

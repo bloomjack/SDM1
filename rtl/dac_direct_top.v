@@ -20,7 +20,8 @@ module dac_direct_top (
     input  wire       i2s_bck,     // I2S input from the transport (J3.30)
     input  wire       i2s_lrck,    //                              (J3.31)
     input  wire       i2s_din,     //                              (J3.32)
-    output wire [7:0] j3_out,
+    input  wire [3:0] sw_bcd,      // PT65-501L254 BCD switch: J3.4..7 (weights 1,2,4,8), common GND
+    output wire [2:0] j3_out,
     output wire [16:0] j3_hi,      // J3.13 .. J3.29 (SPI + MUTEN; J3.21-28 parked)
     output wire [7:0]  j3_dbg,     // J3.33 .. J3.40 (LA diagnostic taps)
     output wire [7:0]  mbd_l,      // J4.5..12: BCK_L + MBD_L1..7
@@ -75,7 +76,15 @@ module dac_direct_top (
         .fs_ok(fs_ok), .timeout(in_tmo), .slot_err_o(slot_err)
     );
 
-    // held pair: updated only while the stream is valid; on loss the last samples
+    // ---- filter mode selector: PT65-501L254 BCD (J3.4..7), debounced in clk_sys ----
+    wire [3:0] filter_mode;
+    wire       filter_chg;
+    filter_sel #(.DEB(21'd1130000)) fsel (
+        .clk(clk_sys), .rst(rst), .sw_bcd(sw_bcd),
+        .mode(filter_mode), .mode_chg(filter_chg)
+    );
+
+    // ---- held pair: updated only while the stream is valid; on loss the last samples
     // stay (sample-and-hold) and the fade ramp acts on audio, not on zeros
     reg signed [23:0] lat_l, lat_r;
     always @(posedge clk_sys) begin
@@ -168,7 +177,6 @@ module dac_direct_top (
     assign j3_out[0] = i2s_bck;    // J3.1 K2  transport BCK (echo for the LA)
     assign j3_out[1] = i2s_lrck;   // J3.2 K1  transport LRCK
     assign j3_out[2] = i2s_din;    // J3.3 L1  transport DIN
-    assign j3_out[7:3] = 5'd0;
 
     assign j3_hi[3:0]   = 4'd0;    // J3.13..16 free
     assign j3_hi[4]     = pd_n;    // J3.17 A1  PDN
